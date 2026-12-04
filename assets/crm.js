@@ -10,12 +10,11 @@
   var ROOT = me && me.src ? me.src.replace(/assets\/crm\.js(\?.*)?$/, "") : "";
   var API = String(window.AOTC_CRM_URL || "").trim();
   var LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-  var DEMO = LOCAL && (!API || /[?&]demo=1/.test(location.search));
+  var DEMO = LOCAL && !/[?&]live=1/.test(location.search);   /* on this computer it is always the browser demo (add ?live=1 to use the real call log), so tests never write to the real calendar */
   var REPS = DEMO ? [{ id: "demo", name: "Jordan Demo" }] : [
     { id: "xavier", name: "Xavier J Alvarez" }, { id: "isaiah", name: "Isaiah Crespo-Doherty" }, { id: "mikell", name: "Mikell Everett" },
     { id: "julio", name: "Julio Trejo" }, { id: "dennis", name: "Dennis Morson" }, { id: "anthony", name: "Anthony Macias" }];
   var INFO = "info@adsofthecentury.net", PHONE = "(773) 708-1400";
-  var LEGACY_H = "4dcab0d82ccb503fea0f6f7a4d63440981cf2755d9fba55733489e8c8091fdf5";   /* the old staff passphrase: only used until the call log is connected */
   var SK = { token: "aotc_crm_token", view: "aotc_crm_view", call: "aotc_crm_call", who: "aotc_crm_who" };
   var OUT = { voicemail: "Voicemail", noaccess: "No access", convo: "Real conversation" };
   var host = doc.getElementById("crm");
@@ -78,20 +77,18 @@
         '<label class="crm-l" for="crmWho">Who&rsquo;s signing in?</label><select id="crmWho">' + REPS.map(function (r) { return '<option value="' + r.id + '"' + (r.id === pre ? " selected" : "") + ">" + esc(r.name) + "</option>"; }).join("") + "</select>" +
         '<label class="crm-l" for="crmPw">Your password</label><input type="password" id="crmPw" autocomplete="current-password" autocapitalize="off" spellcheck="false">' +
         '<button type="button" class="crm-btn p wide" id="crmGo">Sign in</button>'
-        : '<p class="crm-sub">The call log isn&rsquo;t connected yet. Enter the staff passphrase to open the console on its own.</p>' +
-        '<label class="crm-l" for="crmPw">Staff passphrase</label><input type="password" id="crmPw" autocomplete="off" autocapitalize="off" spellcheck="false">' +
-        '<button type="button" class="crm-btn p wide" id="crmGo">Open the console</button>') +
+        : '<p class="crm-sub">The call log isn&rsquo;t connected (assets/crm-config.js has no web app URL). Tell leadership.</p>') +
       '<p class="crm-err" id="crmErr" role="alert">' + esc(msg || "") + "</p>" +
-      '<p class="crm-fine">AOTC staff only. <a href="' + ROOT + 'admin.html">AOTC admin data viewer</a></p>' +
+      '<p class="crm-fine">AOTC staff only. <a href="' + ROOT + 'vendornet.html">VendorNet: partners &amp; requests</a> &middot; <a href="' + ROOT + 'admin.html">AOTC admin data viewer</a></p>' +
       (DEMO ? '<p class="crm-demo">Local demo: sign in as Jordan Demo with the password <b>demo</b>. Nothing here reaches Google.</p>' : "") +
       "</div></div>";
     setView("signin");
+    if (!connected) return;
     var pw = $("#crmPw"), go = $("#crmGo");
     setTimeout(function () { pw.focus(); }, 60);
     function tryIt() {
       if (state.busy) return;
       var err = $("#crmErr"); err.textContent = "";
-      if (!connected) { sha(pw.value.trim()).then(function (h) { if (h === LEGACY_H) { state.rep = null; setView("console"); } else { err.textContent = "That passphrase doesn’t match."; pw.select(); } }); return; }
       if (!pw.value) { err.textContent = "Type your password."; pw.focus(); return; }
       state.busy = true; go.disabled = true; go.textContent = "Signing in…";
       var rep = $("#crmWho").value;
@@ -129,7 +126,7 @@
     var r = state.rep;
     host.innerHTML = '<div class="crm-wrap">' +
       '<header class="crm-top"><a class="crm-brand" href="' + ROOT + 'index.html" data-site-logo><img src="' + ROOT + 'aotc_final.gif" alt="AOTC"><span><b>' + esc(r.name) + "</b><small>OOH-Vantage Strategist &middot; AOTC</small></span></a>" +
-      '<div class="crm-top-r">' + (DEMO ? '<span class="crm-pill demo">Local demo</span>' : "") + '<button type="button" class="crm-btn ghost" id="crmOut">Sign out</button></div></header>' +
+      '<div class="crm-top-r">' + (DEMO ? '<span class="crm-pill demo">Local demo</span>' : "") + '<a class="crm-btn ghost" href="' + ROOT + 'vendornet.html">VendorNet</a><button type="button" class="crm-btn ghost" id="crmOut">Sign out</button></div></header>' +
       '<section class="crm-hero">' +
       '<div class="crm-card crm-goal" id="crmGoal"></div>' +
       '<div class="crm-acts"><button type="button" class="crm-btn p big" id="crmLog"><span>+</span> Log a call</button>' +
