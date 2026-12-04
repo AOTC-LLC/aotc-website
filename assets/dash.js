@@ -4,10 +4,10 @@
    - Billboard passes: each time the route comes within PASS_M of an audited billboard, the truck is credited with that
      board's average audience for the minutes it spends beside it (weekly impressions / 10,080 minutes x minutes), times
      the client's share.
-   Billboards: every face in Lamar's and OUTFRONT's public inventories for Chicagoland, Northwest Indiana and the lakeshore,
-   every media type they list there (bulletins, digital bulletins, posters and premier panels, junior posters, trestles,
-   backlit squares, digital posters, digital kiosks, wallscapes), in assets/data/billboards-chicago.json (dev\billboards.ps1).
-   Lamar's faces carry Lamar's audited weekly impressions; OUTFRONT's map lists none, so theirs are estimated (b[7] = 1).
+   Billboards: the billboard layer for Chicagoland, Northwest Indiana and the lakeshore, every media type (bulletins,
+   digital bulletins, posters and premier panels, junior posters, trestles, backlit squares, digital posters, digital
+   kiosks, wallscapes), in assets/data/billboards-chicago.json. Faces with a published weekly audience carry it; the rest
+   are estimated from comparable faces nearby (b[7] = 1).
    The route follows real streets (snapped with OSRM). Map: Leaflet and OpenStreetMap. */
 (function () {
   "use strict";
@@ -51,14 +51,14 @@
 
     var map = L.map(box, { zoomControl: true, scrollWheelZoom: false, attributionControl: true, preferCanvas: true });
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, className: "dash-tiles", referrerPolicy: "strict-origin-when-cross-origin",
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &middot; billboards: Lamar, OUTFRONT' }).addTo(map);
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
     function fit() { map.invalidateSize(); map.fitBounds(L.latLngBounds(ROUTE), { padding: [26, 26] }); }
     fit(); setTimeout(fit, 120);   // the box can still be settling when the map starts
     if ("ResizeObserver" in window) new ResizeObserver(function () { map.invalidateSize(); }).observe(box);
     var dots = {};
     function look(b) { var dg = /^[DQK]$/.test(b[3]); return { radius: dg ? 5 : 4, color: "#1a1408", weight: 1, fillColor: dg ? "#ffd31a" : "#f0a830", fillOpacity: .92 }; }   // digital faces bigger, in yellow
     boards.forEach(function (b, k) {
-      dots[k] = L.circleMarker([b[0], b[1]], look(b)).bindTooltip(b[4] + "<br><b>" + fmt(b[2]) + "</b> weekly impressions (" + (b[7] ? "estimated" : "Lamar") + ")", { direction: "top" }).addTo(map);
+      dots[k] = L.circleMarker([b[0], b[1]], look(b)).bindTooltip(b[4] + "<br><b>" + fmt(b[2]) + "</b> weekly impressions" + (b[7] ? " (estimated)" : ""), { direction: "top" }).addTo(map);
     });
     L.polyline(ROUTE, { color: "#ff2330", weight: 4, opacity: .28, dashArray: "2 9", interactive: false }).addTo(map);
     var trail = L.polyline([], { color: "#ff2330", weight: 5, opacity: .95, interactive: false }).addTo(map);
