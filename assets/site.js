@@ -41,8 +41,22 @@
     toastEl.textContent = msg; toastEl.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove("on"); }, 3200);
   }
 
+  /* ───────── files a client attaches: uploaded to AOTC's Drive first (assets/upload.js), then emailed to info@ inside the email ───────── */
+  function loadScript(src) { return new Promise(function (ok, no) { var s = doc.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; doc.head.appendChild(s); }); }
+  var upReady = null;
+  /* the uploader (assets/upload.js: upload, poster, mail), loaded the first time it's needed */
+  window.AOTC.uploader = function () {
+    upReady = upReady || loadScript(ROOT + "assets/crm-config.js").catch(function () {}).then(function () { return loadScript(ROOT + "assets/upload.js"); });
+    return upReady.then(function () { return window.AOTCUpload; }, function () { upReady = null; throw new Error("the uploader didn't load"); });
+  };
+  window.AOTC.upload = function (file, o) { return window.AOTC.uploader().then(function (U) { return U(file, o); }); };
+  window.AOTC.fileSize = function (n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; };
+
   /* ───────── Book the truck: the live booking panel's fields, as a drawer on every page ───────── */
   var bk = $("#bk"), form = bk && $("form", bk), last = null;
+  // pages built before Nov 2026 still say "Image / logo, up to 10 MB": the drawer now takes videos and big files too
+  var bkFile = bk && $("input[type=file][name=attachment]", bk);
+  if (bkFile && !/video/.test(bkFile.accept)) { bkFile.accept = "image/*,video/*,.pdf"; var lb = bkFile.parentNode.querySelector("span"); if (lb) lb.innerHTML = "Photo, logo or video <i>optional, up to 300 MB</i>"; }
   function openBook(ctx, dates) {
     if (!bk) { location.href = "/#book"; return; }
     if (window.AOTC.closeMenu) window.AOTC.closeMenu();
@@ -55,6 +69,38 @@
     else if (dt && dt.value && dt.value === dt.getAttribute("data-pre")) dt.value = "";
     bk.classList.add("on"); bk.setAttribute("aria-hidden", "false"); root.style.overflow = "hidden"; last = doc.activeElement;
     setTimeout(function () { var f = $("input[name=Name]", bk); if (f) f.focus(); }, 380);
+  }
+  /* "How did you hear about us?": picking "Another company sent me" asks which one. A partner's own link
+     (adsofthecentury.net/?ref=Their+Company#book, from the partner portal) fills both in and says thank you. */
+  var REF = (function () { var r = ""; try { r = new URLSearchParams(location.search).get("ref") || sessionStorage.getItem("aotc_ref") || ""; if (r) sessionStorage.setItem("aotc_ref", r); } catch (e) {} return String(r).replace(/[<>]/g, "").slice(0, 80); })();
+  function refPartner() {
+    if (!bk) return;
+    var on = $("input[name='Heard about AOTC']:checked", bk), box = $(".bk-partner", bk);
+    if (box) box.hidden = !(on && /partner/i.test(on.value));
+  }
+  if (bk) {
+    bk.addEventListener("change", function (e) { if (e.target.name === "Heard about AOTC") { refPartner(); if (!$(".bk-partner", bk).hidden) setTimeout(function () { $("[name='Referred by']", bk).focus(); }, 30); } });
+    if (REF) {
+      var rp = $("input[name='Heard about AOTC'][value='A partner company referred me']", bk), rb = $("[name='Referred by']", bk);
+      if (rp) { rp.checked = true; refPartner(); } if (rb) rb.value = REF;
+      var ty = doc.createElement("p"); ty.className = "bk-thanks"; ty.textContent = "Welcome! " + REF + " sent you our way. Tell us what you need and AOTC takes it from here."; form.insertBefore(ty, form.firstChild);
+    }
+    if (location.hash === "#book") setTimeout(function () { openBook(""); }, 400);
+  }
+  /* every booking request is also copied into VendorNet (AOTC's partner network, in the AOTC Apps Script) as a new job
+     waiting for an AOTC rep: never sent to a vendor by itself. On this computer it goes to the browser demo instead. */
+  var cfgReady = null;
+  function toVendorNet(fd) {
+    var c = String(fd.get("Contact") || "").trim(), city = String(fd.get("City") || "").trim(), st = (city.match(/,\s*([A-Za-z]{2})\s*$/) || [])[1] || "";
+    var b = { source: "booking form", name: String(fd.get("Name") || "").trim(), email: /@/.test(c) ? c : "", phone: /@/.test(c) ? "" : c, company: fd.get("Company / brand") || "",
+      city: city, state: st.toUpperCase(), location: city, dates: fd.get("Dates") || "", service: fd.get("Interested in") || "Call request",
+      referral: fd.get("Heard about AOTC") || "", partner: fd.get("Referred by") || "",
+      details: [fd.get("Brief"), fd.get("File") ? "File: " + fd.get("File") : "", "Sent from " + location.pathname].filter(Boolean).join("\n") };
+    var req = { action: "vnIntake", booking: b };
+    if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && !/[?&]live=1/.test(location.search))
+      return loadScript(ROOT + "dev/sales-crm/mock.js").then(function () { return loadScript(ROOT + "dev/sales-crm/Code.js"); }).then(function () { window.handle_(req); }).catch(function () {});
+    cfgReady = cfgReady || loadScript(ROOT + "assets/crm-config.js").catch(function () {});
+    return cfgReady.then(function () { var u = String(window.AOTC_CRM_URL || "").trim(); if (u) return fetch(u, { method: "POST", body: JSON.stringify(req) }); }).catch(function () {});
   }
   function closeBook() { if (!bk || !bk.classList.contains("on")) return; bk.classList.remove("on"); bk.setAttribute("aria-hidden", "true"); root.style.overflow = ""; if (last && last.focus) last.focus(); }
   if (bk) window.openAOTCPanel = function (ctx) { openBook(typeof ctx === "string" ? ctx : ""); };
@@ -72,17 +118,34 @@
       var fd = new FormData(form), btn = $("button[type=submit]", form);
       if (fd.get("_honey")) return;
       if (!String(fd.get("Name") || "").trim() || !String(fd.get("Contact") || "").trim()) { toast("Add your name and a phone or email"); return; }
-      var file = fd.get("attachment"); if (file && !file.size) fd.delete("attachment");
-      if (file && file.size > 9.5 * 1048576) { toast("That file is over 10 MB. Text it to (773) 708-1400 instead."); return; }
+      var file = fd.get("attachment"); fd.delete("attachment"); if (file && !file.size) file = null;
+      if (file && file.size > 300 * 1048576) { toast("That file is over 300 MB. Text (773) 708-1400 and we'll send you a link for it."); return; }
       fd.delete("_honey");
       var kind = /^Rotational slot: /.test(String(fd.get("Interested in") || "")) ? "Rotational Slot Request" : "Call Request";
       fd.append("_subject", "[AOTC] " + kind + " - " + String(fd.get("Name")).trim());
       fd.append("_template", "table"); fd.append("_captcha", "false");
       fd.append("Submission Type", kind); fd.append("Page", location.href);
-      btn.disabled = true; var label = btn.innerHTML; btn.textContent = "Sending...";
-      fetch(FORM, { method: "POST", headers: { Accept: "application/json" }, body: fd })
-        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || String(j.success) === "false") throw 0; }); })   // FormSubmit can answer 200 without sending
-        .then(function () { bk.classList.add("sent"); form.reset(); })
+      btn.disabled = true; var label = btn.innerHTML, missed = false, up = null; btn.textContent = file ? "Uploading your file..." : "Sending...";
+      var who = String(fd.get("Name")).trim(), contact = String(fd.get("Contact")).trim();
+      function formSubmit() {   // the plain email (FormSubmit): no file, or the email with the file in it didn't go
+        return fetch(FORM, { method: "POST", headers: { Accept: "application/json" }, body: fd })
+          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || String(j.success) === "false") throw 0; }); });   // FormSubmit can answer 200 without sending
+      }
+      /* a file goes to AOTC's Google Drive first; then the AOTC web app emails info@ with the file IN the email (shown if
+         it's a photo, attached if it fits, a still and the Drive link if it's a big video). FormSubmit is the fallback. */
+      (file ? window.AOTC.upload(file, { who: who, form: kind, progress: function (p) { btn.textContent = "Uploading your file " + Math.round(p * 100) + "%"; } })
+        .then(function (u) { up = u; fd.append("File", u.name + " (" + window.AOTC.fileSize(u.size) + "), in AOTC's Google Drive: " + u.url); },
+          function (e) { missed = true; fd.append("File", file.name + " (" + window.AOTC.fileSize(file.size) + ") did NOT upload (" + (e && e.message || "error") + "). Ask the client to text or email it."); })
+        : Promise.resolve())
+        .then(function () {
+          btn.textContent = "Sending...";
+          if (!up || !up.rid || !window.AOTCUpload || !window.AOTCUpload.mail) return formSubmit();
+          var rows = []; fd.forEach(function (v, k) { if (!/^_/.test(k) && k !== "File" && String(v).trim()) rows.push([k, String(v)]); });
+          return window.AOTCUpload.poster(file).then(function (still) {
+            return window.AOTCUpload.mail({ subject: fd.get("_subject"), replyTo: /@/.test(contact) ? contact : "", fields: rows, files: [{ rid: up.rid, label: "Attached file", poster: still }] });
+          }).catch(function () { return formSubmit(); });
+        })
+        .then(function () { toVendorNet(fd); bk.classList.add("sent"); form.reset(); refPartner(); if (missed) toast("Request sent, but your file didn't upload. Text it to (773) 708-1400."); })
         .catch(function () { toast("That didn't send. Text (773) 708-1400 and we'll take it from there."); })
         .then(function () { btn.disabled = false; btn.innerHTML = label; });
     });
