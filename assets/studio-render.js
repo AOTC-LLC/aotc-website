@@ -199,17 +199,27 @@
 
   /* ───────── One slide on one screen ───────── */
   /* ───────── Uploaded designs (image or video) ───────── */
-  var VID = {};
+  var VID = {}, holder = null;
+  /* iPhones pause (or never start) a video that isn't on the page, so each one sits in a tiny holder that is */
+  function hold(v) {
+    if (!holder) {
+      holder = document.createElement("div"); holder.setAttribute("aria-hidden", "true");
+      holder.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1";
+      document.body.appendChild(holder);
+    }
+    v.style.cssText = "width:2px;height:2px"; holder.appendChild(v);
+  }
+  function kick(v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); v._kick = Date.now(); }
   function getMedia(m) {
     if (!m || !m.src) return null;
     if (!m.video) { var i = getImg(m.src); return i ? { el: i, w: i.naturalWidth, h: i.naturalHeight } : null; }
     var v = VID[m.src];
     if (!v) {
-      v = document.createElement("video"); v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true;
+      v = document.createElement("video"); v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.preload = "auto";
       v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.crossOrigin = "anonymous"; v.src = m.src;
-      var p = v.play(); if (p && p.catch) p.catch(function () {});
+      hold(v); kick(v);
       VID[m.src] = v;
-    }
+    } else if (v.paused && Date.now() - (v._kick || 0) > 2000) kick(v);   // paused by the browser (a background tab, low power): start it again
     return v.readyState >= 2 && v.videoWidth ? { el: v, w: v.videoWidth, h: v.videoHeight } : null;
   }
   /* s.slots = { side, rear, front } — each screen uses its own upload, else the side design. */
