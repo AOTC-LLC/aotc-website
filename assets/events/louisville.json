@@ -1,0 +1,7 @@
+[
+{"id":"ncaa-louisville","name":"NCAA Tournament, first \u0026 second rounds","venue":"Downtown Louisville","city":"Louisville, KY","kind":"Basketball","group":"games","start":"2027-03-18","end":"2027-03-21","when":"March 18–21, 2027 (two of these days)","f":1},
+{"id":"kentucky-derby","name":"Kentucky Derby","venue":"Churchill Downs","city":"Louisville, KY","kind":"Horse racing","group":"races","start":"2027-04-30","end":"2027-05-01","when":"April 30 – May 1, 2027 (Oaks \u0026 Derby)","f":1},
+{"id":"and-beyond","name":"\u0026 Beyond (formerly Bourbon \u0026 Beyond)","venue":"Highland Festival Grounds","city":"Louisville, KY","kind":"Music festival","group":"music","start":"2027-09-09","end":"2027-09-12","when":"September 9–12, 2027","f":1},
+{"id":"louder-than-life","name":"Louder Than Life","venue":"Highland Festival Grounds","city":"Louisville, KY","kind":"Music festival","group":"music","start":"2027-09-16","end":"2027-09-19","when":"September 16–19, 2027","f":1},
+{"id":"ky-governor","name":"Election Day: Kentucky governor","venue":"Polling places statewide","city":"Louisville, KY","kind":"Political","group":"political","start":"2027-11-02","end":"2027-11-02","when":"November 2, 2027","f":1}
+]

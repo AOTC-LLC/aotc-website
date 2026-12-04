@@ -1,0 +1,6 @@
+[
+{"id":"ia-assembly","name":"Iowa General Assembly convenes","venue":"Iowa State Capitol","city":"Des Moines, IA","kind":"Political","group":"political","start":"2027-01-11","end":"2027-01-11","when":"January 11, 2027","f":1},
+{"id":"foo-fighters-iowa","name":"Foo Fighters: Take Cover Tour","venue":"Roaming Hills","city":"St. Charles, IA","kind":"Concert","group":"music","start":"2027-05-16","end":"2027-05-16","when":"May 16, 2027","f":1},
+{"id":"nascar-iowa","name":"NASCAR Cup Series at Iowa Speedway","venue":"Iowa Speedway","city":"Newton, IA","kind":"Racing","group":"races","start":"2027-07-04","end":"2027-07-04","when":"July 4, 2027","f":1},
+{"id":"iowa-state-fair","name":"Iowa State Fair","venue":"Iowa State Fairgrounds","city":"Des Moines, IA","kind":"State fair","group":"shows","start":"2027-08-12","end":"2027-08-22","when":"August 12–22, 2027","f":1}
+]

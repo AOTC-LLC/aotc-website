@@ -1,0 +1,17 @@
+[
+{"id":"tx-legislature","name":"Texas Legislature convenes (90th session)","venue":"Texas State Capitol","city":"Austin, TX","kind":"Political","group":"political","start":"2027-01-12","end":"2027-01-12","when":"January 12, 2027","f":1},
+{"id":"austin-marathon","name":"Austin Marathon","venue":"Downtown Austin","city":"Austin, TX","kind":"Marathon","group":"races","start":"2027-02-14","end":"2027-02-14","when":"February 14, 2027","f":1},
+{"id":"mls-401932548","name":"MLS: FC Dallas at Austin FC","venue":"Q2 Stadium","city":"Austin, TX","kind":"Soccer","group":"games","start":"2027-02-20","end":"2027-02-20","when":"Saturday, February 20, 2027, 7:00 PM CT","f":0},
+{"id":"nba-401910613","name":"NBA: Memphis Grizzlies at San Antonio Spurs","venue":"Moody Center","city":"Austin, TX","kind":"Basketball","group":"games","start":"2027-02-26","end":"2027-02-26","when":"Friday, February 26, 2027, 7:00 PM CT","f":0},
+{"id":"nba-401910623","name":"NBA: Denver Nuggets at San Antonio Spurs","venue":"Moody Center","city":"Austin, TX","kind":"Basketball","group":"games","start":"2027-02-28","end":"2027-02-28","when":"Sunday, February 28, 2027, 12:00 PM CT","f":0},
+{"id":"mls-401932523","name":"MLS: Colorado Rapids at Austin FC","venue":"Q2 Stadium","city":"Austin, TX","kind":"Soccer","group":"games","start":"2027-03-03","end":"2027-03-03","when":"Wednesday, March 3, 2027, 7:00 PM CT","f":0},
+{"id":"nascar-cota","name":"NASCAR at Circuit of the Americas","venue":"Circuit of the Americas","city":"Austin, TX","kind":"Racing","group":"races","start":"2027-03-05","end":"2027-03-07","when":"March 5–7, 2027","f":1},
+{"id":"mls-401932512","name":"MLS: Seattle Sounders FC at Austin FC","venue":"Q2 Stadium","city":"Austin, TX","kind":"Soccer","group":"games","start":"2027-03-06","end":"2027-03-06","when":"Saturday, March 6, 2027, 7:00 PM CT","f":0},
+{"id":"sxsw","name":"SXSW","venue":"Downtown Austin","city":"Austin, TX","kind":"Conference \u0026 festival","group":"music","start":"2027-03-15","end":"2027-03-21","when":"March 15–21, 2027","f":1},
+{"id":"mls-401932463","name":"MLS: LAFC at Austin FC","venue":"Q2 Stadium","city":"Austin, TX","kind":"Soccer","group":"games","start":"2027-03-27","end":"2027-03-27","when":"Saturday, March 27, 2027, 7:00 PM CT","f":0},
+{"id":"mls-401932435","name":"MLS: San Jose Earthquakes at Austin FC","venue":"Q2 Stadium","city":"Austin, TX","kind":"Soccer","group":"games","start":"2027-04-07","end":"2027-04-07","when":"Wednesday, April 7, 2027, 7:00 PM CT","f":0},
+{"id":"mls-401932409","name":"MLS: Sporting Kansas City at Austin FC","venue":"Q2 Stadium","city":"Austin, TX","kind":"Soccer","group":"games","start":"2027-04-17","end":"2027-04-17","when":"Saturday, April 17, 2027, 7:00 PM CT","f":0},
+{"id":"mls-401932367","name":"MLS: Real Salt Lake at Austin FC","venue":"Q2 Stadium","city":"Austin, TX","kind":"Soccer","group":"games","start":"2027-05-01","end":"2027-05-01","when":"Saturday, May 1, 2027, 7:00 PM CT","f":0},
+{"id":"acl-fest","name":"Austin City Limits Music Festival","venue":"Zilker Park","city":"Austin, TX","kind":"Music festival","group":"music","start":"2027-10-01","end":"2027-10-10","when":"October 1–3 \u0026 8–10, 2027","f":1},
+{"id":"f1-austin","name":"Formula 1 United States Grand Prix","venue":"Circuit of the Americas","city":"Austin, TX","kind":"Racing","group":"races","start":"2027-10-22","end":"2027-10-24","when":"October 22–24, 2027","f":1}
+]

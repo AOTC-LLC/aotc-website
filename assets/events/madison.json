@@ -1,0 +1,5 @@
+[
+{"id":"wi-legislature","name":"Wisconsin Legislature convenes","venue":"Wisconsin State Capitol","city":"Madison, WI","kind":"Political","group":"political","start":"2027-01-04","end":"2027-01-04","when":"January 4, 2027","f":1},
+{"id":"metallica-madison","name":"Metallica: M72 World Tour","venue":"Camp Randall Stadium","city":"Madison, WI","kind":"Concert","group":"music","start":"2027-06-12","end":"2027-06-12","when":"June 12, 2027","f":1},
+{"id":"badgers-home-opener","name":"Wisconsin Badgers home opener: Southern Illinois at Wisconsin","venue":"Camp Randall Stadium","city":"Madison, WI","kind":"Football","group":"games","start":"2027-09-11","end":"2027-09-11","when":"September 11, 2027","f":1}
+]
