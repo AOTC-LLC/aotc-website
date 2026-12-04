@@ -7,7 +7,7 @@
   var ROOT = me && me.src ? me.src.replace(/assets\/admin\.js(\?.*)?$/, "") : "";
   var API = String(window.AOTC_CRM_URL || "").trim();
   var LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-  var DEMO = LOCAL && (!API || /[?&]demo=1/.test(location.search));
+  var DEMO = LOCAL && !/[?&]live=1/.test(location.search);   /* on this computer it is always the browser demo (add ?live=1 to use the real call log), so tests never write to the real calendar */
   var KEY = "aotc_admin_token", OUT = { voicemail: "Voicemail", noaccess: "No access", convo: "Conversation" };
   var st = { token: get(KEY), data: null, period: "week", open: {} };
 
