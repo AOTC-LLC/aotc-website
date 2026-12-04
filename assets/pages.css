@@ -221,6 +221,11 @@ figure.media figcaption{font-family:var(--fm);font-size:10.5px;letter-spacing:.1
 .tbl tbody th{font-family:var(--fh);font-weight:800;text-transform:uppercase;font-size:17px;color:#fff;white-space:nowrap}
 .tbl td{color:#c1bbb1}
 .tbl td b{color:#fff}
+/* a market's "at a glance" facts: two columns that wrap, stacked on phones */
+.tbl.glance{min-width:0}
+.tbl.glance tbody th{width:24%;white-space:normal;font-size:15px}
+.tbl.glance td a{color:inherit;font-weight:600;text-decoration:underline;text-decoration-color:var(--red2);text-underline-offset:3px}
+@media (max-width:620px){.tbl.glance tr{display:block;padding:12px 14px;border-bottom:1px solid var(--line)}.tbl.glance tr:last-child{border-bottom:0}.tbl.glance tbody th,.tbl.glance td{display:block;width:auto;padding:0;border:0}.tbl.glance tbody th{margin-bottom:4px}}
 .tbl .yes{color:#7fe3a6;font-weight:600}
 .tbl .no{color:#ff6b72;font-weight:600}
 /* the short answer an assistant can quote */
@@ -320,6 +325,10 @@ canvas.led{width:100%;height:100%;display:block}
 #seo-foot nav a{color:#c9c3b9;transition:color .2s}
 #seo-foot nav a:hover{color:#fff}
 #seo-foot p{margin-top:28px;font-size:12.5px;color:var(--muted);max-width:90ch;line-height:1.6;text-wrap:pretty}
+#seo-foot nav.foot-mk{display:block;margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
+#seo-foot nav.foot-mk p{margin:6px 0 0;max-width:none;font-size:13px;line-height:1.9;color:#8b847a}
+#seo-foot nav.foot-mk p b{color:#fff;margin-right:6px}
+#seo-foot nav.foot-mk a{white-space:nowrap}
 #seo-foot .legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--fm);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2)}
 #seo-foot .legal button{background:none;border:0;color:var(--muted);font:inherit;letter-spacing:inherit;text-transform:inherit}
 #seo-foot .legal button:hover{color:#fff}
