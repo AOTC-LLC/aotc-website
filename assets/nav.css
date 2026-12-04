@@ -74,7 +74,12 @@
 .sn-foot button{flex:none;padding:0;border:0;background:none;cursor:pointer;color:#ff5a63;font:700 16px var(--sn-fh);letter-spacing:.05em;text-transform:uppercase}
 .sn-foot button:hover{color:#fff}
 /* Markets */
-.sn-mk{display:grid;grid-template-columns:236px minmax(0,1fr);gap:18px;width:min(640px,96vw)}
+.sn-mk{display:grid;grid-template-columns:236px minmax(0,1fr) minmax(0,1.15fr);gap:18px;width:min(920px,96vw)}
+/* every other market, A to Z: small links, so every page links every market page */
+.sn-az{list-style:none;margin:0;padding:0;columns:3 92px;column-gap:12px}
+.sn-az li{break-inside:avoid}
+.sn-az a{display:block;padding:4px 2px;color:#cfc9bf;font:500 13px/1.3 Barlow,sans-serif;text-decoration:none;transition:color .15s}
+.sn-az a:hover,.sn-az a[aria-current]{color:#fff}
 .sn-hero--city img{aspect-ratio:16/9}
 .sn-cities{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .sn-cities a{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:9px 6px;border-bottom:1px solid #1d1d21;color:#ece7dd;text-decoration:none;transition:color .15s}
