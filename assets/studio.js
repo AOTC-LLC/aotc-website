@@ -114,17 +114,29 @@
     var isVideo = /^video\//.test(file.type) || /\.(mp4|m4v|mov|webm)$/i.test(file.name), isImage = /^image\//.test(file.type);
     if (!isVideo && !isImage) return toast("Please upload an image (JPG, PNG) or a video (MP4)");
     var url = URL.createObjectURL(file), rec = { src: url, video: isVideo, name: file.name, size: file.size, file: file, bg: "#000000", fit: "fill" };
-    function done() {
+    function done(note) {
       var old = state.slots[slot]; if (old) URL.revokeObjectURL(old.src);
       state.slots[slot] = rec; changed();
       var seen = Object.keys(stage.scene.screens).indexOf(slot) > -1;
-      toast(seen ? "Your " + LABEL[slot] + " design is on the truck" : "Added. The " + LABEL[slot] + " isn't in this photo. Try another location.");
+      toast(note || (seen ? "Your " + LABEL[slot] + " design is on the truck" : "Added. The " + LABEL[slot] + " isn't in this photo. Try another location."));
     }
     if (isVideo) {
-      var v = document.createElement("video"); v.muted = true; v.preload = "auto"; v.playsInline = true;
-      v.onloadeddata = function () { rec.w = v.videoWidth; rec.h = v.videoHeight; rec.bg = edgeColor(v); done(); };
-      v.onerror = function () { URL.revokeObjectURL(url); toast("That video can't play in this browser. Try an MP4 (H.264)."); };
-      v.src = url;
+      /* iPhones won't load a video's picture until it plays, so play it (muted) and take the size from its metadata.
+         A video this browser can't show (an iPhone HEVC clip in some desktop browsers) is still kept and sent to AOTC. */
+      var v = document.createElement("video"), fin = false;
+      v.muted = true; v.defaultMuted = true; v.setAttribute("muted", ""); v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
+      var settle = function (ok) {
+        if (fin) return; fin = true;
+        if (ok && v.videoWidth) { rec.w = v.videoWidth; rec.h = v.videoHeight; rec.bg = edgeColor(v); }
+        else { rec.noPreview = true; rec.w = 1920; rec.h = 1080; }
+        try { v.pause(); } catch (e) {}
+        done(rec.noPreview ? "Added. This browser can't preview that video, but it will still be sent to AOTC." : null);
+      };
+      v.onloadedmetadata = function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); setTimeout(function () { settle(true); }, 1500); };
+      v.onloadeddata = function () { setTimeout(function () { settle(true); }, 80); };
+      v.onerror = function () { settle(false); };
+      setTimeout(function () { settle(v.readyState >= 1); }, 8000);
+      v.src = url; v.load();
     } else {
       var img = new Image();
       img.onload = function () { rec.w = img.naturalWidth; rec.h = img.naturalHeight; rec.bg = edgeColor(img); done(); };
@@ -174,6 +186,7 @@
       $("small", row).textContent = (r.video ? "Video · " : "Image · ") + (r.w ? r.w + " × " + r.h + " · " : "") + fmtSize(r.size);
     }
     $$("[data-act=fill],[data-act=fit]", row).forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.act === r.fit); });
+    if (r.noPreview) { hint.textContent = "This browser can't preview this video, so the truck stays dark. It will still be sent to AOTC in full."; return; }
     var ratio = r.w / r.h, target = RATIO[slot], off = Math.abs(Math.log(ratio / target));
     if (off < 0.06) hint.textContent = "Perfect fit for the " + LABEL[slot] + ".";
     else if (r.fit === "fill") hint.textContent = "A little " + (ratio > target ? "wider" : "taller") + " than the " + LABEL[slot] + ", so the " + (ratio > target ? "sides are" : "top and bottom are") + " trimmed. Choose Fit to show all of it.";
@@ -260,13 +273,41 @@
       .then(function () { b.disabled = false; b.textContent = "Download the photo"; });
   });
 
-  var MAX_ATTACH = 9.5 * 1048576;
+  /* Send: the client's files (their design for each screen and any extra photos or videos) go to AOTC's Google Drive first
+     (assets/upload.js, through window.AOTC in assets/site.js). Then the AOTC web app emails info@ with everything IN the
+     email: the design on the truck in every location, each screen's design (for one made here), the client's photos shown
+     and their files attached (a still and the Drive link for a video too big for email). If that email can't go, the
+     FormSubmit email goes instead, with Drive links to the files and this location's photo. */
+  var MAX_SEND = 300 * 1048576;
+  var more = $("#sdMore"), moreBox = $(".st-more"), moreList = $("#sdMoreList");
+  if (more) more.addEventListener("change", function () {
+    var l = Array.prototype.slice.call(more.files || []);
+    moreBox.classList.toggle("has", !!l.length);
+    moreList.textContent = l.length ? l.length + " file" + (l.length > 1 ? "s" : "") + ": " + l.map(function (x) { return x.name + " (" + fmtSize(x.size) + ")"; }).join(", ") : "Logos, product shots, other versions of your ad";
+  });
+  /* the design on the truck in every location (this one first), and for a design made here each screen at its real size */
+  function examples() {
+    var t = stage.time(), src = {}, out = [];
+    SLOTS.forEach(function (k) { var d = A.SCREENS[k].exp, c = document.createElement("canvas"); c.width = d[0]; c.height = d[1]; A.render(c, k, [current], t, { slideIndex: 0, freezeAt: 99 }); src[k] = c; });
+    var scenes = [stage.scene].concat(A.SCENES.filter(function (s) { return s !== stage.scene; }));
+    return scenes.reduce(function (chain, s) {
+      return chain.then(function () { return A.exportScene(s, src); }).then(function (c) {
+        var k = Math.min(1, 1600 / c.width), o = c;
+        if (k < 1) { o = document.createElement("canvas"); o.width = Math.round(c.width * k); o.height = Math.round(c.height * k); o.getContext("2d").drawImage(c, 0, 0, o.width, o.height); }
+        out.push({ label: "On the truck: " + s.name + " (" + s.sub + ")", name: slug() + "-" + s.id + ".jpg", data: o.toDataURL("image/jpeg", 0.86), main: s === stage.scene });
+      }, function () {});
+    }, Promise.resolve()).then(function () {
+      if (state.tab === "create") SLOTS.forEach(function (k) { out.push({ label: "Design: " + LABEL[k] + " (" + A.SCREENS[k].exp.join(" x ") + ")", name: slug() + "-" + k + "-screen.png", data: src[k].toDataURL("image/png"), main: k === "side" }); });
+      return out;
+    });
+  }
+  function blobOf(dataUrl) { return fetch(dataUrl).then(function (r) { return r.blob(); }); }
   var modal = $("#stModal"), sheet = $(".st-sheet", modal), photo = null;
   $("#exSend").addEventListener("click", function () {
     if (!ready()) return;
     photo = null; $("#stPreview").removeAttribute("src");
-    var big = state.tab === "upload" && SLOTS.some(function (k) { var r = state.slots[k]; return r && r.size > MAX_ATTACH; });
-    $("#sendNote").textContent = big ? "One of your files is over 10 MB, so we'll send the preview and ask you for the original." : "No payment. Same-day follow-up.";
+    var big = state.tab === "upload" && SLOTS.some(function (k) { var r = state.slots[k]; return r && r.size > MAX_SEND; });
+    $("#sendNote").textContent = big ? "One of your files is over 300 MB, so we'll send the preview and ask you for the original." : "No payment. Same-day follow-up. Your files are sent in full.";
     sheet.classList.remove("sent"); modal.classList.add("on"); setTimeout(function () { $("#sdName").focus(); }, 50);
     stage.export().then(function (c) { photo = c.toDataURL("image/jpeg", 0.88); $("#stPreview").src = photo; }).catch(function () {});
   });
@@ -276,34 +317,71 @@
   $("#stSendForm").addEventListener("submit", function (e) {
     e.preventDefault();
     var f = e.target, btn = $("button[type=submit]", f), fd = new FormData(f);
-    if (!fd.get("name") || !fd.get("contact")) return;
-    btn.disabled = true; btn.textContent = "Sending…";
-    fd.append("_subject", "[AOTC] Display Studio design — " + fd.get("name"));
+    if (!fd.get("name") || !fd.get("contact") || fd.get("_honey")) return;   // _honey: the hidden field only a bot fills in
+    btn.disabled = true; btn.textContent = "Getting your pictures ready…";
+    var who = String(fd.get("name")).trim(), contact = String(fd.get("contact")).trim(), kind = state.tab === "upload" ? "Display Studio — uploaded design" : "Display Studio — created design";
+    var extra = fd.getAll("more").filter(function (x) { return x && x.size; }); fd.delete("more");
+    fd.delete("_honey");
+    fd.append("_subject", "[AOTC] Display Studio design — " + who);
     fd.append("_template", "table"); fd.append("_captcha", "false");
-    fd.append("Submission Type", state.tab === "upload" ? "Display Studio — uploaded design" : "Display Studio — created design");
+    fd.append("Submission Type", kind);
     fd.append("Location previewed", stage.scene.name);
     fd.append("Page URL", location.href);
-    var jobs = [];
+    var files = [], sent = [], pics = [], missed = 0;   // files: { label, blob, name } for Drive; sent: what reached Drive
     if (state.tab === "upload") {
       SLOTS.forEach(function (k) {
-        var r = state.slots[k], field = k === "side" ? "attachment" : "attachment_" + k;
+        var r = state.slots[k];
         if (!r) { fd.append("File: " + LABEL[k], k === "side" ? "(none)" : "(uses the side design)"); return; }
         fd.append("Fit: " + LABEL[k], r.fit === "fill" ? "Fill the screen" : "Show all of it");
-        if (r.size <= MAX_ATTACH) fd.append(field, r.file, r.file.name);
-        else fd.append("File: " + LABEL[k], r.name + " (" + fmtSize(r.size) + ") — too large to attach, please request it");
+        if (r.size <= MAX_SEND) files.push({ label: "Their design: " + LABEL[k], blob: r.file, name: r.file.name });
+        else fd.append("File: " + LABEL[k], r.name + " (" + fmtSize(r.size) + "), over 300 MB, not sent: ask the client for it");
       });
     } else {
       var c = state.create;
       fd.append("Design", [c.brand, c.headline, c.sub, c.cta].filter(Boolean).join(" | "));
-      var side = document.createElement("canvas"), d = A.SCREENS.side.exp; side.width = d[0]; side.height = d[1];
-      A.render(side, "side", [current], 0, { slideIndex: 0, freezeAt: 99 });
-      jobs.push(new Promise(function (r) { side.toBlob(r, "image/png"); }).then(function (b) { fd.append("attachment", b, slug() + "-side-screen.png"); }));
     }
-    if (photo) jobs.push(fetch(photo).then(function (r) { return r.blob(); }).then(function (b) { fd.append("attachment_photo", b, slug() + "-on-the-truck.jpg"); }));
-    Promise.all(jobs).then(function () {
-      return fetch("https://formsubmit.co/ajax/info@adsofthecentury.net", { method: "POST", headers: { Accept: "application/json" }, body: fd });
-    }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || String(j.success) === "false") throw 0; }); })   // FormSubmit can answer 200 without sending
-      .then(function () { sheet.classList.add("sent"); })
+    extra.forEach(function (x, i) {
+      if (x.size <= MAX_SEND) files.push({ label: "Extra file " + (i + 1) + " from the client", blob: x, name: x.name });
+      else fd.append("Extra file " + (i + 1), x.name + " (" + fmtSize(x.size) + "), over 300 MB, not sent: ask the client for it");
+    });
+    var U = null;
+    function formSubmit() {   // the fallback: FormSubmit can't carry files, so this location's photo and the screen design go to Drive too
+      return pics.filter(function (p) { return p.main; }).reduce(function (chain, p) {
+        return chain.then(function () { return blobOf(p.data); }).then(function (b) { return U(b, { name: p.name, who: who, form: kind }); })
+          .then(function (u) { fd.append("File: " + p.label, u.url); }, function () {});
+      }, Promise.resolve()).then(function () {
+        return fetch("https://formsubmit.co/ajax/info@adsofthecentury.net", { method: "POST", headers: { Accept: "application/json" }, body: fd });
+      }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || String(j.success) === "false") throw 0; }); });   // FormSubmit can answer 200 without sending
+    }
+    (window.AOTC && window.AOTC.uploader ? window.AOTC.uploader() : Promise.reject(new Error("the uploader didn't load")))
+      .then(function (u) { U = u; return examples(); })
+      .then(function (ex) {
+        pics = ex;
+        // one file at a time, so the button can say how far along it is
+        return files.reduce(function (chain, x, i) {
+          return chain.then(function () {
+            return U(x.blob, { name: x.name, who: who, form: kind, progress: function (p) { btn.textContent = "Uploading " + (files.length > 1 ? (i + 1) + " of " + files.length + " · " : "") + Math.round(p * 100) + "%"; } })
+              .then(function (u) { fd.append("File: " + x.label, u.name + " (" + fmtSize(u.size) + "), in AOTC's Google Drive: " + u.url); sent.push({ rid: u.rid, label: x.label, blob: x.blob }); });
+          }).catch(function (err) {
+            missed++; fd.append("File: " + x.label, x.name + " (" + fmtSize(x.blob.size) + ") did NOT upload (" + (err && err.message || "error") + "). Ask the client to text or email it.");
+          });
+        }, Promise.resolve());
+      })
+      .then(function () {
+        btn.textContent = "Sending…";
+        var NAMES = { name: "Name", contact: "Phone or email", dates: "When they want to run" }, rows = [];
+        fd.forEach(function (v, k) { if (!/^_/.test(k) && !/^File: /.test(k) && String(v).trim()) rows.push([NAMES[k] || k, String(v)]); });
+        if (missed) fd.forEach(function (v, k) { if (/^File: /.test(k) && /did NOT upload/.test(v)) rows.push([k, String(v)]); });
+        return Promise.all(sent.map(function (s) { return U.poster(s.blob); })).then(function (stills) {
+          return U.mail({ subject: fd.get("_subject"), replyTo: /@/.test(contact) ? contact : "", fields: rows,
+            files: sent.map(function (s, i) { return { rid: s.rid, label: s.label, poster: stills[i] }; }),
+            images: pics.map(function (p) { return { label: p.label, name: p.name, data: p.data }; }) });
+        }).catch(function () { return formSubmit(); });
+      })
+      .then(function () {
+        sheet.classList.add("sent"); if (more) { more.value = ""; more.dispatchEvent(new Event("change")); }
+        if (missed) toast("Sent, but " + (missed > 1 ? "some files" : "a file") + " didn't upload. Text (773) 708-1400 and we'll get it.");
+      })
       .catch(function () { toast("Couldn't send. Text (773) 708-1400 instead."); })
       .then(function () { btn.disabled = false; btn.innerHTML = "Send to AOTC &rarr;"; });
   });
