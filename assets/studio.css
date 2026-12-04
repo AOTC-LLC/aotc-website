@@ -35,6 +35,11 @@
 .st-f input[type=text]{width:100%;min-height:42px;border-radius:4px;border:1px solid var(--line);background:rgba(0,0,0,.48);color:var(--text);outline:none;padding:9px 11px;font:600 15px var(--fb);transition:border-color .2s,box-shadow .2s}
 .st-f input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(217,0,13,.22)}
 .st-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* the send sheet's "More photos or videos" box and the line saying what gets sent */
+.st-upload.st-more{min-height:0;padding:13px 12px;align-items:flex-start;text-align:left}
+.st-f .st-upload.st-more span{font:500 12.5px/1.4 var(--fb);letter-spacing:0;text-transform:none;color:var(--text2)}
+.st-upload.st-more.has{border-style:solid;border-color:rgba(255,74,82,.6)}
+.st-sends{margin:2px 0 12px;color:var(--muted);font:400 12.5px/1.45 var(--fb)}
 @media(max-width:520px){
   .st-row{grid-template-columns:1fr}
 }
