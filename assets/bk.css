@@ -29,6 +29,20 @@
 .fld textarea{min-height:92px;resize:vertical}
 .fld input:focus,.fld textarea:focus{border-color:var(--red2);box-shadow:0 0 0 3px rgba(217,0,13,.22)}
 .fld input[type=file]{min-height:0;padding:8px;font-size:13px}
+/* "How did you hear about us?": one tap; "Another company sent me" asks which one */
+.bk-ref{border:0;padding:0;min-width:0}
+.bk-ref legend{display:block;padding:0;margin-bottom:8px;font-family:var(--fm);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.bk-ref legend i{font-style:normal;color:var(--muted2)}
+.bk-chips{display:flex;flex-wrap:wrap;gap:6px}
+.bk-chips label{position:relative;cursor:pointer}
+.fld .bk-chips input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;margin:0;pointer-events:none}
+.bk-chips span{display:inline-block;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.35);color:#e9e3d9;font:600 13px/1.2 var(--fb);transition:background .15s,border-color .15s,color .15s}
+.bk-chips label:hover span{border-color:rgba(255,255,255,.45)}
+.bk-chips input:checked+span{background:#fff;border-color:#fff;color:#111}
+.bk-chips input:focus-visible+span{outline:2px solid #ffd23f;outline-offset:2px}
+.bk-partner{display:block;margin-top:10px}
+.bk-partner>span{display:block;margin-bottom:6px;font:500 13px/1.4 var(--fb);color:#d8d2c8}
+.bk-thanks{margin:0 0 12px;padding:10px 12px;border-left:3px solid #ffd23f;border-radius:0 6px 6px 0;background:rgba(255,210,63,.1);color:#efe3c4;font:500 14px/1.45 var(--fb)}
 .bk .pc-btn{width:100%;justify-content:center;margin-top:6px}
 .bk-note{margin-top:12px;font-family:var(--fm);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);line-height:1.6}
 .bk-alt{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
