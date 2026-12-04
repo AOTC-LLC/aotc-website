@@ -31,6 +31,29 @@ button{font:inherit;color:inherit}
 .rr-mirror button{height:34px;padding:0 14px;border:0;border-radius:999px;background:transparent;cursor:pointer;font:600 9.5px var(--fm);letter-spacing:.16em;text-transform:uppercase;color:#8d877e;white-space:nowrap}
 .rr-mirror button[data-side=op][aria-pressed=true]{background:linear-gradient(115deg,#a8832b,#fff2bf 45%,#d9b24f);color:#2a1d04}
 .rr-mirror button[data-side=cl][aria-pressed=true]{background:linear-gradient(115deg,#8e949c,#fbfcfd 45%,#b9bec5);color:#111}
+.rr-mirror button[data-side=dv][aria-pressed=true]{background:linear-gradient(115deg,#7a1015,#ff4b52 45%,#b5141c);color:#fff}
+/* operator code (AOTC side), the upload sheet and the locked-screen tracker help */
+.rr-opc{margin-top:14px;padding:12px 14px;border:1px solid rgba(255,210,63,.35);border-radius:12px;background:rgba(255,210,63,.06);font-size:13.5px;line-height:1.5;color:#d8d2c8}
+.rr-opc b.code{display:inline-block;margin:4px 0;padding:4px 10px;border-radius:8px;background:#000;border:1px solid rgba(255,255,255,.2);color:#ffd23f;font:700 17px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em}
+.rr-opc button,.rr-linkbtn{font:inherit;font-weight:700;color:#ffd23f;background:none;border:0;padding:0;margin-left:8px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.rr-up{position:fixed;inset:0;z-index:3000;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6);padding:16px}
+.rr-up__box{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#131314;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:18px;color:#e9e3d9;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.rr-up__box h3{font-size:20px;color:#fff;margin:0 0 4px}
+.rr-up__sub{font-size:13.5px;color:#a9a196;margin:0 0 10px}
+.rr-up__item{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.1)}
+.rr-up__item img,.rr-up__item video{width:86px;height:86px;object-fit:cover;border-radius:10px;background:#000}
+.rr-up__item label{display:block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#a9a196;margin:4px 0 3px}
+.rr-up__item input{width:100%;box-sizing:border-box;font:inherit;font-size:15px;color:#fff;background:#000;border:1px solid rgba(255,255,255,.22);border-radius:9px;padding:8px 10px}
+.rr-up__row{display:grid;grid-template-columns:1fr;gap:0 8px}
+.rr-up__st{font-size:12.5px;color:#ffd23f;margin-top:6px}
+.rr-up__st.ok{color:#5fd39a}.rr-up__st.bad{color:#ff7a80}
+.rr-up__acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.rr-up__x{font:inherit;font-weight:700;background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:0 18px;min-height:46px;cursor:pointer}
+.rr-up__box ol{margin:6px 0 10px 18px;font-size:14px;line-height:1.55}
+.rr-up__box code{display:block;margin:6px 0;padding:8px 10px;border-radius:8px;background:#000;border:1px solid rgba(255,255,255,.18);color:#ffd23f;font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.rr-slide figcaption small{display:block;opacity:.85;font-size:.9em}
+.rr-lb p a{color:#ffd23f;margin-left:10px}
+@media (min-width:700px){.rr-up{align-items:center}.rr-up__row{grid-template-columns:1fr 1fr}}
 .rr-status{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:1px solid var(--line);font:600 10px var(--fm);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
 .rr-status i{width:9px;height:9px;border-radius:50%;background:#555}
 .rr-status.live{border-color:rgba(255,21,32,.6)}.rr-status.live i{background:var(--red2);animation:ping 1.6s infinite}
@@ -185,7 +208,7 @@ button{font:inherit;color:inherit}
   <button class="rr-back" id="rrBack" type="button" hidden>&larr; Back</button>
   <div class="rr-id"><small id="rrKicker">Live route room</small><h1 id="rrTitle">Golden Ticket</h1></div>
   <div class="rr-mirror" id="rrMirror" role="group" aria-label="Which side of the mirror" hidden>
-    <button type="button" data-side="op" aria-pressed="true">AOTC side</button><button type="button" data-side="cl" aria-pressed="false">Client side</button>
+    <button type="button" data-side="op" aria-pressed="true">AOTC side</button><button type="button" data-side="dv" aria-pressed="false">Operator side</button><button type="button" data-side="cl" aria-pressed="false">Client side</button>
   </div>
   <span class="rr-status" id="rrStatus" hidden><i></i><span></span></span>
   <button class="rr-out" id="rrOut" type="button" hidden>Lock</button>
@@ -227,7 +250,7 @@ button{font:inherit;color:inherit}
         <div><b id="sImp">&ndash;</b><span>Est. impressions</span></div>
         <div><b id="sSov">&ndash;</b><span>Share of voice</span></div>
       </div>
-      <p class="rr-imp">Impressions are estimates for planning, not a guarantee: at least one viewer per second while your ad is on screen, plus the weekly audience of each billboard the truck passes (every Lamar and OUTFRONT face in their public inventories: Lamar&rsquo;s audited figures, OUTFRONT&rsquo;s estimated from comparable Lamar faces) for the minutes beside it, times your share of the rotation.</p>
+      <p class="rr-imp">Impressions are estimates for planning, not a guarantee: at least one viewer per second while your ad is on screen, plus the weekly audience of each billboard the truck passes, for the minutes beside it, times your share of the rotation. Around Chicago that audience is each face&rsquo;s published weekly figure (or an estimate from comparable faces nearby); in every other market it is the weekly passersby estimated from federal (FHWA) traffic counts at billboards mapped on OpenStreetMap or listed in state permit records.</p>
     </section>
     <section class="rr-panel" aria-labelledby="hMedia"><h2 id="hMedia">From the street</h2>
       <div id="rrShow"></div>
@@ -236,6 +259,7 @@ button{font:inherit;color:inherit}
         <div><input id="rrDriveIn" name="link" inputmode="url" placeholder="Paste the folder's share link"><button type="submit">Save</button></div>
         <p id="rrDriveP">In Drive: Share &rarr; General access &rarr; <b>Anyone with the link</b>. Photos added to the folder rotate here, on both sides.</p>
       </form>
+      <div class="rr-opc" id="rrOpc" hidden></div>
     </section>
     <section class="rr-panel" aria-labelledby="hTl"><h2 id="hTl">Timeline</h2><ol class="rr-tl" id="rrTl"></ol></section>
     <p class="rr-note" id="rrNote"></p>
@@ -249,22 +273,28 @@ button{font:inherit;color:inherit}
   <div class="rr-pick" id="rrPick" hidden></div>
   <div class="rr-dock__main">
     <button class="rr-go" id="rrGo" type="button">Go live</button>
-    <button class="rr-snap" id="rrSnap" type="button">Add photos<small id="rrDue">Opens the job's Drive folder</small></button>
+    <button class="rr-snap" id="rrSnap" type="button">Add photos or video<small id="rrDue">Time and place fill in for you</small></button>
   </div>
   <div class="rr-dock__row rr-dock__info"><span id="rrGps">GPS off</span><label id="rrSimL" hidden><input type="checkbox" id="rrSim"> Simulate a drive (preview only)</label></div>
-  <p class="rr-keep" id="rrKeep" hidden>Keep this screen open while you drive. GPS pauses if the phone locks or you switch apps.</p>
+  <p class="rr-keep" id="rrKeep" hidden>Keep this page open: the screen stays on while you share. A locked phone pauses GPS in any website. <button type="button" class="rr-linkbtn" id="rrLockBtn">Track with the screen locked</button></p>
 </div>
+<input type="file" id="rrFile" accept="image/*,video/*" multiple hidden>
+<div class="rr-up" id="rrUp" hidden role="dialog" aria-modal="true" aria-labelledby="rrUpH"><div class="rr-up__box"><h3 id="rrUpH">Add to the route</h3><p class="rr-up__sub">Date, time and place come from the photo (or your phone&rsquo;s GPS). Fix anything that&rsquo;s off, then send.</p><div id="rrUpList"></div><div class="rr-up__acts"><button type="button" class="rr-go" id="rrUpGo">Send to the client</button><button type="button" class="rr-up__x" id="rrUpX">Cancel</button></div></div></div>
+<div class="rr-up" id="rrLk" hidden role="dialog" aria-modal="true"><div class="rr-up__box" id="rrLkIn"></div></div>
 
 <div class="rr-lb" id="rrLb" hidden><button type="button" id="rrLbX" aria-label="Close">&times;</button><div><div id="rrLbIn"></div><p id="rrLbP"></p></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="assets/ticket.js"></script>
 <script src="assets/gps.js"></script>
+<script src="assets/crm-config.js"></script>
+<script src="assets/upload.js"></script>
 <script>
-/* AOTC live route room: one page, two sides of the same mirror.
+/* AOTC live route room: one page, three sides of the same mirror.
    AOTC side (one AOTC ticket): the control room with every job, plus sharing GPS and photos/video for one
-   or several brands on the same run. Client side (<brand> ticket): that brand's slice of each run, read-only,
-   until 7 days after its last route. The AOTC ticket lives only in this page's memory: the Back button keeps
+   or several brands on the same run, the operator code for each job, and a look at the operator's and the client's side.
+   Operator side (OP-XXXX-XXXX, per job): that job only; share GPS, add photos and video with their time and address.
+   Client side (<brand> ticket): that brand's slice of each run, read-only, until 7 days after its last route. The AOTC ticket lives only in this page's memory: the Back button keeps
    it, but leaving the page (browser back, swipe back, reload, closing) locks the room again. */
 (function () {
   "use strict";
@@ -321,15 +351,21 @@ button{font:inherit;color:inherit}
     head("Live route room", "Golden Ticket"); view("gate");
     AOTCTicket.mountInline($("rrGate"), admit);
   }
+  /* three tickets: AOTC (every campaign, and each one's AOTC, operator and client sides), an operator (OP-XXXX-XXXX: their
+     campaign only: GPS and photos), and a client (their campaign, read only). Operators and clients stay signed in for this tab. */
   function admit(j) {
     S.role = j.role; S.token = j.token;
-    if (j.role === "cl") { try { sessionStorage.setItem(CLIENT, JSON.stringify({ token: j.token, role: "cl", brand: j.brand })); } catch (e) {} openJob(j.brand); }
+    if (j.role === "cl" || j.role === "dv") { try { sessionStorage.setItem(CLIENT, JSON.stringify({ token: j.token, role: j.role, brand: j.brand })); if (j.code) sessionStorage.setItem("aotcOpCode", JSON.stringify(j.code)); } catch (e) {} openJob(j.brand); }
     else showDash();
   }
   function lock() {
-    if (S.role === "cl") { try { sessionStorage.removeItem(CLIENT); } catch (e) {} }
+    if (S.role === "cl" || S.role === "dv") { try { sessionStorage.removeItem(CLIENT); sessionStorage.removeItem("aotcOpCode"); } catch (e) {} }
     gate();
   }
+  // what this screen is acting as: AOTC, the operator, or the client (AOTC can switch between all three on a job)
+  function asOp() { return S.role === "op" && S.side === "op"; }
+  function asDv() { return S.role === "dv" || (S.role === "op" && S.side === "dv"); }
+  function canAdd() { return asOp() || asDv(); }
   $("rrOut").addEventListener("click", function () {
     if (S.gps.run && !confirm("GPS is still being shared. Lock the room and stop sharing?")) return;
     lock();
@@ -349,7 +385,8 @@ button{font:inherit;color:inherit}
     if (st === "closed") meta += " · closed " + longDay(b.closes);
     return '<article class="rr-card ' + st + '"><button class="rr-card__open" type="button" data-open="' + esc(b.slug) + '">' +
       '<span class="rr-card__state"><i></i>' + esc(label) + '</span><b>' + esc(b.name) + '</b><span class="meta">' + esc(meta) + '</span></button>' +
-      '<div class="rr-card__foot"><span>Client ticket <code>' + esc(b.ticket) + '</code></span><button class="rr-copy" type="button" data-copy="' + esc(b.ticket) + '" data-name="' + esc(b.name) + '">Copy invite</button></div></article>';
+      '<div class="rr-card__foot"><span>Client ticket <code>' + esc(b.ticket) + '</code></span><button class="rr-copy" type="button" data-copy="' + esc(b.ticket) + '" data-name="' + esc(b.name) + '">Copy invite</button></div>' +
+      '<div class="rr-card__foot"><span>Operator code ' + (b.opcode ? "<code>" + esc(b.opcode) + "</code>" : "<i>none yet: open the job to make one</i>") + "</span></div></article>";
   }
   function renderDash() {
     var d = S.dash, g = { live: [], open: [], arch: [] };
@@ -389,16 +426,50 @@ button{font:inherit;color:inherit}
   var truck = L.marker([41.8837, -87.6324], { icon: L.divIcon({ className: "", html: '<div class="truck"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }) });
   var halo = L.circle([41.8837, -87.6324], { radius: 10, color: "#ff1520", weight: 1, opacity: .45, fillColor: "#ff1520", fillOpacity: .1, interactive: false });
   var snaps = L.layerGroup().addTo(map);
-  // the billboards (every face in Lamar's and OUTFRONT's public inventories for Chicagoland, NW Indiana and the lakeshore, all media
-  // types; dev\billboards.ps1): the ones the truck passes light up, and their audience counts toward the estimated impressions
-  var BD = [], bdots = [], bdRend = L.canvas({ padding: .4 }), PASS_M = 160, lit = {};
-  function bdFill(b) { return /^[DQK]$/.test(b[3]) ? "#ffd31a" : "#f0a830"; }   // digital faces in yellow
-  fetch("assets/data/billboards-chicago.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-    if (!d) return; BD = d.boards;
-    bdots = BD.map(function (b) { return L.circleMarker([b[0], b[1]], { renderer: bdRend, radius: 4, color: "#1a1408", weight: 1, fillColor: bdFill(b), fillOpacity: .9 })
-      .bindTooltip(esc(b[4]) + "<br><b>" + b[2].toLocaleString("en-US") + "</b> weekly impressions (" + (b[7] ? "estimated" : "Lamar") + ")", { direction: "top" }).addTo(map); });
+  // the billboards: the ones the truck passes light up, and their audience counts toward the estimated impressions.
+  //  - Chicagoland, NW Indiana and the lakeshore: assets/data/billboards-chicago.json (dev\billboards.ps1)
+  //  - every AOTC market: assets/data/ooh/<market>.json (dev\ooh\pull-ooh.ps1): OpenStreetMap and state DOT permit records,
+  //    with weekly passersby estimated from federal (FHWA) traffic counts. A market's file loads when the map reaches it;
+  //    a face already on the map from another file is not added twice.
+  var BD = [], bdots = [], bdRend = L.canvas({ padding: .4 }), PASS_M = 160, lit = {}, OOH = null, oohGot = {}, bdGrid = {};
+  var TYPE = { B: "billboard", D: "digital billboard", P: "poster", J: "junior poster", W: "wallscape", T: "trestle", S: "backlit square", Q: "digital poster", K: "digital kiosk", F: "street-furniture panel" };
+  function bdFill(b) { return /^[DQK]$/.test(b[3]) ? "#ffd31a" : b[3] === "F" ? "#c9b48a" : "#f0a830"; }   // digital faces in yellow
+  function bdTip(b) {
+    var t = TYPE[b[3]] || "billboard", who = b[7] >= 2 && b[6] ? esc(b[6]) + " " + t : t.charAt(0).toUpperCase() + t.slice(1);
+    var fig = b[7] === 3 ? "No traffic count on file for this spot"
+      : "<b>" + b[2].toLocaleString("en-US") + "</b> " + (b[7] === 2 ? "weekly passersby (est. from federal traffic counts)" : "weekly impressions" + (b[7] ? " (estimated)" : ""));
+    return (b[4] ? esc(b[4]) + "<br>" : "") + who + "<br>" + fig;
+  }
+  function bdKey(la, lo) { return Math.round(la * 2500) + "," + Math.round(lo * 1900); }   // about 45 m cells
+  var bdFrom = [];   // which file each face came from: a face counts as a repeat only of a face from another file
+  function bdDup(b, from) { var k = bdKey(b[0], b[1]).split(","), x = +k[0], y = +k[1];
+    for (var i = -1; i <= 1; i++) for (var j = -1; j <= 1; j++) { var c = bdGrid[(x + i) + "," + (y + j)]; if (c) for (var n = 0; n < c.length; n++) { if (bdFrom[c[n]] === from) continue; var o = BD[c[n]], dy = (o[0] - b[0]) * 111320, dx = (o[1] - b[1]) * 84000; if (dx * dx + dy * dy < 1600) return true; } }
+    return false; }
+  function addBoards(list, from) {
+    list.forEach(function (b) {
+      if (b[7] >= 2 && bdDup(b, from)) return;
+      var k = BD.length, key = bdKey(b[0], b[1]); BD.push(b); bdFrom[k] = from; (bdGrid[key] = bdGrid[key] || []).push(k);
+      bdots[k] = L.circleMarker([b[0], b[1]], { renderer: bdRend, radius: 4, color: "#1a1408", weight: 1, fillColor: bdFill(b), fillOpacity: .9 }).bindTooltip(bdTip(b), { direction: "top" }).addTo(map);
+    });
     if (S.brand) render();
-  }).catch(function () {});
+  }
+  function getBoards(url) { return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  // the markets on screen (or under the route): their files, once each
+  function oohFor(bounds) {
+    if (!OOH || map.getZoom() < 9) return;
+    OOH.forEach(function (m) {
+      if (oohGot[m.m] || !m.n) return;
+      var b = L.latLngBounds([m.b[0], m.b[1]], [m.b[2], m.b[3]]); if (!b.intersects(bounds)) return;
+      oohGot[m.m] = 1; getBoards("assets/data/ooh/" + m.m + ".json").then(function (d) { if (d) addBoards(d.boards, m.m); });
+    });
+  }
+  var chi = getBoards("assets/data/billboards-chicago.json");   // first, so its faces take the place of the same faces in the open data
+  getBoards("assets/data/ooh/index.json").then(function (d) {
+    OOH = d ? d.markets : [];
+    map.attributionControl.addAttribution('billboards: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), state DOT permits; traffic: FHWA');
+    chi.then(function (c) { if (c) addBoards(c.boards, "chicago-vendors"); oohFor(map.getBounds()); });
+  });
+  map.on("moveend", function () { oohFor(map.getBounds()); });
   function near(b, p) { var dy = (b[0] - p[1]) * 111320, dx = (b[1] - p[2]) * 111320 * Math.cos(p[1] * Math.PI / 180); return dx * dx + dy * dy <= PASS_M * PASS_M; }
   // seconds on the street and billboard credit along the route (gaps over 5 minutes are breaks, not driving)
   function reach(pts) {
@@ -442,6 +513,7 @@ button{font:inherit;color:inherit}
   function merge(st) {
     S.skew = st.now - Date.now(); S.name = st.brand.name; S.ticket = st.brand.ticket || ""; S.access = st.access;
     if (S.drive && (st.brand.drive || null) !== S.drive.folder) loadDrive();   // the folder was linked or changed elsewhere
+    S.media = st.media || []; S.opcode = st.brand.opcode || null;
     var old = {}; S.runs.forEach(function (r) { old[r.id] = r; });
     S.runs = st.runs.map(function (r) {
       var pts = (old[r.id] ? old[r.id].points : []).concat(r.points || []);
@@ -458,7 +530,7 @@ button{font:inherit;color:inherit}
 
   function render() {
     var op = S.role === "op", mirrorOp = op && S.side === "op", run = curRun();
-    head(op ? (S.side === "op" ? "AOTC side" : "Client side · what " + S.name + " sees") : "Live route room", S.name, op && S.side === "op");
+    head(op ? (S.side === "op" ? "AOTC side" : S.side === "dv" ? "Operator side · what the driver sees" : "Client side · what " + S.name + " sees") : S.role === "dv" ? "Operator · your campaign" : "Live route room", S.name, op && S.side === "op");
     // run tabs
     var tabs = S.runs.length > 1 ? S.runs.map(function (r) { return '<button type="button" data-run="' + r.id + '" class="' + (r.live ? "live" : "") + '" aria-pressed="' + (r.id === S.sel) + '">' + (r.live ? "Live now" : day(r.start) + " · " + clock(r.start)) + "</button>"; }).join("") : "";
     put("rrRuns", tabs);
@@ -481,7 +553,7 @@ button{font:inherit;color:inherit}
     if (ll.length && !S.fitted) { map.invalidateSize(); if (ll.length > 1) map.fitBounds(trail.getBounds(), { padding: [50, 50], maxZoom: 16, animate: false }); else map.setView(ll[0], 15, { animate: false }); S.fitted = true; }
     else if (ll.length && S.follow && run.live && cutoff === Infinity) map.panTo(ll[ll.length - 1], { animate: true });
     // photos from the Drive folder that carry a location (and were taken during this route) go on the map
-    var files = (S.drive && S.drive.files) || [], inRun = run ? files.filter(function (f) { return f.t >= run.start - 6e5 && f.t <= endT + 36e5; }) : [];
+    var files = allMedia(), inRun = run ? files.filter(function (f) { return f.t >= run.start - 6e5 && f.t <= endT + 36e5; }) : [];
     snaps.clearLayers();
     inRun.forEach(function (m) { if (m.lat != null) L.marker([m.lat, m.lng], { icon: L.divIcon({ className: "", html: '<div class="snap"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }) }).on("click", function () { lightbox(m); }).addTo(snaps); });
     // status
@@ -493,7 +565,7 @@ button{font:inherit;color:inherit}
     var dist = AOTCGps.distance(pts), k;
     $("sTime").textContent = run ? dur((cutoff === Infinity ? endT : cutoff) - run.start) : "0:00";
     $("sDist").textContent = (dist / 1609.34).toFixed(1) + " mi";
-    $("sMedia").textContent = S.drive && S.drive.files ? S.drive.files.length : "–";
+    $("sMedia").textContent = allMedia().length || (S.drive && S.drive.files ? 0 : "–");
     $("sSeen").textContent = last ? clock(last[0]) : "–";
     // the brands on a run share its rotation equally; one brand alone is an exclusive run (share 1)
     var share = run && run.share != null ? run.share : 1, rc = reach(pts);
@@ -543,26 +615,47 @@ button{font:inherit;color:inherit}
     s.forEach(function (el, k) { el.classList.toggle("on", k === show.i); });
     var c = $("rrShow").querySelector(".rr-show__count"); if (c) c.textContent = (show.i + 1) + " / " + n;
   }
+  /* every photo and video for this campaign: the ones the operator added on this page (S.media: Drive files with when,
+     where and the address) and anything in the job's linked Drive folder, newest first */
+  function allMedia() {
+    var m = (S.media || []).map(function (x) {
+      return { id: "m" + x.id, mid: x.id, kind: x.kind, t: x.t, lat: x.lat, lng: x.lng, addr: x.addr || "", file: x.file,
+        src: "https://drive.google.com/thumbnail?id=" + encodeURIComponent(x.file) + "&sz=w1200", full: "https://drive.google.com/thumbnail?id=" + encodeURIComponent(x.file) + "&sz=w2400",
+        play: x.kind === "video" ? "https://drive.google.com/file/d/" + encodeURIComponent(x.file) + "/preview" : null, dl: "https://drive.google.com/uc?export=download&id=" + encodeURIComponent(x.file) };
+    });
+    var d = ((S.drive && S.drive.files) || []).filter(function (f) { return !m.some(function (x) { return x.file === f.id; }); });
+    return m.concat(d).sort(function (a, b) { return b.t - a.t; });
+  }
+  function renderOpc() {   // AOTC side: the operator code for this campaign, to give the driver
+    var el = $("rrOpc"); el.hidden = !asOp(); if (!asOp()) return;
+    el.innerHTML = S.opcode ? "Operator code <b class=\"code\">" + esc(S.opcode) + "</b><button type=\"button\" data-opc=\"copy\">Copy</button><button type=\"button\" data-opc=\"new\">Make a new one</button><br>The driver signs in with it on this page: this campaign only, to share GPS and add photos and video. A new code locks out the old one."
+      : "No operator code yet. <button type=\"button\" data-opc=\"new\">Make one for the driver</button><br>It opens this campaign only: GPS and photos, nothing else.";
+  }
+  $("rrOpc").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-opc]"); if (!b) return;
+    if (b.getAttribute("data-opc") === "copy") { (navigator.clipboard ? navigator.clipboard.writeText(S.opcode) : Promise.reject()).then(function () { toast("Copied " + S.opcode); }, function () { prompt("Operator code:", S.opcode); }); return; }
+    if (S.opcode && !confirm("Make a new operator code? The old one stops working.")) return;
+    api("opcode", { body: { brand: S.brand } }).then(function (j) { S.opcode = j.code; renderOpc(); toast("Operator code: " + j.code); }).catch(function () { toast("Couldn't make a code. Try again."); });
+  });
   function renderDrive() {
-    var op = S.role === "op", mirrorOp = op && S.side === "op", d = S.drive || {}, p = $("rrDriveP");
-    $("rrDrive").hidden = !mirrorOp;
+    var op = S.role === "op", mirrorOp = op && S.side === "op", d = S.drive || {}, p = $("rrDriveP"), add = canAdd();
+    $("rrDrive").hidden = !mirrorOp; renderOpc();
     if (mirrorOp && document.activeElement !== $("rrDriveIn") && d.folder && !$("rrDriveIn").value) $("rrDriveIn").value = d.folder === "demo" ? "demo" : "https://drive.google.com/drive/folders/" + d.folder;
-    if (mirrorOp) { p.className = d.problem ? "bad" : ""; p.innerHTML = d.problem ? esc(d.problem) : "In Drive: Share &rarr; General access &rarr; <b>Anyone with the link</b>. Photos added to the folder rotate here, on both sides."; }
-    if (!S.drive) return;
+    if (mirrorOp) { p.className = d.problem ? "bad" : ""; p.innerHTML = d.problem ? esc(d.problem) : "Optional: a Drive folder whose photos also rotate here (Share &rarr; General access &rarr; <b>Anyone with the link</b>). Photos and video added with the button below don&rsquo;t need it."; }
     var ph = function (h, t) { stopShow(); show.ids = ""; put("rrShow", '<div class="rr-ph"><b>' + h + "</b><span>" + t + "</span></div>"); };
-    if (!d.folder) return ph("Photos from the street", mirrorOp ? "Paste this job's Google Drive folder link below. Its photos rotate here for the client." : "Photos from your route will appear here.");
-    if (d.files === null) {   // no Google key on the Worker: Drive's own folder view, which can't show times
+    var all = allMedia();
+    if (!all.length && d.folder && d.files === null) {   // no Google key on the Worker: Drive's own folder view, which can't show times
       stopShow(); show.ids = "";
       return put("rrShow", '<iframe class="rr-folder" src="https://drive.google.com/embeddedfolderview?id=' + encodeURIComponent(d.folder) + '#grid" title="Photos from the route" loading="lazy"></iframe>' +
         (mirrorOp ? '<p class="rr-folder-note">Showing Drive&rsquo;s folder view. Add the <b>GOOGLE_API_KEY</b> secret to the Cloudflare Worker and this becomes a full-size slideshow with the time of every photo and video.</p>' : ""));
     }
-    if (!d.files.length) return ph("No photos yet", mirrorOp ? "Add photos to the job's Drive folder and they rotate here." : "Photos from your route will appear here as they come in.");
-    var list = d.files.slice(0, 60), ids = list.map(function (f) { return f.id; }).join(",");
+    if (!all.length) return ph("Photos from the street", add ? "Tap <b>Add photos or video</b>: the time and place fill in by themselves, and the client sees them here." : "Photos and video from your route appear here as the driver adds them, with the time and place. Download the ones you want: they&rsquo;re also emailed to you after the campaign.");
+    var list = all.slice(0, 60), ids = list.map(function (f) { return f.id; }).join(",");
     if (ids !== show.ids) {
-      show.ids = ids;
+      show.ids = ids; S.slides = list;
       put("rrShow", '<div class="rr-show__stage">' + list.map(function (f, k) {
         return '<figure class="rr-slide" data-k="' + k + '"><span class="rr-bgx" aria-hidden="true"></span><img data-src="' + esc(f.src) + '" alt="' + (f.kind === "video" ? "Video" : "Photo") + ' from the route, ' + esc(day(f.t)) + '">' +
-          (f.kind === "video" ? '<span class="play">Video</span><button type="button" class="rr-play" data-play aria-label="Play this video"></button>' : "") + "<figcaption>" + esc(day(f.t) + " · " + clock(f.t)) + "</figcaption></figure>";
+          (f.kind === "video" ? '<span class="play">Video</span><button type="button" class="rr-play" data-play aria-label="Play this video"></button>' : "") + "<figcaption>" + esc(day(f.t) + " · " + clock(f.t)) + (f.addr ? "<small>" + esc(f.addr) + "</small>" : "") + "</figcaption></figure>";
       }).join("") + (list.length > 1 ? '<button type="button" class="rr-show__nav prev" data-step="-1" aria-label="Previous photo">&lsaquo;</button><button type="button" class="rr-show__nav next" data-step="1" aria-label="Next photo">&rsaquo;</button><span class="rr-show__count"></span>' : "") + "</div>");
       go(0);
     }
@@ -570,7 +663,7 @@ button{font:inherit;color:inherit}
   }
   // a video plays right in the box (Drive's player); the slideshow waits until it's closed or skipped
   function playVideo(sl) {
-    var m = S.drive.files[Number(sl.getAttribute("data-k"))]; if (!m || !m.play) return;
+    var m = (S.slides || [])[Number(sl.getAttribute("data-k"))]; if (!m || !m.play) return;
     var fr = document.createElement("iframe"); fr.src = m.play; fr.allow = "autoplay; fullscreen"; fr.allowFullscreen = true; fr.title = "Video from the route";
     sl.appendChild(fr); sl.classList.add("playing"); show.playing = true;
   }
@@ -579,8 +672,8 @@ button{font:inherit;color:inherit}
     var st = e.target.closest("[data-step]"); if (st) { go(show.i + Number(st.getAttribute("data-step"))); return; }
     var pl = e.target.closest("[data-play]"); if (pl) { playVideo(pl.closest(".rr-slide")); return; }
     if (e.target.closest(".rr-slide.playing")) return;
-    var sl = e.target.closest(".rr-slide"); if (!sl || !S.drive || !S.drive.files) return;
-    lightbox(S.drive.files[Number(sl.getAttribute("data-k"))]);
+    var sl = e.target.closest(".rr-slide"); if (!sl || !S.slides) return;
+    lightbox(S.slides[Number(sl.getAttribute("data-k"))]);
   });
   $("rrShow").addEventListener("mouseenter", function () { show.hover = true; });
   $("rrShow").addEventListener("mouseleave", function () { show.hover = false; });
@@ -592,22 +685,29 @@ button{font:inherit;color:inherit}
   function lightbox(m) {
     if (!m) return;
     $("rrLbIn").innerHTML = m.play ? '<iframe src="' + esc(m.play) + '" allow="autoplay; fullscreen" allowfullscreen title="Video from the route"></iframe>' : '<img src="' + esc(m.full || m.src) + '" alt="Photo from the route">';
-    $("rrLbP").textContent = (m.kind === "video" ? "Video" : "Photo") + " · " + day(m.t) + " · " + clock(m.t); $("rrLb").hidden = false;
+    $("rrLbP").innerHTML = esc((m.kind === "video" ? "Video" : "Photo") + " · " + day(m.t) + " · " + clock(m.t) + (m.addr ? " · " + m.addr : "")) +
+      (m.dl ? '<a href="' + esc(m.dl) + '" target="_blank" rel="noopener">Download</a>' : "") +
+      (m.mid && canAdd() ? ' <a href="#" data-mdel="' + esc(m.mid) + '">Remove</a>' : "");
+    $("rrLb").hidden = false;
   }
   function closeLb() { $("rrLb").hidden = true; $("rrLbIn").innerHTML = ""; }
-  $("rrLbX").addEventListener("click", closeLb); $("rrLb").addEventListener("click", function (e) { if (e.target === this) closeLb(); });
+  $("rrLbX").addEventListener("click", closeLb); $("rrLb").addEventListener("click", function (e) {
+    var del = e.target.closest("[data-mdel]");
+    if (del) { e.preventDefault(); if (!confirm("Remove this from the client's route room?")) return; api("mdel", { body: { id: del.getAttribute("data-mdel") } }).then(function () { closeLb(); toast("Removed."); return poll(); }); return; }
+    if (e.target === this) closeLb(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeLb(); } });
 
   /* ───── the mirror: AOTC side / client side ───── */
   function setSide(s) { S.side = s; document.querySelectorAll("#rrMirror button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-side") === s); }); }
-  $("rrMirror").addEventListener("click", function (e) { var b = e.target.closest("[data-side]"); if (!b) return; setSide(b.getAttribute("data-side")); show.ids = ""; render(); });
+  $("rrMirror").addEventListener("click", function (e) { var b = e.target.closest("[data-side]"); if (!b) return; setSide(b.getAttribute("data-side")); show.ids = ""; render(); dock(); });
 
   /* ───── AOTC dock: share GPS, add photos and video ───── */
   function dock() {
-    var show = S.role === "op" && S.side === "op" && !$("rrJob").hidden;
+    var show = canAdd() && !$("rrJob").hidden;
     $("rrDock").hidden = !show;
     document.documentElement.style.setProperty("--dock", show ? $("rrDock").offsetHeight + "px" : "0px");
     if (!show) return;
+    $("rrChipsL").parentNode.hidden = asDv(); if (asDv()) $("rrPick").hidden = true;   // an operator drives their own campaign only
     var lr = liveRun(), sharingHere = S.gps.run && lr && S.gps.run === lr.id;
     // chips: before going live, who this run is for; while live, who is on it
     var chips;
@@ -659,7 +759,7 @@ button{font:inherit;color:inherit}
       flush(true).then(function () { return api("end", { body: { run: lr.id } }); }).then(function () { stopGPS(); toast("Route ended."); return poll(); });
       return;
     }
-    var brands = lr ? (lr.brands || []).filter(function (b) { return b.on; }).map(function (b) { return b.slug; }) : S.pick.slice();
+    var brands = asDv() ? [S.brand] : lr ? (lr.brands || []).filter(function (b) { return b.on; }).map(function (b) { return b.slug; }) : S.pick.slice();
     if (brands.indexOf(S.brand) < 0) brands.unshift(S.brand);
     api("start", { body: { brands: brands } }).then(function (j) {
       stopGPS(true); S.gps.run = j.run; S.gps.brands = brands; startGPS(); return poll();
@@ -718,8 +818,8 @@ button{font:inherit;color:inherit}
   // hourly photo reminder: counts from the newest photo in the job's folder (or the last time the folder was opened)
   function due() {
     var lr = liveRun(), el = $("rrDue"), b = $("rrSnap");
-    if (!lr || S.gps.run !== lr.id) { el.textContent = S.drive && S.drive.folder ? "Opens the job's Drive folder" : "Link a Drive folder first"; b.classList.remove("due"); return; }
-    var newest = ((S.drive && S.drive.files) || []).reduce(function (m, x) { return Math.max(m, x.t); }, 0);
+    if (!lr || S.gps.run !== lr.id) { el.textContent = "Time and place fill in for you"; b.classList.remove("due"); return; }
+    var newest = allMedia().reduce(function (m, x) { return Math.max(m, x.t); }, 0);
     var lastM = Math.max(lr.start, newest, S.gps.photoTap), left = lastM + 36e5 - now();
     if (left > 0) { el.textContent = "Next photo due in " + Math.ceil(left / 6e4) + " min"; b.classList.remove("due"); }
     else { el.textContent = "Photo due now"; b.classList.add("due"); if (Date.now() - S.gps.buzzed > 6e5 && navigator.vibrate) { navigator.vibrate([200, 100, 200]); S.gps.buzzed = Date.now(); } }
@@ -734,13 +834,107 @@ button{font:inherit;color:inherit}
     tick(); S.gps.sim = setInterval(tick, 2000);
   }
 
-  // photos: "Add photos" opens the job's Drive folder (the Drive app on a phone); whatever lands there rotates on both sides
-  $("rrSnap").addEventListener("click", function () {
-    var d = S.drive || {};
-    if (!d.folder) { setSide("op"); render(); $("rrDriveIn").focus(); toast("Paste this job's Google Drive folder link first."); return; }
-    if (d.folder === "demo") { toast("The sample folder lives in this preview only."); return; }
-    S.gps.photoTap = now(); due();
-    window.open("https://drive.google.com/drive/folders/" + encodeURIComponent(d.folder), "_blank", "noopener");
+  /* ───── photos and video from the street, added right here ─────
+     Pick or shoot them; each gets its date and time (from the photo itself, else the file) and its place (the photo's own
+     GPS, else this phone's location) with the street address, all filled in and editable. Send uploads each to the
+     campaign's Drive folder (through the AOTC Apps Script, with a pass from the route Worker) and pins it to the route:
+     the client sees it at once, with the time and address, and can download it. Nothing here is an archive. */
+  var UP = [];
+  $("rrSnap").addEventListener("click", function () { if (!canAdd()) return; S.gps.photoTap = now(); due(); $("rrFile").value = ""; $("rrFile").click(); });
+  $("rrFile").addEventListener("change", function () {
+    var fs = Array.prototype.slice.call(this.files || []).filter(function (f) { return /^(image|video)\//.test(f.type); }).slice(0, 12); if (!fs.length) return;
+    UP.forEach(function (u) { if (u.url) URL.revokeObjectURL(u.url); });
+    UP = fs.map(function (f, i) { return { f: f, i: i, url: URL.createObjectURL(f), t: f.lastModified || Date.now(), lat: null, lng: null, addr: "", st: "" }; });
+    paintUp(); $("rrUp").hidden = false;
+    var here = S.gps.last ? Promise.resolve([S.gps.last[1], S.gps.last[2]]) : new Promise(function (ok) { if (!navigator.geolocation) return ok(null); navigator.geolocation.getCurrentPosition(function (p) { ok([p.coords.latitude, p.coords.longitude]); }, function () { ok(null); }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }); });
+    UP.reduce(function (chain, u) {
+      return chain.then(function () { return exif(u.f); }).then(function (x) {
+        if (x && x.t) u.t = x.t; if (x && x.lat != null) { u.lat = x.lat; u.lng = x.lng; }
+        return u.lat != null ? null : here.then(function (h) { if (h) { u.lat = h[0]; u.lng = h[1]; } });
+      }).then(function () { paintUp(); return u.lat != null ? place(u.lat, u.lng).then(function (a) { if (a && !u.addrTyped) { u.addr = a; paintUp(); } }) : null; });
+    }, Promise.resolve());
+  });
+  function pad2(n) { return ("0" + n).slice(-2); }
+  function localInput(ms) { var d = new Date(ms); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "T" + pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
+  function paintUp() {
+    $("rrUpList").innerHTML = UP.map(function (u) {
+      var v = /^video\//.test(u.f.type);
+      return '<div class="rr-up__item" data-u="' + u.i + '">' + (v ? '<video src="' + u.url + '" muted playsinline></video>' : '<img src="' + u.url + '" alt="">') + "<div>" +
+        '<div class="rr-up__row"><div><label for="ut' + u.i + '">Date and time</label><input type="datetime-local" id="ut' + u.i + '" data-k="t" value="' + localInput(u.t) + '"></div>' +
+        '<div><label for="ul' + u.i + '">Place (lat, lng)</label><input id="ul' + u.i + '" data-k="ll" inputmode="decimal" value="' + (u.lat != null ? u.lat.toFixed(5) + ", " + u.lng.toFixed(5) : "") + '" placeholder="Finding it…"></div></div>' +
+        '<label for="ua' + u.i + '">Address</label><input id="ua' + u.i + '" data-k="addr" value="' + esc(u.addr) + '" placeholder="' + (u.lat != null ? "Looking up the street…" : "Street and city") + '">' +
+        '<p class="rr-up__st ' + (u.ok ? "ok" : u.bad ? "bad" : "") + '">' + esc(u.st || (v ? "Video" : "Photo") + " · " + (u.f.size >= 1048576 ? (u.f.size / 1048576).toFixed(1) + " MB" : Math.round(u.f.size / 1024) + " KB")) + "</p></div></div>";
+    }).join("");
+  }
+  $("rrUpList").addEventListener("input", function (e) {
+    var row = e.target.closest("[data-u]"); if (!row) return; var u = UP[+row.getAttribute("data-u")], k = e.target.getAttribute("data-k");
+    if (k === "t") { var t = new Date(e.target.value).getTime(); if (t) u.t = t; }
+    else if (k === "addr") { u.addr = e.target.value; u.addrTyped = true; }
+    else if (k === "ll") { var m = e.target.value.match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/); if (m) { u.lat = +m[1]; u.lng = +m[2]; } }
+  });
+  $("rrUpX").addEventListener("click", function () { if (UP.some(function (u) { return u.busy; })) return; $("rrUp").hidden = true; });
+  $("rrUpGo").addEventListener("click", function () {
+    var btn = this, todo = UP.filter(function (u) { return !u.ok; }); if (!todo.length) { $("rrUp").hidden = true; return; }
+    btn.disabled = true; btn.textContent = "Sending…";
+    api("upass", { q: S.role === "op" ? "b=" + encodeURIComponent(S.brand) : "" }).then(function (p) {
+      return todo.reduce(function (chain, u) {
+        return chain.then(function () {
+          u.busy = true; u.st = "Uploading 0%"; u.bad = false; paintUp();
+          return window.AOTCUpload(u.f, { pass: p.pass, who: S.role === "dv" ? "Operator" : "AOTC", form: "Golden Ticket · " + S.name, progress: function (x) { u.st = "Uploading " + Math.round(x * 100) + "%"; paintUp(); } })
+            .then(function (r) {
+              var id = (String(r.url).match(/\/d\/([\w-]+)/) || [])[1]; if (!id) throw new Error("no file id");
+              return api("madd", { body: { brand: S.brand, file: id, kind: /^video\//.test(u.f.type) ? "video" : "image", t: u.t, lat: u.lat, lng: u.lng, addr: u.addr, name: u.f.name } });
+            }).then(function () { u.ok = true; u.st = "Sent: the client sees it now"; }, function (e) { u.bad = true; u.st = "Didn't send (" + (e && e.message || "error") + "). Try again."; })
+            .then(function () { u.busy = false; paintUp(); });
+        });
+      }, Promise.resolve());
+    }).catch(function (e) { toast(e && e.status === 501 ? "Photo uploads aren't switched on yet (UPLOAD_SECRET). Tell AOTC." : "Couldn't start the upload. Check the connection."); })
+      .then(function () {
+        btn.disabled = false; var left = UP.filter(function (u) { return !u.ok; }).length; btn.textContent = left ? "Send the rest" : "Done";
+        if (!left) setTimeout(function () { $("rrUp").hidden = true; }, 900);
+        poll();
+      });
+  });
+  /* the photo's own time and place: EXIF DateTimeOriginal and GPS from a JPEG's first 128 KB (phones put them there) */
+  function exif(f) {
+    if (!/jpe?g/i.test(f.type) || !f.slice) return Promise.resolve(null);
+    return f.slice(0, 131072).arrayBuffer().then(function (buf) {
+      var v = new DataView(buf), o = 2; if (v.getUint16(0) !== 0xFFD8) return null;
+      while (o + 4 < v.byteLength) { var mk = v.getUint16(o), len = v.getUint16(o + 2); if (mk === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) return tiff(v, o + 10); o += 2 + len; }
+      return null;
+    }).catch(function () { return null; });
+  }
+  function tiff(v, t) {
+    var le = v.getUint16(t) === 0x4949, u16 = function (p) { return v.getUint16(p, le); }, u32 = function (p) { return v.getUint32(p, le); };
+    function ifd(p) { var n = u16(t + p), out = {}; for (var i = 0; i < n; i++) { var e = t + p + 2 + i * 12; out[u16(e)] = { type: u16(e + 2), count: u32(e + 4), at: e + 8 }; } return out; }
+    function str(x) { var p = x.count > 4 ? t + u32(x.at) : x.at, s = ""; for (var i = 0; i < x.count - 1; i++) s += String.fromCharCode(v.getUint8(p + i)); return s; }
+    function rats(x) { var p = t + u32(x.at), a = []; for (var i = 0; i < x.count; i++) a.push(u32(p + i * 8) / (u32(p + i * 8 + 4) || 1)); return a; }
+    var r = {}, i0 = ifd(u32(t + 4));
+    if (i0[0x8769]) { var ex = ifd(u32(i0[0x8769].at)), dt = ex[0x9003] || ex[0x9004]; if (dt) { var m = str(dt).match(/(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/); if (m) r.t = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime(); } }
+    if (i0[0x8825]) { var g = ifd(u32(i0[0x8825].at)); if (g[2] && g[4]) { var la = rats(g[2]), lo = rats(g[4]); r.lat = (la[0] + la[1] / 60 + la[2] / 3600) * (g[1] && str(g[1]) === "S" ? -1 : 1); r.lng = (lo[0] + lo[1] / 60 + lo[2] / 3600) * (g[3] && str(g[3]) === "W" ? -1 : 1); } }
+    return r;
+  }
+  // the street address for a point (OpenStreetMap's Nominatim; one look-up at a time, as its rules ask)
+  var placeQ = Promise.resolve();
+  function place(lat, lng) {
+    placeQ = placeQ.then(function () { return new Promise(function (ok) { setTimeout(ok, 1100); }); }).then(function () {
+      return fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&lat=" + lat + "&lon=" + lng).then(function (r) { return r.json(); }).then(function (j) {
+        var a = j && j.address; if (!a) return "";
+        return [[a.house_number, a.road].filter(Boolean).join(" "), a.neighbourhood && !a.road ? a.neighbourhood : "", a.city || a.town || a.village || a.suburb || "", a.state ? (a["ISO3166-2-lvl4"] || "").replace(/^US-/, "") || a.state : ""].filter(Boolean).join(", ");
+      }).catch(function () { return ""; });
+    });
+    return placeQ;
+  }
+  /* a website can't keep GPS running on a locked phone; a free tracking app can, sending to this campaign's route */
+  $("rrLockBtn").addEventListener("click", function () {
+    var code = S.opcode || (function () { try { return JSON.parse(sessionStorage.getItem("aotcOpCode") || "null"); } catch (e) { return null; } })();
+    var url = API + "?a=ingest&k=" + encodeURIComponent(code || "YOUR-OPERATOR-CODE");
+    $("rrLkIn").innerHTML = "<h3>Track with the screen locked</h3><p class=\"rr-up__sub\">Phones pause every website when the screen locks or you switch apps, so this page can only track while it&rsquo;s open (the screen stays on while you share). For a full shift with the phone locked, use a free tracking app: it sends the same GPS to this campaign.</p>" +
+      "<p><b>iPhone: Overland</b> (free, App Store)</p><ol><li>Open Overland &gt; Settings &gt; <b>Receiver Endpoint</b>, paste:</li></ol><code>" + esc(url) + "</code><ol start=\"2\"><li>Tracking mode: <b>High</b>; Location permission: <b>Always</b>.</li><li>Turn tracking on at the start of the shift, off at the end.</li></ol>" +
+      "<p><b>Android: GPSLogger</b> (free, Google Play)</p><ol><li>Logging details &gt; <b>Log to custom URL</b>, turn it on, URL:</li></ol><code>" + esc(url) + "&amp;lat=%LAT&amp;lon=%LON&amp;time=%TIMESTAMP&amp;acc=%ACC</code><ol start=\"2\"><li>Allow location <b>All the time</b> and turn off battery optimisation for GPSLogger.</li><li>Start logging at the start of the shift, stop at the end.</li></ol>" +
+      (code ? "" : "<p class=\"rr-up__st\">Your operator code goes where it says YOUR-OPERATOR-CODE (the code you signed in with).</p>") +
+      '<div class="rr-up__acts"><button type="button" class="rr-up__x" id="rrLkX">Close</button></div>';
+    $("rrLk").hidden = false; $("rrLkX").addEventListener("click", function () { $("rrLk").hidden = true; });
   });
 
   /* ───── the AOTC ticket lives only in memory: leaving the page locks the room ───── */
