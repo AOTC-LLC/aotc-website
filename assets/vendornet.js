@@ -76,7 +76,7 @@
         '<button type="button" class="vn-btn p wide" id="vGo" style="margin-top:18px">Open VendorNet</button>'
         : '<p class="vn-warn">VendorNet isn&rsquo;t connected yet: assets/crm-config.js has no Apps Script address.</p>') +
       '<p class="vn-err" id="vErr" role="alert">' + esc(msg || "") + "</p>" + (DEMO ? '<p class="vn-demo">Local demo: every password is <b>demo</b>. Nothing here reaches Google or emails anyone.</p>' : "") +
-      '<p class="vn-fine" style="margin-top:12px"><a href="' + ROOT + 'book.html">&#8249; Sales console</a> &nbsp;·&nbsp; <a href="' + ROOT + 'admin.html">Admin data viewer</a></p></div></div>';
+      '<p class="vn-fine" style="margin-top:12px"><a href="' + ROOT + 'book.html" target="_top">&#8249; Sales console</a> &nbsp;·&nbsp; <a href="' + ROOT + 'admin.html">Admin data viewer</a></p></div></div>';
     var pw = $("#vPw"); if (!pw) return;
     var last = sget("aotc_vn_who") || (localStorage.getItem && (function () { try { return localStorage.getItem("aotc_crm_last"); } catch (e) { return ""; } })()); if (last && $('#vWho option[value="' + last + '"]')) $("#vWho").value = last;
     setTimeout(function () { pw.focus(); }, 60);
@@ -100,13 +100,14 @@
     if (!S.data && !quiet) host.innerHTML = '<div class="vn-center"><p class="vn-sub">Opening VendorNet&hellip;</p></div>';
     return api("vnState").then(function (j) {
       if (!j.ok) { if (!j.signin) toast(j.error || "VendorNet didn’t answer."); return; }
-      S.data = j;
+      S.data = j;   // join requests ("requested") wait apart from the network until AOTC adds them
+      S.data.requests = (j.vendors || []).filter(function (v) { return v.status === "requested"; }); S.data.vendors = (j.vendors || []).filter(function (v) { return v.status !== "requested"; });
       if (quiet && !reopen && S.view === "network" && S.map) { pins(); sideList(); } else paint();
       if (reopen && S.sheet && S.sheet.kind === "job") { var jb = jobById(S.sheet.id); if (jb) openJob(jb.id, true); }
     });
   }
   function jobById(id) { return (S.data.jobs || []).filter(function (j) { return j.id === String(id); })[0]; }
-  function venById(id) { return (S.data.vendors || []).filter(function (v) { return v.id === String(id); })[0]; }
+  function venById(id) { return (S.data.vendors || []).concat(S.data.requests || []).filter(function (v) { return v.id === String(id); })[0]; }
   function inqFor(jobId) { return (S.data.inquiries || []).filter(function (q) { return q.jobId === String(jobId); }); }
   function operates(v, st) { return st && (v.states.indexOf(st) >= 0 || stateOfBase(v) === st); }
   function stateOfBase(v) { var m = String(v.base || "").match(/,\s*([A-Z]{2})\b/); return m ? m[1] : ""; }
@@ -118,9 +119,9 @@
     host.innerHTML = '<div class="vn-wrap">' +
       '<div class="vn-top"><div class="vn-brand"><img src="' + ROOT + 'aotc_final.gif" alt="AOTC"><div><b>VendorNet</b><small>' + d.vendors.length + " partners · " + esc(whoName) + "</small></div></div>" +
       '<div class="vn-top-r"><div class="vn-seg" role="group" aria-label="View"><button type="button" data-view="requests" aria-pressed="' + (S.view === "requests") + '">Requests' + (counts.new ? "<i>" + counts.new + "</i>" : "") + '</button>' +
-      '<button type="button" data-view="network" aria-pressed="' + (S.view === "network") + '">Network map</button></div>' +
+      '<button type="button" data-view="network" aria-pressed="' + (S.view === "network") + '">Network map' + (d.requests.length ? "<i>" + d.requests.length + "</i>" : "") + "</button></div>" +
       '<button type="button" class="vn-btn sm" data-act="newjob">+ New request</button><button type="button" class="vn-btn sm" data-act="newven">+ Add vendor</button>' +
-      '<a class="vn-btn sm ghost" href="' + ROOT + 'book.html">Sales console</a><button type="button" class="vn-btn sm ghost" data-act="out">Sign out</button></div></div>' +
+      '<a class="vn-btn sm ghost" href="' + ROOT + 'book.html" target="_top">Sales console</a><button type="button" class="vn-btn sm ghost" data-act="out">Sign out</button></div></div>' +
       '<div id="vnBody"></div></div>';
     if (S.view === "network") paintNetwork(); else paintRequests(counts);
   }
@@ -144,7 +145,8 @@
       '<span class="vn-pill ' + esc(j.status) + '">' + esc(SL[j.status] || j.status) + "</span></div>" +
       '<div class="vn-job-m">' + [j.city || j.location ? "<span>" + esc(j.city || j.location) + "</span>" : "", when ? "<span>" + esc(when) + "</span>" : "", j.budget ? "<span>" + esc(j.budget) + "</span>" : ""].join("") + "</div>" +
       (j.referral ? '<div class="vn-job-m"><span>Heard via: ' + esc(j.referral + (j.partner ? " (" + j.partner + ")" : "")) + "</span></div>" : "") +
-      '<div class="vn-job-f"><span>' + esc(j.source) + " · " + esc(ago(j.ts)) + "</span><span>" + (sent.length ? sent.length + " vendor" + (sent.length > 1 ? "s" : "") + " asked" + (acc.length ? " · " + acc.length + " accepted" : "") : "No vendor yet") + "</span></div></button>";
+      '<div class="vn-job-f"><span>' + esc(j.source) + " · " + esc(ago(j.ts)) + "</span><span>" + (sent.length ? sent.length + " vendor" + (sent.length > 1 ? "s" : "") + " asked" + (acc.length ? " · " + acc.length + " accepted" : "") : "No vendor yet") + "</span></div>" +
+      (j.gtTicket ? '<div class="vn-job-f"><span class="vn-pill gold">Golden Ticket ready</span></div>' : acc.length ? '<div class="vn-job-f"><span class="vn-pill busy">Golden Ticket not made yet</span></div>' : "") + "</button>";
   }
 
   /* ---------- one job: everything editable, the vendors who can do it, send ---------- */
@@ -158,6 +160,7 @@
     var top = keepScroll && $(".vn-sheet-b") ? $(".vn-sheet-b").scrollTop : 0;
     sheet("job", j.id, '<div><b>' + esc(j.company || j.client || "New request") + "</b><small>" + esc(j.source) + " · received " + esc(ago(j.ts)) + "</small></div>",
       '<div class="vn-sec"><h3>Status <small>always editable</small></h3><div class="vn-stat" style="margin-top:8px">' + STATUS.map(function (s) { return '<button type="button" data-status="' + s[0] + '" aria-pressed="' + (j.status === s[0]) + '">' + s[1] + "</button>"; }).join("") + "</div></div>" +
+      '<div class="vn-sec" id="jGold"></div>' +
       '<div class="vn-sec"><h3>The client <small>never shown to vendors</small></h3><div class="vn-grid2">' + field("jClient", "Name", j.client) + field("jCompany", "Company", j.company) + field("jEmail", "Email", j.email, "email") + field("jPhone", "Phone", j.phone, "tel") +
         field("jRef", "How they heard about AOTC", j.referral) + field("jPartner", "Partner who referred them", j.partner) + "</div></div>" +
       '<div class="vn-sec"><h3>The campaign</h3><div class="vn-grid2">' + field("jService", "What they want", j.service) + field("jBudget", "Budget or quote", j.budget) + "</div>" +
@@ -173,8 +176,31 @@
       '<div class="vn-sec"><h3>History</h3><p class="vn-hist">' + esc(j.history || "") + "</p></div>");
     if (top) $(".vn-sheet-b").scrollTop = top;
     $$(".vn-sheet-b input, .vn-sheet-b textarea, .vn-sheet-b select").forEach(function (el) { el.addEventListener("input", function () { S.sheet.dirty = true; if (/^(jStart|jEnd)$/.test(el.id)) { var dt = $("#jDates"); if (!dt.dataset.typed) dt.value = span($("#jStart").value, $("#jEnd").value); paintVendors(); } if (el.id === "jState") { if (!$("#jTz").dataset.typed) $("#jTz").value = TZOF(el.value); paintVendors(); } if (el.id === "jTz") el.dataset.typed = "1"; if (el.id === "jDates") el.dataset.typed = "1"; if (/^(jT1|jT2|jTz)$/.test(el.id)) sendBtn(); }); });
-    paintSent(j); paintVendors();
+    paintSent(j); paintVendors(); paintGold(j);
   }
+  /* the campaign in the Golden Ticket: made by itself when a vendor accepts (Code.js vnGolden_); AOTC shares the two codes */
+  function paintGold(j) {
+    var box = $("#jGold"); if (!box) return;
+    var acc = inqFor(j.id).some(function (q) { return q.status === "accepted"; });
+    if (j.gtTicket) {
+      box.innerHTML = '<h3>Golden Ticket <small>ready: share these two codes</small></h3><div class="vn-gold">' +
+        '<div><small>Client ticket &middot; for ' + esc(j.client || j.company || "the client") + '</small><b>' + esc(j.gtTicket) + '</b><span class="vn-gold-a"><button type="button" class="vn-btn xs" data-copy="' + esc(j.gtTicket) + '">Copy</button><button type="button" class="vn-btn xs ghost" data-copymsg="client">Copy a message for the client</button></span></div>' +
+        '<div><small>Operator code &middot; for the driver</small><b>' + esc(j.gtOpcode) + '</b><span class="vn-gold-a"><button type="button" class="vn-btn xs" data-copy="' + esc(j.gtOpcode) + '">Copy</button><button type="button" class="vn-btn xs ghost" data-copymsg="driver">Copy a message for the driver</button></span></div></div>' +
+        '<p class="vn-fine">The client watches the truck live and sees the street photos; the driver shares GPS and adds photos and videos. Ready since ' + esc(ago(+j.gtAt || j.updated)) + '. <a href="' + ROOT + 'route.html" target="_top">Open the Golden Ticket</a></p>';
+    } else {
+      box.innerHTML = "<h3>Golden Ticket</h3>" + (acc
+        ? '<p class="vn-err">A vendor accepted, but the campaign isn&rsquo;t in the Golden Ticket yet' + (j.gtNote ? ": " + esc(j.gtNote) : ".") + '</p><div class="vn-acts"><button type="button" class="vn-btn sm p" data-act="golden">Make it in the Golden Ticket</button></div>'
+        : '<p class="vn-fine">Made by itself when a vendor accepts: the client ticket and the driver&rsquo;s operator code show up here. <button type="button" class="vn-btn xs ghost" data-act="golden">Make it now</button></p>');
+    }
+  }
+  function goldMsg(j, who) {
+    var site = "https://adsofthecentury.net/", first = String(j.client || "").trim().split(/\s+/)[0] || "there";
+    if (who === "client") return "Hi " + first + ",\n\nYour AOTC campaign is ready in the Golden Ticket: watch your truck live on the map and see photos and videos from the street as they're taken.\n\n" +
+      "Go to " + site + " and press Golden Ticket, then enter your ticket:\n" + j.gtTicket + "\n\nYou can watch while it runs and for 7 days after the last route. Questions: (773) 708-1400.\n\nAOTC, LLC";
+    return "Your AOTC operator code for " + (j.company || j.client || "this campaign") + (j.location ? " (" + j.location + (j.dates ? ", " + j.dates : "") + ")" : "") + ":\n" + j.gtOpcode +
+      "\n\nOpen " + site + "route.html on your phone, enter the code, and press Start when the route begins. Keep the page open on screen (or use the Overland app on iPhone or GPSLogger on Android, set up from that page) so AOTC and the client see the truck live. Add photos and videos from the street with Add photos.\n\nQuestions: (773) 708-1400";
+  }
+  function copy(text, done) { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { toast(done); }, function () { prompt("Copy this:", text); }); }
   function jobForm() {
     return { client: $("#jClient").value, company: $("#jCompany").value, email: $("#jEmail").value, phone: $("#jPhone").value, referral: $("#jRef").value, partner: $("#jPartner").value,
       service: $("#jService").value, budget: $("#jBudget").value, city: $("#jCity").value, state: $("#jState").value, location: $("#jLoc").value, startDate: $("#jStart").value, endDate: $("#jEnd").value,
@@ -333,7 +359,11 @@
       .sort(function (a, b) { return a.company.localeCompare(b.company); });
     $("#vnSideH").innerHTML = "<b>" + esc(st ? NAMES[st] : "Every vendor") + '</b> <span class="vn-fine">' + l.length + " vendor" + (l.length === 1 ? "" : "s") + (st ? (l.length === 1 ? " operates here" : " operate here") : "") + "</span>" +
       '<div class="vn-acts" style="margin-top:8px"><button type="button" class="vn-btn xs" data-act="newven">+ Add a vendor' + (st ? " in " + st : "") + "</button>" + (st ? '<button type="button" class="vn-btn xs ghost" data-act="allst">Show every state</button>' : "") +
-      '<button type="button" class="vn-btn xs ghost" data-act="invite">Copy the partner sign-up link</button></div>';
+      '<button type="button" class="vn-btn xs ghost" data-act="invite">Copy the request-to-join link</button></div>' +
+      // companies that asked to join, waiting for AOTC to add them (or decline)
+      (S.data.requests.length ? '<div class="vn-joinreq"><b>Join requests <span class="vn-fine">' + S.data.requests.length + " waiting for AOTC</span></b>" + S.data.requests.slice().sort(function (a, b) { return b.ts - a.ts; }).map(function (v) {
+        return '<button type="button" class="vn-ven" data-ven="' + esc(v.id) + '"><div class="vn-ven-h"><b>' + esc(v.company) + '</b><span class="vn-pill gold">Asked to join</span></div><small>' + esc([v.contact, v.email, v.phone, v.base].filter(Boolean).join(" · ")) + "</small>" +
+          "<small>" + esc(new Date(v.ts).toLocaleDateString("en-US", { month: "short", day: "numeric" })) + (v.states.length ? " · " + esc(v.states.join(", ")) : "") + "</small></button>"; }).join("") + "</div>" : "");
     $("#vnSideL").innerHTML = l.length ? l.map(function (v) {
       return '<button type="button" class="vn-ven" data-ven="' + esc(v.id) + '"><div class="vn-ven-h"><b>' + (/^data:image\//.test(v.logo || "") ? '<img class="vn-logo-sm" src="' + esc(v.logo) + '" alt="">' : "") + esc(v.company) + "</b>" + (v.status === "paused" ? '<span class="vn-pill">Paused</span>' : "") + "</div><small>" + esc([v.contact, v.phone, v.base].filter(Boolean).join(" · ")) + "</small>" +
         (v.trucks ? "<small>" + esc(v.trucks) + "</small>" : "") + '<div class="vn-pills">' + (v.portal ? '<span class="vn-pill portal">Portal</span>' : "") + (v.calendarId ? (v.calendarOk ? '<span class="vn-pill free">Calendar shared</span>' : '<span class="vn-pill busy">Calendar not shared</span>') : '<span class="vn-pill nocal">No calendar</span>') +
@@ -346,8 +376,10 @@
   function openVendor(id, preState) {
     var v = id ? venById(id) : { company: "", contact: "", email: "", phone: "", website: "", base: "", lat: null, lng: null, states: preState ? [preState] : [], cities: "", radius: 60, trucks: "", rateHour: "", rateDay: "", rateNotes: "", calendarId: "", status: "active", notes: "", portal: false };
     if (!v) return;
+    var asked = v.status === "requested";   // a join request: review it, then Add to VendorNet (emails the invitation) or Decline
     var jobs = id ? S.data.inquiries.filter(function (q) { return q.vendorId === v.id; }) : [];
-    sheet("ven", id || "", '<div><b>' + esc(id ? v.company : "Add a vendor") + "</b><small>" + esc(id ? v.source + (v.portal ? " · uses the partner portal" : " · no portal account") : "For partners who won’t use the portal (or before they join)") + "</small></div>",
+    sheet("ven", id || "", '<div><b>' + esc(id ? v.company : "Add a vendor") + "</b><small>" + esc(asked ? "Asked to join on " + new Date(v.ts).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) + ": not in VendorNet yet" : id ? v.source + (v.portal ? " · uses the partner portal" : " · no portal account") : "For partners who won’t use the portal (or before they join)") + "</small></div>",
+      (asked ? '<div class="vn-sec vn-askd"><p><b>This company asked to join VendorNet.</b> Check their details and fill in what you know, then press <b>Add to VendorNet</b>: they get an email with a link to set their password and accept the Partner Service Terms. Not a fit? Press <b>Decline</b>.</p>' + (v.notes ? '<p class="vn-fine" style="margin-top:6px">Their message: ' + esc(v.notes) + "</p>" : "") + "</div>" : "") +
       '<div class="vn-sec"><h3>Company</h3><div class="vn-grid2">' + field("vCo", "Company *", v.company) + field("vContact", "Contact name", v.contact) + field("vEmail", "Email (requests go here)", v.email, "email") + field("vPhone", "Phone", v.phone, "tel") + "</div>" +
         field("vWeb", "Website", v.website, "url") + "</div>" +
       '<div class="vn-sec"><h3>Where they operate</h3><div class="vn-grid2">' + field("vBase", "Home base (city, ST)", v.base, "text", ' placeholder="Milwaukee, WI"') + field("vRadius", "Travel radius (miles)", v.radius || "", "number") + "</div>" +
@@ -358,10 +390,15 @@
       '<div class="vn-sec"><h3>Calendar and portal</h3>' + field("vCal", "Shared Google Calendar address", v.calendarId, "email", ' placeholder="their Gmail address"') +
         '<p class="vn-fine">' + (v.calendarId ? (v.calendarOk ? "Shared with AOTC: their availability shows on every request, and the bookings they accept go on this calendar." : "Not shared yet: they need to share it with " + esc(S.data.shareTo) + " with &ldquo;Make changes to events&rdquo;.") : "Big networks often won&rsquo;t share a calendar: leave it empty and call them for availability.") + "</p>" +
         (id ? '<p class="vn-fine" style="margin-top:8px">Partner Service Terms: ' + (v.termsVersion ? "version " + esc(v.termsVersion) + " accepted " + esc(new Date(+v.termsAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })) : "not accepted yet (asked the first time they sign in to the portal)") + "</p>" : "") +
-        field("vPw", v.portal ? "Reset their portal password <small>(optional)</small>" : "Give them a portal password <small>(optional, 8+ characters)</small>", "", "text", ' autocomplete="off"') +
+        (id && !asked ? '<div class="vn-acct"><p><b>VendorNet sign-in</b> ' + (v.email ? esc(v.email) : '<span class="vn-fine">no email yet</span>') + "</p><p class=\"vn-fine\">" +
+          (v.portal ? "Joined: they have a password. Nobody can read a password (not even AOTC); email them a reset link, or set a new one below and tell them."
+            : "Not joined yet. " + (v.invAt ? "Last invitation emailed " + esc(new Date(+v.invAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })) + ". " : "") + "Every request you send them carries the same set-your-password link.") + "</p>" +
+          (v.email ? '<button type="button" class="vn-btn sm" data-act="invitev">' + (v.portal ? "Email a password reset link" : v.invAt ? "Email the invitation again" : "Email the VendorNet invitation") + "</button>" : "") + "</div>"
+          : '<p class="vn-fine" style="margin-top:8px">With an email, they get a VendorNet invitation (set a password, accept the Partner Service Terms) as soon as you add them.</p>') +
+        field("vPw", v.portal ? "Set a new password for them <small>(optional: tell them what it is)</small>" : "Or give them a password yourself <small>(optional, 8+ characters)</small>", "", "text", ' autocomplete="off"') +
         '<div class="vn-grid2"><div><label class="vn-l" for="vStatus">Status</label><select class="vn-in" id="vStatus"><option value="active"' + (v.status !== "paused" ? " selected" : "") + '>Active</option><option value="paused"' + (v.status === "paused" ? " selected" : "") + ">Paused (not suggested)</option></select></div></div>" +
         field("vNotes", "AOTC notes <small>(private)</small>", v.notes, "area") + "</div>" +
-      '<div class="vn-acts"><button type="button" class="vn-btn p" data-act="saveven">' + (id ? "Save" : "Add to VendorNet") + "</button>" + (id ? '<button type="button" class="vn-btn ghost" data-act="invitev">Email them the portal link</button><button type="button" class="vn-btn ghost" data-act="rmven">Remove</button>' : "") + '<span class="vn-err" id="vErr2"></span></div>' +
+      '<div class="vn-acts"><button type="button" class="vn-btn p" data-act="saveven">' + (asked ? "Add to VendorNet and email the invitation" : id ? "Save" : "Add to VendorNet") + "</button>" + (id ? '<button type="button" class="vn-btn ghost" data-act="rmven">' + (asked ? "Decline" : "Remove") + "</button>" : "") + '<span class="vn-err" id="vErr2"></span></div>' +
       (id && v.calendarOk ? '<div class="vn-sec"><h3>Their calendar <small>next 45 days</small></h3><p class="vn-fine">Their own bookings and clients, from the calendar they connected (AOTC routes marked).</p><div id="vCalList"><button type="button" class="vn-btn sm" data-act="vcal">Show their bookings</button></div></div>' : "") +
       (id ? '<div class="vn-sec"><h3>Requests sent to them</h3>' + (jobs.length ? '<div class="vn-sentto">' + jobs.map(function (q) { return '<div><span>' + esc(q.location) + ' <span class="vn-fine">' + esc(q.dates) + " · " + esc(money(q.fee)) + '</span></span><span class="vn-pill ' + esc(q.status) + '">' + esc(SL[q.status]) + "</span></div>"; }).join("") + "</div>" : '<p class="vn-fine">None yet.</p>') + "</div>" : ""));
     S.sheet.geo = v.lat != null ? { lat: v.lat, lng: v.lng } : null;
@@ -374,7 +411,9 @@
       rateHour: $("#vHr").value, rateDay: $("#vDay").value, rateNotes: $("#vRateN").value, calendarId: $("#vCal").value, status: $("#vStatus").value, notes: $("#vNotes").value,
       lat: S.sheet.geo ? S.sheet.geo.lat : "", lng: S.sheet.geo ? S.sheet.geo.lng : "" };
     if (!x.company.trim()) { err.textContent = "The company name is needed."; $("#vCo").focus(); return; }
-    var go = function () { api("vnVendor", { vendor: x, password: $("#vPw").value || undefined }).then(function (r) { if (!r.ok) { err.textContent = r.error || "That didn’t save."; return; } toast(id ? "Saved." : x.company + " is in VendorNet."); closeSheet(); refresh(true); }); };
+    var go = function () { api("vnVendor", { vendor: x, password: $("#vPw").value || undefined }).then(function (r) {
+      if (!r.ok) { err.textContent = r.error || "That didn’t save."; return; }
+      toast(id && !r.approved ? "Saved." : x.company + " is in VendorNet." + (r.invited ? " Invitation emailed to " + x.email.trim() + "." : r.inviteError ? " The invitation didn’t send: " + r.inviteError : ""), 6000); closeSheet(); refresh(true); }); };
     if (!S.sheet.geo && x.base.trim()) geocode(x.base).then(function (g) { if (g) { x.lat = g.lat; x.lng = g.lng; if (!x.states.length && g.state) x.states = [g.state]; } go(); }); else go();
   }
 
@@ -402,8 +441,22 @@
     if (t.hasAttribute("data-job")) { openJob(t.getAttribute("data-job")); return; }
     if (t.hasAttribute("data-ven")) { openVendor(t.getAttribute("data-ven")); return; }
     if (t.hasAttribute("data-status")) { var to = t.getAttribute("data-status"); saveJob({ status: to }).then(function (r) { if (r.ok) { toast("Moved to " + SL[to] + "."); refresh(true, true); } }); return; }
-    if (t.hasAttribute("data-inq")) { api("vnInquiry", { id: t.getAttribute("data-inq"), status: t.getAttribute("data-to") }).then(function (r) { if (!r.ok) { toast(r.error || "That didn’t save."); return; } refresh(true, true); }); return; }
+    if (t.hasAttribute("data-inq")) { var to2 = t.getAttribute("data-to"); api("vnInquiry", { id: t.getAttribute("data-inq"), status: to2 }).then(function (r) { if (!r.ok) { toast(r.error || "That didn’t save."); return; }
+      if (to2 === "accepted") toast(r.golden && r.golden.ticket ? "Accepted. The campaign is ready in the Golden Ticket: share the two codes." : "Accepted." + (r.golden && r.golden.error ? " The Golden Ticket isn’t made yet: " + r.golden.error : ""), 6000);
+      refresh(true, true); }); return; }
+    if (t.hasAttribute("data-copy")) { copy(t.getAttribute("data-copy"), "Copied."); return; }
+    if (t.hasAttribute("data-copymsg")) { var gj = jobById(S.sheet.id); if (gj) copy(goldMsg(gj, t.getAttribute("data-copymsg")), "Message copied: paste it into a text or an email."); return; }
     var a = t.getAttribute("data-act"); if (!a) return;
+    if (a === "golden") {
+      t.disabled = true; var lbl = t.textContent; t.textContent = "Making it…";
+      api("vnGolden", { jobId: S.sheet.id }).then(function (r) {
+        t.disabled = false; t.textContent = lbl;
+        if (!r.ok) { toast(r.error || "That didn’t work.", 6000); return; }
+        if (r.job) { var gi = S.data.jobs.map(function (x) { return x.id; }).indexOf(r.job.id); if (gi >= 0) S.data.jobs[gi] = r.job; }
+        toast("Ready in the Golden Ticket: share the two codes."); openJob(S.sheet.id, true);
+      });
+      return;
+    }
     if (a === "close") closeSheet();
     else if (a === "out") { S.token = null; sput(KEY, null); S.data = null; signin(); }
     else if (a === "newjob") api("vnJob", { job: { status: "new" } }).then(function (r) { if (!r.ok) { toast(r.error || "That didn’t work."); return; } S.data.jobs.unshift(r.job); S.view = "requests"; S.filter = "new"; paint(); openJob(r.job.id); });
@@ -429,11 +482,12 @@
         }).join("") + "</div>" : '<p class="vn-fine">Nothing on their calendar in the next 45 days.</p>';
       });
     }
-    else if (a === "rmven") { if (confirm("Remove " + $("#vCo").value + " from VendorNet? Requests already sent stay in the history.")) api("vnVendor", { vendor: { id: S.sheet.id, remove: true } }).then(function (r) { if (r.ok) { S.sheet.dirty = false; closeSheet(); toast("Removed."); refresh(true); } }); }
+    else if (a === "rmven") { var dq = (venById(S.sheet.id) || {}).status === "requested"; if (confirm(dq ? "Decline " + $("#vCo").value + "’s request to join? They aren’t emailed; the request leaves the list." : "Remove " + $("#vCo").value + " from VendorNet? Requests already sent stay in the history.")) api("vnVendor", { vendor: { id: S.sheet.id, remove: true } }).then(function (r) { if (r.ok) { S.sheet.dirty = false; closeSheet(); toast("Removed."); refresh(true); } }); }
     else if (a === "allst") { S.state = null; if (S.layers) S.layers.setStyle(S.layers.options.style); sideList(); }
     else if (a === "invite") { var link = location.origin + location.pathname.replace(/vendornet\.html.*$/, "") + "partners.html"; (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { toast("Copied: " + link); }, function () { prompt("The partner sign-up link:", link); }); }
-    else if (a === "invitev") { var v = venById(S.sheet.id), url = "https://adsofthecentury.net/partners.html";
-      location.href = "mailto:" + encodeURIComponent(v.email || "") + "?cc=info@adsofthecentury.net&subject=" + encodeURIComponent("Join the AOTC partner network") + "&body=" + encodeURIComponent("Hi " + (String(v.contact || "").split(/\s+/)[0] || "there") + ",\n\nAOTC sends mobile billboard campaigns to partners nationwide. Join our partner portal so we can check your availability and send you requests in your area:\n" + url + "\n\nIt takes two minutes: your trucks, your rates, the states you work, and your Google Calendar shared with us (free/busy is enough).\n\nThank you,\nAOTC, LLC · (773) 708-1400"); }
+    else if (a === "invitev") {   // the set-your-password invitation (not joined yet) or a reset link (joined), emailed by the Apps Script
+      var iv = venById(S.sheet.id); t.disabled = true;
+      api("vnInvite", { id: S.sheet.id }).then(function (r) { t.disabled = false; if (!r.ok) { toast(r.error || "That didn’t send."); return; } toast((r.kind === "reset" ? "Reset link emailed to " : "Invitation emailed to ") + iv.email + ".", 6000); if (r.vendor) { S.data.vendors = S.data.vendors.map(function (x) { return x.id === r.vendor.id ? r.vendor : x; }); } }); }
   });
   doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && S.sheet) closeSheet(); });
   setInterval(function () { if (!doc.hidden && S.data && !(S.sheet && S.sheet.dirty)) refresh(true); }, 90000);
