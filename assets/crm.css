@@ -10,6 +10,27 @@ body[data-view="console"] #crm { display: none; }
 .crm-sub { color: var(--ink2); font-size: 14.5px; margin: 0 0 10px; }
 .crm-fine { color: var(--mute); font-size: 13px; margin: 8px 0 0; }
 .crm-note { color: var(--gold-d); font-size: 13px; margin: 6px 0 0; }
+/* AOTC Admin's home: one tile per tool */
+.crm-tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 12px; }
+.crm-tool { position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 118px; padding: 16px 44px 16px 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--soft); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, background .15s, transform .15s; }
+.crm-tool b { font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+.crm-tool span { color: var(--ink2); font-size: 13.5px; line-height: 1.4; }
+.crm-tool i { position: absolute; top: 16px; right: 16px; font-style: normal; font-weight: 800; color: var(--mute); transition: color .15s, transform .15s; }
+.crm-tool:hover, .crm-tool:focus-visible { border-color: var(--ink); background: #fff; transform: translateY(-1px); }
+.crm-tool:hover i, .crm-tool:focus-visible i { color: var(--ink); transform: translateY(2px); }
+/* below the tiles, each tool live in its own panel (drag the panel's bottom-right corner to make it taller) */
+.crm-wrap.crm-wide { max-width: 1480px; }
+.crm-panel { padding: 16px 18px 18px; scroll-margin-top: 14px; }
+.crm-panel-h { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
+.crm-panel-h .crm-sub { margin: 0; }
+.crm-panel-h .crm-row { display: flex; gap: 8px; }
+.crm-frame-wrap { position: relative; height: 82vh; min-height: 560px; resize: vertical; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
+.crm-frame { display: block; width: 100%; height: 100%; border: 0; background: #fff; opacity: 0; transition: opacity .25s; }
+.crm-frame-wrap.ready .crm-frame { opacity: 1; }
+.crm-frame-wait { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--mute); font-size: 14px; pointer-events: none; }
+.crm-frame-wrap.ready .crm-frame-wait { display: none; }
+#tool-golden .crm-frame { background: #070708; }
+.crm-ext-note { margin: -4px 0 10px; }
 .crm-l { display: block; font-weight: 700; font-size: 13.5px; margin: 12px 0 6px; }
 .crm-l i { color: var(--red); font-style: normal; }
 .crm-opt { font-weight: 500; color: var(--mute); }
