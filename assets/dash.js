@@ -1,9 +1,12 @@
 /* AOTC example route dashboard (homepage): one 8-hour day downtown on a three-brand rotation, on a real street map.
-   Every number is worked out here from the route and the billboard data, the same way a client's route room counts:
-   - On the move: at least one viewer per second while the truck is out, times the client's share of the rotation.
+   Every number is worked out here from the route and the billboard data, the same way a client's route room counts
+   (the shared formula is assets/reach.js):
+   - On the move: the views per second where the truck is (downtown Chicago's core about 10 a second, easing off toward
+     the edges of downtown), for every second it is out, times the client's share of the rotation.
    - Billboard passes: each time the route comes within PASS_M of an audited billboard, the truck is credited with that
      board's average audience for the minutes it spends beside it (weekly impressions / 10,080 minutes x minutes), times
      the client's share.
+   An ordinary weekday: no event on the route (a parade, festival or game day would multiply the views, see reach.js).
    Billboards: the billboard layer for Chicagoland, Northwest Indiana and the lakeshore, every media type (bulletins,
    digital bulletins, posters and premier panels, junior posters, trestles, backlit squares, digital posters, digital
    kiosks, wallscapes), in assets/data/billboards-chicago.json. Faces with a published weekly audience carry it; the rest
@@ -46,8 +49,13 @@
     });
     var passes = []; for (var lap = 0; lap < LAPS; lap++) lapPasses.forEach(function (p) { passes.push({ k: p.k, t: (lap + p.at) / LAPS, credit: p.credit }); });
     passes.sort(function (p, q) { return p.t - q.t; });
-    var BASE = HOURS * 3600 * SHARE, CORR = passes.reduce(function (s, p) { return s + p.credit; }, 0) * SHARE;
-    window.AOTCDash = { onScreen: Math.round(BASE), corridor: Math.round(CORR), passes: passes.length, facesPassed: lapPasses.length, faces: boards.length, miles: +MILES.toFixed(1) };
+    // the area's views per second along the loop (the truck keeps a steady pace, so the average over distance is the average over time)
+    var R = window.AOTCReach, rs = 0, rn = 0;
+    for (var dd = 0; dd < LOOP; dd += 10) { var pp = at(dd).p; rs += R ? R.rate(pp[0], pp[1]) : 1; rn++; }
+    var RATE = rs / rn;
+    var BASE = HOURS * 3600 * RATE * SHARE, CORR = passes.reduce(function (s, p) { return s + p.credit; }, 0) * SHARE;
+    if (K.rate) K.rate.textContent = Math.round(RATE);
+    window.AOTCDash = { onScreen: Math.round(BASE), corridor: Math.round(CORR), total: Math.round(BASE + CORR), rate: +RATE.toFixed(2), passes: passes.length, facesPassed: lapPasses.length, faces: boards.length, miles: +MILES.toFixed(1) };
 
     var map = L.map(box, { zoomControl: true, scrollWheelZoom: false, attributionControl: true, preferCanvas: true });
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, className: "dash-tiles", referrerPolicy: "strict-origin-when-cross-origin",
