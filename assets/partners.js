@@ -350,9 +350,7 @@
   function joinForm(msg) {
     $("#pCard").innerHTML = '<h3 style="font-size:20px;font-weight:800">Request to join AOTC&rsquo;s partner network</h3><p class="vn-sub">AOTC reviews every request. If we add you, we email you a link to set your VendorNet password.</p>' +
       '<div class="vn-grid2">' + f("jCo", "Company *", "", "text", ' autocomplete="organization"') + f("jName", "Your name *", "", "text", ' autocomplete="name"') + f("jEm", "Email *", "", "email", ' autocomplete="email"') + f("jPh", "Phone", "", "tel", ' autocomplete="tel"') + "</div>" +
-      '<div class="vn-grid2">' + f("jBase", "Where your trucks are based (city, ST)", "", "text", ' placeholder="Milwaukee, WI"') + f("jTrucks", "Your trucks", "", "text", ' placeholder="2 LED trucks, 3 screens each"') + "</div>" +
-      '<label class="vn-l">States you operate in <small>(optional: tap each one)</small></label>' + statesPicker([]) +
-      f("jMsg", "Anything AOTC should know", "", "area", ' placeholder="Cities you cover, your rates, events you work"') +
+      '<p class="vn-fine" style="margin-top:10px">Your trucks, rates, home base and the states you work go in your profile once you&rsquo;re signed in.</p>' +
       '<input class="vp-hp" id="jHoney" tabindex="-1" autocomplete="off" aria-hidden="true">' +
       '<button type="button" class="vn-btn p" id="jGo" style="margin-top:18px">Request to join the network</button><p class="vn-err" id="jErr" role="alert">' + esc(msg || "") + "</p>" +
       (DEMO ? '<p class="vn-demo">Local demo: nothing here reaches Google or emails anyone.</p>' : "");
@@ -360,16 +358,12 @@
   }
   function join() {
     var err = $("#jErr"), b = $("#jGo"); err.textContent = "";
-    var x = { company: $("#jCo").value, contact: $("#jName").value, email: $("#jEm").value, phone: $("#jPh").value, base: $("#jBase").value, trucks: $("#jTrucks").value,
-      states: picked(), message: $("#jMsg").value, _honey: $("#jHoney").value };
+    var x = { company: $("#jCo").value, contact: $("#jName").value, email: $("#jEm").value, phone: $("#jPh").value, _honey: $("#jHoney").value };   // the rest goes in their profile once signed in
     var miss = [["jCo", x.company], ["jName", x.contact], ["jEm", x.email]].filter(function (m) { return !String(m[1]).trim(); })[0];
     if (miss) { err.textContent = "Your company, your name and your email are needed."; $("#" + miss[0]).focus(); return; }
     if (!/^\S+@\S+\.\S+$/.test(x.email.trim())) { err.textContent = "Check the email address."; $("#jEm").focus(); return; }
     b.disabled = true; b.textContent = "Sending…";
-    (x.base.trim() ? geocode(x.base) : Promise.resolve(null)).then(function (g) {
-      if (g) { x.lat = g.lat; x.lng = g.lng; if (g.state && x.states.indexOf(g.state) < 0) x.states.push(g.state); }
-      return api("vRequest", { vendor: x });
-    }).then(function (j) {
+    api("vRequest", { vendor: x }).then(function (j) {
       b.disabled = false; b.textContent = "Request to join the network";
       if (!j.ok) { err.textContent = j.error || "That didn’t go through."; return; }
       $("#pCard").innerHTML = '<h3 style="font-size:20px;font-weight:800">Request sent</h3><p class="vn-sub" style="margin-top:6px">' + esc(j.message || "Thank you. AOTC has your request.") + '</p><p class="vn-fine" style="margin-top:10px">Questions: (773) 708-1400.</p>';
