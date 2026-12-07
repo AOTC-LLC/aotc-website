@@ -68,6 +68,14 @@ textarea.vn-in { resize: vertical; min-height: 84px; line-height: 1.45; }
 .vn-pill.busy { background: var(--red-s); color: var(--red-d); }
 .vn-pill.nocal { background: var(--gray-s); color: var(--mute); }
 .vn-pill.portal { background: var(--violet-s); color: var(--violet); }
+.vn-pill.gold { background: #1f1d1a; color: #f3d27a; }
+/* a job's Golden Ticket: the client ticket and the driver's operator code, ready to share */
+.vn-gold { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 10px 0 8px; }
+.vn-gold > div { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 12px; background: linear-gradient(135deg, #1f1d1a, #2b2620); color: #fff; }
+.vn-gold small { color: #c9bfae; font-size: 12px; font-weight: 700; }
+.vn-gold b { font: 800 20px/1.1 ui-monospace, "IBM Plex Mono", Consolas, monospace; letter-spacing: .04em; color: #f3d27a; word-break: break-all; }
+.vn-gold-a { display: flex; flex-wrap: wrap; gap: 6px; }
+.vn-gold .vn-btn.ghost { color: #fff; border-color: rgba(255,255,255,.3); background: transparent; }
 .vn-chip { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 7px; background: var(--soft); border: 1px solid var(--line); color: var(--ink2); margin: 2px 3px 0 0; }
 
 /* the request board */
@@ -332,3 +340,24 @@ button.vp-kpi { cursor: pointer; } button.vp-kpi:hover { border-color: var(--lin
   .vn-seg button { flex: 1; padding: 9px 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .vn-sheet, .vn-scrim, .vn-toast { transition: none; } }
+
+/* VendorNet: a vendor's sign-in (joined or not) and the invitation / reset link button */
+.vn-acct { margin: 12px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); display: grid; gap: 6px; justify-items: start; }
+.vn-acct p { margin: 0; }
+/* partner portal: set your password from an emailed link, and forgot-password */
+.vp-claim { max-width: 460px; }
+.vp-claim h3 { font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+.vp-forgot { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line2); }
+/* the Partner Service Terms as fine print: small, dense type, every clause numbered */
+.vt-fine h1 { font-size: 22px; margin-bottom: 8px; }
+.vt-fine .vt-lead { font-size: 13px !important; line-height: 1.5; }
+.vt-fine h2 { font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--ink); margin: 18px 0 5px; }
+.vt-fine p { font-size: 11.5px; line-height: 1.5; margin-bottom: 6px; max-width: none; color: var(--ink2); }
+.vt-fine p b { color: var(--ink); }
+.vt-fine .vt-toc { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 3px 14px; padding: 10px 12px; margin: 12px 0 4px; }
+.vt-fine .vt-toc a { font-size: 11.5px; font-weight: 600; }
+/* VendorNet: companies that asked to join, waiting for AOTC (Network map side list), and the note on their sheet */
+.vn-joinreq { margin: 4px 0 12px; padding: 12px; border: 1.5px dashed var(--gold); border-radius: 16px; background: var(--gold-s); display: grid; gap: 8px; }
+.vn-joinreq > b { font-size: 14px; }
+.vn-askd { background: var(--gold-s); border: 1px solid var(--gold); border-radius: 14px; padding: 12px 14px !important; }
+.vn-askd p { margin: 0; font-size: 14px; }
