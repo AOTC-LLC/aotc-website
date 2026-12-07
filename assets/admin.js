@@ -33,7 +33,7 @@
       (API || DEMO ? '<label class="a-l" for="aPw">Admin password</label><input type="password" id="aPw" autocomplete="current-password" autocapitalize="off" spellcheck="false"><button type="button" class="a-btn p wide" id="aGo">Open the data</button>'
         : '<p class="a-warn">The call log isn&rsquo;t connected yet: add the Apps Script web app URL to <b>assets/crm-config.js</b>.</p>') +
       '<p class="a-err" id="aErr" role="alert">' + esc(msg || "") + '</p>' + (DEMO ? '<p class="a-demo">Local demo: the password is <b>demo</b>. Nothing here reaches Google.</p>' : "") +
-      '<p class="a-fine"><a href="' + ROOT + 'book.html">&#8249; Sales console</a></p></div></div>';
+      '<p class="a-fine"><a href="' + ROOT + 'book.html" target="_top">&#8249; Sales console</a></p></div></div>';
     var pw = doc.getElementById("aPw"); if (!pw) return;
     setTimeout(function () { pw.focus(); }, 60);
     function go() {
@@ -81,7 +81,7 @@
     var P = { today: "Today", week: "This week", month: "This month", all: "All time" };
     host.innerHTML = '<div class="a-wrap">' +
       '<header class="a-top"><div class="a-brand"><img src="' + ROOT + 'aotc_final.gif" alt="AOTC"><span><b>AOTC admin &middot; Sales data</b><small>Updated ' + esc(d.generated) + "</small></span></div>" +
-      '<div class="a-top-r">' + (d.sheet ? '<a class="a-btn sm" href="' + esc(d.sheet) + '" target="_blank" rel="noopener">Open the Google Sheet</a>' : "") + (DEMO ? '<span class="a-pill">Local demo</span>' : "") +
+      '<div class="a-top-r"><a class="a-btn sm ghost" href="' + ROOT + 'book.html" target="_top">&#8249; Admin home</a>' + (d.sheet ? '<a class="a-btn sm" href="' + esc(d.sheet) + '" target="_blank" rel="noopener">Open the Google Sheet</a>' : "") + (DEMO ? '<span class="a-pill">Local demo</span>' : "") +
       '<button type="button" class="a-btn sm" id="aRef">Refresh</button><button type="button" class="a-btn sm ghost" id="aOut">Sign out</button></div></header>' +
       '<div class="a-seg" role="radiogroup" aria-label="Period">' + Object.keys(P).map(function (k) { return '<button type="button" role="radio" aria-checked="' + (st.period === k) + '" data-p="' + k + '">' + P[k] + "</button>"; }).join("") + "</div>" +
       '<section class="a-kpis">' +
