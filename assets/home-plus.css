@@ -151,6 +151,7 @@ canvas.led-map{width:100%;display:block}
 .dash-big li{display:flex;justify-content:space-between;gap:10px;font:500 13px/1.35 var(--fb);color:#cfc9bf}
 .dash-big li b{color:#fff;font-weight:700}
 .dash-big li em{font-style:normal;color:#ffb100}
+.dash-big .dash-fine{margin:9px 0 0;font:500 11.5px/1.45 var(--fb);color:#8f887d}
 .dash-sov b{display:block;margin:6px 0 8px;font:900 34px/.9 var(--fh);color:#ff2a34}
 .dash-bar{display:block;height:8px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
 .dash-bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#d9000d,#ff2a34)}
