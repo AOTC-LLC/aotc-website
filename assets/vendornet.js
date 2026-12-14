@@ -238,7 +238,7 @@
     var list = candidates(j, st), asked = {}; inqFor(j.id).forEach(function (q) { if (q.status !== "withdrawn") asked[q.vendorId] = q.status; });
     var feeAll = j.fee;
     box.innerHTML = '<h3>Vendors who can do it <small>' + (st ? esc(NAMES[st] || st) : "pick the state") + (days ? " · " + days + " day" + (days > 1 ? "s" : "") : "") + "</small></h3>" +
-      '<p class="vn-fine">Tick one or more, set the fee AOTC pays each, press Send. Each gets an email (cc info@) with the place, dates, times, fee and your note: never the client.</p>' +
+      '<p class="vn-fine">Tick one or more, set the fee AOTC pays each, press Send. Each gets an email (cc info@), and a text if you tick &ldquo;Also text them&rdquo;, with the place, dates, times, fee and your note: never the client.</p>' +
       (list.length ? '<div class="vn-picks">' + list.map(function (x) {
         var v = x.v, fee = feeAll !== "" && feeAll != null ? feeAll : v.rateDay && days ? v.rateDay * days : "";
         return '<label class="vn-pick" data-v="' + esc(v.id) + '"><input type="checkbox" data-pickv="' + esc(v.id) + '"' + (asked[v.id] ? " disabled" : "") + '><span><b>' + esc(v.company) + "</b><small>" +
@@ -249,6 +249,9 @@
       }).join("") + "</div>" : '<div class="vn-empty" style="margin-top:10px">No vendor lists ' + (st ? esc(NAMES[st] || st) : "this state") + ' yet. <button type="button" class="vn-btn xs" data-act="newven">Add one</button></div>') +
       '<label class="vn-l" for="jMsg">Note to the vendor <small>(optional)</small></label><textarea class="vn-in" id="jMsg" rows="2" placeholder="Rotation of 3 brands; park at the north gate 30 min before"></textarea>' +
       '<div class="vn-preview" id="jPrev"></div>' +
+      // texts go through Twilio (Code.js vnSms_) once AOTC switches them on; each goes to the US mobile number on the vendor's profile
+      '<label class="vn-textme"><input type="checkbox" id="jText"' + (S.data.smsOn ? " checked" : " disabled") + "><span>Also text them" +
+        (S.data.smsOn ? " <small>(to the mobile number on their profile)</small>" : " <small>(texts aren&rsquo;t switched on yet: add the Twilio keys in Apps Script)</small>") + "</span></label>" +
       '<div class="vn-acts"><button type="button" class="vn-btn p" data-act="send" disabled>Send the request</button></div>';
     $$("[data-pickv]", box).forEach(function (c) { c.addEventListener("change", function () { c.closest(".vn-pick").classList.toggle("on", c.checked); sendBtn(); }); });
     $$("[data-fee], #jMsg", box).forEach(function (c) { c.addEventListener("input", sendBtn); });
@@ -297,9 +300,9 @@
     var btn = $('[data-act="send"]'); btn.disabled = true; btn.textContent = "Sending…";
     saveJob({ location: f.location, dates: f.dates }).then(function (r) {
       if (!r.ok) { sendBtn(); return; }
-      return api("vnSend", { jobId: S.sheet.id, sends: picks, location: f.location, dates: f.dates, times: f.times, startDate: f.startDate, endDate: f.endDate, startTime: f.startTime, endTime: f.endTime, tz: f.tz, message: $("#jMsg").value }).then(function (s) {
+      return api("vnSend", { jobId: S.sheet.id, sends: picks, location: f.location, dates: f.dates, times: f.times, startDate: f.startDate, endDate: f.endDate, startTime: f.startTime, endTime: f.endTime, tz: f.tz, message: $("#jMsg").value, text: !!($("#jText") && $("#jText").checked) }).then(function (s) {
         if (!s.ok) { toast(s.error || "That didn’t send."); sendBtn(); return; }
-        toast("Sent to " + s.sent.join(", ") + (s.skipped.length ? ". Not sent: " + s.skipped.join(", ") : ""), 6000);
+        toast("Sent to " + s.sent.join(", ") + ((s.texted || []).length ? ". Texted: " + s.texted.join(", ") : "") + (s.skipped.length ? ". Not sent: " + s.skipped.join(", ") : ""), 7000);
         refresh(true, true);
       });
     });
@@ -387,8 +390,12 @@
         '<label class="vn-l">States <small>(tap every state they work)</small></label><div class="vn-states" id="vStates">' + CODES.map(function (c) { return '<button type="button" data-st="' + c + '" aria-pressed="' + (v.states.indexOf(c) >= 0) + '" title="' + NAMES[c] + '">' + c + "</button>"; }).join("") + "</div>" +
         field("vCities", "Cities they cover", v.cities) + "</div>" +
       '<div class="vn-sec"><h3>Trucks and rates</h3>' + field("vTrucks", "Trucks", v.trucks, "text", ' placeholder="2 LED trucks, 3 screens each"') + '<div class="vn-grid2">' + field("vHr", "Rate per hour ($)", v.rateHour, "number") + field("vDay", "Rate per day ($)", v.rateDay, "number") + "</div>" + field("vRateN", "Rate notes", v.rateNotes) + "</div>" +
-      '<div class="vn-sec"><h3>Calendar and portal</h3>' + field("vCal", "Shared Google Calendar address", v.calendarId, "email", ' placeholder="their Gmail address"') +
-        '<p class="vn-fine">' + (v.calendarId ? (v.calendarOk ? "Shared with AOTC: their availability shows on every request, and the bookings they accept go on this calendar." : "Not shared yet: they need to share it with " + esc(S.data.shareTo) + " with &ldquo;Make changes to events&rdquo;.") : "Big networks often won&rsquo;t share a calendar: leave it empty and call them for availability.") + "</p>" +
+      '<div class="vn-sec"><h3>Calendar and portal</h3>' +
+        // connected with Google in their own portal: read-only here (only they can change or disconnect it)
+        (v.calendarVia === "google" ? field("vCal", "Google Calendar <small>(connected by them, with Google)</small>", v.calendarId, "email", " readonly") +
+          '<p class="vn-fine">' + (v.calendarOk ? "Connected: their availability shows on every request, and the routes they accept go on their calendar. Only they can change or disconnect it, in their portal." : "Their Google connection stopped working (they removed it in their Google Account). Ask them to press Connect Google Calendar in their portal.") + "</p>"
+        : field("vCal", "Shared Google Calendar address <small>(only if they won&rsquo;t connect it themselves)</small>", v.calendarId, "email", ' placeholder="their Gmail address"') +
+          '<p class="vn-fine">' + (v.calendarId ? (v.calendarOk ? "Shared with AOTC: their availability shows on every request, and the bookings they accept go on this calendar." : "Not shared yet: they need to share it with " + esc(S.data.shareTo) + " with &ldquo;Make changes to events&rdquo;.") : "The easy way: they press <b>Connect Google Calendar</b> in their partner portal and allow it with Google. Leave this empty unless they share a calendar with AOTC instead.") + "</p>") +
         (id ? '<p class="vn-fine" style="margin-top:8px">Partner Service Terms: ' + (v.termsVersion ? "version " + esc(v.termsVersion) + " accepted " + esc(new Date(+v.termsAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })) : "not accepted yet (asked the first time they sign in to the portal)") + "</p>" : "") +
         (id && !asked ? '<div class="vn-acct"><p><b>VendorNet sign-in</b> ' + (v.email ? esc(v.email) : '<span class="vn-fine">no email yet</span>') + "</p><p class=\"vn-fine\">" +
           (v.portal ? "Joined: they have a password. Nobody can read a password (not even AOTC); email them a reset link, or set a new one below and tell them."
@@ -413,7 +420,7 @@
     if (!x.company.trim()) { err.textContent = "The company name is needed."; $("#vCo").focus(); return; }
     var go = function () { api("vnVendor", { vendor: x, password: $("#vPw").value || undefined }).then(function (r) {
       if (!r.ok) { err.textContent = r.error || "That didn’t save."; return; }
-      toast(id && !r.approved ? "Saved." : x.company + " is in VendorNet." + (r.invited ? " Invitation emailed to " + x.email.trim() + "." : r.inviteError ? " The invitation didn’t send: " + r.inviteError : ""), 6000); closeSheet(); refresh(true); }); };
+      toast(id && !r.approved ? "Saved." : x.company + " is in VendorNet." + (r.invited ? " Invitation emailed to " + x.email.trim() + (r.texted ? " and texted to " + x.phone.trim() : "") + "." : r.inviteError ? " The invitation didn’t send: " + r.inviteError : ""), 6000); closeSheet(); refresh(true); }); };
     if (!S.sheet.geo && x.base.trim()) geocode(x.base).then(function (g) { if (g) { x.lat = g.lat; x.lng = g.lng; if (!x.states.length && g.state) x.states = [g.state]; } go(); }); else go();
   }
 
@@ -487,7 +494,7 @@
     else if (a === "invite") { var link = location.origin + location.pathname.replace(/vendornet\.html.*$/, "") + "partners.html"; (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { toast("Copied: " + link); }, function () { prompt("The partner sign-up link:", link); }); }
     else if (a === "invitev") {   // the set-your-password invitation (not joined yet) or a reset link (joined), emailed by the Apps Script
       var iv = venById(S.sheet.id); t.disabled = true;
-      api("vnInvite", { id: S.sheet.id }).then(function (r) { t.disabled = false; if (!r.ok) { toast(r.error || "That didn’t send."); return; } toast((r.kind === "reset" ? "Reset link emailed to " : "Invitation emailed to ") + iv.email + ".", 6000); if (r.vendor) { S.data.vendors = S.data.vendors.map(function (x) { return x.id === r.vendor.id ? r.vendor : x; }); } }); }
+      api("vnInvite", { id: S.sheet.id }).then(function (r) { t.disabled = false; if (!r.ok) { toast(r.error || "That didn’t send."); return; } toast((r.kind === "reset" ? "Reset link emailed to " : "Invitation emailed to ") + iv.email + (r.texted ? " and texted to " + iv.phone : "") + ".", 6000); if (r.vendor) { S.data.vendors = S.data.vendors.map(function (x) { return x.id === r.vendor.id ? r.vendor : x; }); } }); }
   });
   doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && S.sheet) closeSheet(); });
   setInterval(function () { if (!doc.hidden && S.data && !(S.sheet && S.sheet.dirty)) refresh(true); }, 90000);
