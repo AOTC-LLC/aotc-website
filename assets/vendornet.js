@@ -13,6 +13,7 @@
   "use strict";
   var doc = document, host = doc.getElementById("vn"), me = doc.currentScript;
   var ROOT = me && me.src ? me.src.replace(/assets\/vendornet\.js(\?.*)?$/, "") : "";
+  var PHONE = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);   // on a phone, "Text them from my phone" starts ticked
   var API = String(window.AOTC_CRM_URL || "").trim();
   var LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   var DEMO = LOCAL && !/[?&]live=1/.test(location.search);
@@ -238,7 +239,7 @@
     var list = candidates(j, st), asked = {}; inqFor(j.id).forEach(function (q) { if (q.status !== "withdrawn") asked[q.vendorId] = q.status; });
     var feeAll = j.fee;
     box.innerHTML = '<h3>Vendors who can do it <small>' + (st ? esc(NAMES[st] || st) : "pick the state") + (days ? " · " + days + " day" + (days > 1 ? "s" : "") : "") + "</small></h3>" +
-      '<p class="vn-fine">Tick one or more, set the fee AOTC pays each, press Send. Each gets an email (cc info@), and a text if you tick &ldquo;Also text them&rdquo;, with the place, dates, times, fee and your note: never the client.</p>' +
+      '<p class="vn-fine">Tick one or more, set the fee AOTC pays each, press Send. Each gets an email (cc info@), and a text if you tick &ldquo;Text them from my phone&rdquo;, with the place, dates, times, fee and your note: never the client.</p>' +
       (list.length ? '<div class="vn-picks">' + list.map(function (x) {
         var v = x.v, fee = feeAll !== "" && feeAll != null ? feeAll : v.rateDay && days ? v.rateDay * days : "";
         return '<label class="vn-pick" data-v="' + esc(v.id) + '"><input type="checkbox" data-pickv="' + esc(v.id) + '"' + (asked[v.id] ? " disabled" : "") + '><span><b>' + esc(v.company) + "</b><small>" +
@@ -249,9 +250,10 @@
       }).join("") + "</div>" : '<div class="vn-empty" style="margin-top:10px">No vendor lists ' + (st ? esc(NAMES[st] || st) : "this state") + ' yet. <button type="button" class="vn-btn xs" data-act="newven">Add one</button></div>') +
       '<label class="vn-l" for="jMsg">Note to the vendor <small>(optional)</small></label><textarea class="vn-in" id="jMsg" rows="2" placeholder="Rotation of 3 brands; park at the north gate 30 min before"></textarea>' +
       '<div class="vn-preview" id="jPrev"></div>' +
-      // texts go through Twilio (Code.js vnSms_) once AOTC switches them on; each goes to the US mobile number on the vendor's profile
-      '<label class="vn-textme"><input type="checkbox" id="jText"' + (S.data.smsOn ? " checked" : " disabled") + "><span>Also text them" +
-        (S.data.smsOn ? " <small>(to the mobile number on their profile)</small>" : " <small>(texts aren&rsquo;t switched on yet: add the Twilio keys in Apps Script)</small>") + "</span></label>" +
+      // texts: from AOTC's own phone (a Text button per vendor after Send opens Messages with the request typed in), or through
+      // Twilio (Code.js vnSms_) once AOTC switches it on; each goes to the US mobile number on the vendor's profile
+      (S.data.smsOn ? '<label class="vn-textme"><input type="checkbox" id="jText" checked><span>Also text them from AOTC&rsquo;s texting number <small>(to the mobile number on their profile)</small></span></label>' : "") +
+      '<label class="vn-textme"><input type="checkbox" id="jSmsMe"' + (!S.data.smsOn && PHONE ? " checked" : "") + '><span>Text them from my phone <small>(when you press Send, your Messages app opens with each vendor&rsquo;s text typed in, from your own number: just press send)</small></span></label>' +
       '<div class="vn-acts"><button type="button" class="vn-btn p" data-act="send" disabled>Send the request</button></div>';
     $$("[data-pickv]", box).forEach(function (c) { c.addEventListener("change", function () { c.closest(".vn-pick").classList.toggle("on", c.checked); sendBtn(); }); });
     $$("[data-fee], #jMsg", box).forEach(function (c) { c.addEventListener("input", sendBtn); });
@@ -283,14 +285,43 @@
       }
     });
   }
+  /* texts from AOTC's own phone: an sms: link opens the Messages app with the vendor's number and the text typed in; AOTC presses send */
+  function smsHref(to, body) { return "sms:" + to + "?&body=" + encodeURIComponent(body); }   // "?&" works on both iPhone and Android
+  function mobile(s) { var d = String(s || "").replace(/\D/g, ""); if (d.length === 11 && d.charAt(0) === "1") d = d.slice(1); return d.length === 10 && /^[2-9]/.test(d) ? "+1" + d : ""; }
+  // "Text reminder" (vendor profile, and next to each vendor under Already asked): the Apps Script writes it (vnText): their
+  // set-your-password link until they join, plus every request still waiting on them; Messages opens with it typed in
+  function textReminder(btn, vid, inq) {
+    btn.disabled = true; var was = btn.textContent; btn.textContent = "Writing the text…";
+    api("vnText", { id: vid, inq: inq || "" }).then(function (r) {
+      btn.disabled = false; btn.textContent = was;
+      if (!r.ok) { toast(r.error || "That didn’t work.", 7000); return; }
+      var a = doc.createElement("a"); a.className = btn.className; a.href = smsHref(r.to, r.body); a.textContent = "Open in Messages"; a.title = "Opens your Messages app with the reminder typed in";
+      btn.parentNode.replaceChild(a, btn);   // if the phone didn't open Messages by itself, tapping this does
+      smsQ = [r]; nextText();
+    });
+  }
+  // "Text them from my phone": the moment the request is sent (email and all), Messages opens with the first vendor's text;
+  // each time AOTC comes back to VendorNet, the next vendor's text opens, so every vendor gets their own text
+  var smsQ = [], smsWait = false;
+  function nextText(lead) {
+    var x = smsQ.shift(); if (!x) return;
+    toast((lead || "") + "Texting " + x.company + " from your phone: press send in Messages." + (smsQ.length ? " Then come back here for the next one (" + smsQ.length + " more)." : ""), 8000);
+    var left = false, mark = function () { left = true; };
+    window.addEventListener("blur", mark); smsWait = true;
+    location.href = smsHref(x.to, x.body);
+    setTimeout(function () { window.removeEventListener("blur", mark); if (!left && !doc.hidden) { smsQ = []; smsWait = false; toast("Your Messages app didn’t open from here. Use the Text reminder button (in the vendor’s profile, or next to them under Already asked).", 9000); } }, 2500);
+  }
+  function backFromMessages() { if (smsWait && !doc.hidden) { smsWait = false; if (smsQ.length) setTimeout(nextText, 700); } }
+  doc.addEventListener("visibilitychange", backFromMessages); window.addEventListener("focus", backFromMessages);
   function paintSent(j) {
     var box = $("#jSent"), l = inqFor(j.id);
-    box.innerHTML = l.length ? l.map(function (q) {
+    box.innerHTML = (l.length ? l.map(function (q) {
       var v = venById(q.vendorId) || { company: "(removed vendor)" }, ne = q.events ? String(q.events).split(",").length : 0;
       var cal = q.status === "accepted" ? (ne ? " · on their calendar (" + ne + " day" + (ne > 1 ? "s" : "") + ")" : q.calNote ? " · not on their calendar: " + q.calNote : "") : "";
       return '<div><span><b>' + esc(v.company) + '</b> <span class="vn-fine">' + esc(money(q.fee)) + " · sent " + esc(ago(q.ts)) + " by " + esc(q.sentBy) + (q.reply ? " · “" + esc(q.reply) + "”" : "") + esc(cal) + '</span></span><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="vn-pill ' + esc(q.status) + '">' + esc(SL[q.status] || q.status) + "</span>" +
-        (q.status === "sent" ? '<button type="button" class="vn-btn xs" data-inq="' + esc(q.id) + '" data-to="accepted">They said yes</button><button type="button" class="vn-btn xs ghost" data-inq="' + esc(q.id) + '" data-to="declined">They said no</button><button type="button" class="vn-btn xs ghost" data-inq="' + esc(q.id) + '" data-to="withdrawn">Withdraw</button>' : "") + "</span></div>";
-    }).join("") : '<p class="vn-fine">No vendor has been asked yet.</p>';
+        (q.status === "sent" ? '<button type="button" class="vn-btn xs" data-inq="' + esc(q.id) + '" data-to="accepted">They said yes</button><button type="button" class="vn-btn xs ghost" data-inq="' + esc(q.id) + '" data-to="declined">They said no</button><button type="button" class="vn-btn xs ghost" data-inq="' + esc(q.id) + '" data-to="withdrawn">Withdraw</button>' : "") +
+        ((q.status === "sent" || q.status === "accepted") && mobile(v.phone) ? '<button type="button" class="vn-btn xs ghost" data-act="textrem" data-vid="' + esc(v.id) + '" data-q="' + esc(q.id) + '" title="Opens your Messages app with a reminder typed in">Text reminder</button>' : "") + "</span></div>";
+    }).join("") : '<p class="vn-fine">No vendor has been asked yet.</p>');
   }
   function send() {
     var picks = $$("[data-pickv]:checked").map(function (c) { var id = c.getAttribute("data-pickv"), fee = $('[data-fee="' + id + '"]').value; return { vendorId: id, fee: fee }; });
@@ -300,9 +331,10 @@
     var btn = $('[data-act="send"]'); btn.disabled = true; btn.textContent = "Sending…";
     saveJob({ location: f.location, dates: f.dates }).then(function (r) {
       if (!r.ok) { sendBtn(); return; }
-      return api("vnSend", { jobId: S.sheet.id, sends: picks, location: f.location, dates: f.dates, times: f.times, startDate: f.startDate, endDate: f.endDate, startTime: f.startTime, endTime: f.endTime, tz: f.tz, message: $("#jMsg").value, text: !!($("#jText") && $("#jText").checked) }).then(function (s) {
+      return api("vnSend", { jobId: S.sheet.id, sends: picks, location: f.location, dates: f.dates, times: f.times, startDate: f.startDate, endDate: f.endDate, startTime: f.startTime, endTime: f.endTime, tz: f.tz, message: $("#jMsg").value, text: !!($("#jText") && $("#jText").checked), phone: !!($("#jSmsMe") && $("#jSmsMe").checked) }).then(function (s) {
         if (!s.ok) { toast(s.error || "That didn’t send."); sendBtn(); return; }
-        toast("Sent to " + s.sent.join(", ") + ((s.texted || []).length ? ". Texted: " + s.texted.join(", ") : "") + (s.skipped.length ? ". Not sent: " + s.skipped.join(", ") : ""), 7000);
+        var msg = ("Sent to " + s.sent.join(", ") + ((s.texted || []).length ? ". Texted: " + s.texted.join(", ") : "") + (s.skipped.length ? ". Not sent: " + s.skipped.join(", ") : "") + ".").replace(/\.\./g, ".");
+        smsQ = (s.phone || []).slice(); if (smsQ.length) nextText(msg + " "); else toast(msg, 7000);
         refresh(true, true);
       });
     });
@@ -400,11 +432,15 @@
         (id && !asked ? '<div class="vn-acct"><p><b>VendorNet sign-in</b> ' + (v.email ? esc(v.email) : '<span class="vn-fine">no email yet</span>') + "</p><p class=\"vn-fine\">" +
           (v.portal ? "Joined: they have a password. Nobody can read a password (not even AOTC); email them a reset link, or set a new one below and tell them."
             : "Not joined yet. " + (v.invAt ? "Last invitation emailed " + esc(new Date(+v.invAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })) + ". " : "") + "Every request you send them carries the same set-your-password link.") + "</p>" +
-          (v.email ? '<button type="button" class="vn-btn sm" data-act="invitev">' + (v.portal ? "Email a password reset link" : v.invAt ? "Email the invitation again" : "Email the VendorNet invitation") + "</button>" : "") + "</div>"
+          '<div class="vn-acts" style="margin-top:6px">' + (v.email ? '<button type="button" class="vn-btn sm" data-act="invitev">' + (v.portal ? "Email a password reset link" : v.invAt ? "Email the invitation again" : "Email the VendorNet invitation") + "</button>" : "") +
+          // texted from AOTC's own phone: the sign-up reminder until they join, plus any request still waiting on their answer
+          (mobile(v.phone) ? '<button type="button" class="vn-btn sm ghost" data-act="textrem" title="Opens your Messages app with the reminder typed in">' + (v.portal ? "Text a reminder of waiting requests" : "Text a sign-up reminder") + "</button>" : "") + "</div></div>"
           : '<p class="vn-fine" style="margin-top:8px">With an email, they get a VendorNet invitation (set a password, accept the Partner Service Terms) as soon as you add them.</p>') +
         field("vPw", v.portal ? "Set a new password for them <small>(optional: tell them what it is)</small>" : "Or give them a password yourself <small>(optional, 8+ characters)</small>", "", "text", ' autocomplete="off"') +
         '<div class="vn-grid2"><div><label class="vn-l" for="vStatus">Status</label><select class="vn-in" id="vStatus"><option value="active"' + (v.status !== "paused" ? " selected" : "") + '>Active</option><option value="paused"' + (v.status === "paused" ? " selected" : "") + ">Paused (not suggested)</option></select></div></div>" +
         field("vNotes", "AOTC notes <small>(private)</small>", v.notes, "area") + "</div>" +
+      // adding them (or approving a join request) emails the invitation; this also texts it from AOTC's own phone
+      (!id || asked ? '<label class="vn-textme"><input type="checkbox" id="vSmsMe"' + (PHONE ? " checked" : "") + '><span>Also text them the invitation from my phone <small>(to the mobile number above: your Messages app opens with it typed in, just press send)</small></span></label>' : "") +
       '<div class="vn-acts"><button type="button" class="vn-btn p" data-act="saveven">' + (asked ? "Add to VendorNet and email the invitation" : id ? "Save" : "Add to VendorNet") + "</button>" + (id ? '<button type="button" class="vn-btn ghost" data-act="rmven">' + (asked ? "Decline" : "Remove") + "</button>" : "") + '<span class="vn-err" id="vErr2"></span></div>' +
       (id && v.calendarOk ? '<div class="vn-sec"><h3>Their calendar <small>next 45 days</small></h3><p class="vn-fine">Their own bookings and clients, from the calendar they connected (AOTC routes marked).</p><div id="vCalList"><button type="button" class="vn-btn sm" data-act="vcal">Show their bookings</button></div></div>' : "") +
       (id ? '<div class="vn-sec"><h3>Requests sent to them</h3>' + (jobs.length ? '<div class="vn-sentto">' + jobs.map(function (q) { return '<div><span>' + esc(q.location) + ' <span class="vn-fine">' + esc(q.dates) + " · " + esc(money(q.fee)) + '</span></span><span class="vn-pill ' + esc(q.status) + '">' + esc(SL[q.status]) + "</span></div>"; }).join("") + "</div>" : '<p class="vn-fine">None yet.</p>') + "</div>" : ""));
@@ -418,9 +454,13 @@
       rateHour: $("#vHr").value, rateDay: $("#vDay").value, rateNotes: $("#vRateN").value, calendarId: $("#vCal").value, status: $("#vStatus").value, notes: $("#vNotes").value,
       lat: S.sheet.geo ? S.sheet.geo.lat : "", lng: S.sheet.geo ? S.sheet.geo.lng : "" };
     if (!x.company.trim()) { err.textContent = "The company name is needed."; $("#vCo").focus(); return; }
-    var go = function () { api("vnVendor", { vendor: x, password: $("#vPw").value || undefined }).then(function (r) {
+    var smsMe = !!($("#vSmsMe") && $("#vSmsMe").checked);
+    var go = function () { api("vnVendor", { vendor: x, password: $("#vPw").value || undefined, smsMe: smsMe }).then(function (r) {
       if (!r.ok) { err.textContent = r.error || "That didn’t save."; return; }
-      toast(id && !r.approved ? "Saved." : x.company + " is in VendorNet." + (r.invited ? " Invitation emailed to " + x.email.trim() + (r.texted ? " and texted to " + x.phone.trim() : "") + "." : r.inviteError ? " The invitation didn’t send: " + r.inviteError : ""), 6000); closeSheet(); refresh(true); }); };
+      var msg = id && !r.approved ? "Saved." : x.company + " is in VendorNet." + (r.invited ? " Invitation emailed to " + x.email.trim() + (r.texted ? " and texted to " + x.phone.trim() : "") + "." : r.inviteError ? " The invitation didn’t send: " + r.inviteError : "");
+      if (smsMe && !r.sms) msg += mobile(x.phone) ? " (No text: there was nothing to invite them to without an email.)" : " (No text: add a US mobile number to text them.)";
+      closeSheet(); refresh(true);
+      if (r.sms) { smsQ = [r.sms]; nextText(msg + " "); } else toast(msg, 7000); }); };
     if (!S.sheet.geo && x.base.trim()) geocode(x.base).then(function (g) { if (g) { x.lat = g.lat; x.lng = g.lng; if (!x.states.length && g.state) x.states = [g.state]; } go(); }); else go();
   }
 
@@ -454,6 +494,7 @@
     if (t.hasAttribute("data-copy")) { copy(t.getAttribute("data-copy"), "Copied."); return; }
     if (t.hasAttribute("data-copymsg")) { var gj = jobById(S.sheet.id); if (gj) copy(goldMsg(gj, t.getAttribute("data-copymsg")), "Message copied: paste it into a text or an email."); return; }
     var a = t.getAttribute("data-act"); if (!a) return;
+    if (a === "textrem") { textReminder(t, t.getAttribute("data-vid") || (S.sheet && S.sheet.id), t.getAttribute("data-q")); return; }
     if (a === "golden") {
       t.disabled = true; var lbl = t.textContent; t.textContent = "Making it…";
       api("vnGolden", { jobId: S.sheet.id }).then(function (r) {
