@@ -368,3 +368,4 @@ button.vp-kpi { cursor: pointer; } button.vp-kpi:hover { border-color: var(--lin
 .vn-textme input { width: 18px; height: 18px; margin-top: 1px; flex: none; accent-color: var(--red); }
 .vn-textme small { font-weight: 400; color: var(--mute); }
 .vn-textme:has(input:disabled) { cursor: default; opacity: .75; }
+.vn-sentto a.vn-btn { text-decoration: none; }
