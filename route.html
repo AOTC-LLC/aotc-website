@@ -6,6 +6,11 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#050506">
 <title>Live Route Room | AOTC</title>
+<!-- added to a phone's home screen, the Golden Ticket opens full screen like an app -->
+<link rel="manifest" href="assets/gt.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Golden Ticket">
+<link rel="apple-touch-icon" href="assets/gt-icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800;900&family=Barlow:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous" referrerpolicy="no-referrer">
@@ -16,6 +21,12 @@
   --bg:#050506;--card:#0c0c0e;--line:rgba(255,255,255,.1);--muted:#8d877e;--text:#e8e2d8;--gold:#f3d677;--gold2:#d9b24f;--silver:#d7dbe0;--dock:0px}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 var(--fb)}
+/* an app, not a page: no rubber-band scrolling behind the map, no tap flash, no text-size jumps on a phone */
+html{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent}
+#rrDash,#rrJob,#rrClosed{animation:fadein .25s ease-out}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 body{padding-bottom:var(--dock)}
 button{font:inherit;color:inherit}
 [hidden]{display:none!important}
@@ -99,13 +110,57 @@ button{font:inherit;color:inherit}
 .rr-copy{height:30px;padding:0 10px;border-radius:5px;border:1px solid var(--line);background:transparent;cursor:pointer;font:600 9px var(--fm);letter-spacing:.14em;text-transform:uppercase;color:#c9c3b9;white-space:nowrap}
 .rr-copy:hover{border-color:var(--gold);color:var(--gold)}
 
-/* ---- job view: the same mirror for both sides ---- */
-.rr-job{display:grid;grid-template-columns:minmax(0,1fr) 390px;min-height:calc(100vh - 65px - var(--dock))}
+/* ---- job view: the same mirror for every side ----
+   Computer: one screen, nothing to scroll past: the map with its replay slider (left, top), the timeline under it (left,
+   bottom), and the numbers, photos and messages beside them (right, scrolls on its own). Phone: one column, as before. */
+.rr-job{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,30vw,430px);grid-template-rows:minmax(0,1fr) minmax(150px,30%);grid-template-areas:"map side" "tl side";height:calc(100vh - 65px - var(--dock));height:calc(100dvh - 65px - var(--dock));min-height:520px}
 .rr-job.preview{outline:2px solid rgba(215,219,224,.55);outline-offset:-2px}
-@media(max-width:960px){.rr-job{grid-template-columns:1fr}}
-.rr-map{position:relative;min-height:440px;border-right:1px solid var(--line)}
+.rr-map{grid-area:map;position:relative;min-height:0;border-right:1px solid var(--line)}
 #map{position:absolute;inset:0;background:#0b0b0c}
-@media(max-width:960px){.rr-map{min-height:48vh;border-right:0;border-bottom:1px solid var(--line)}}
+.rr-side{grid-area:side;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+.rr-tlp{grid-area:tl;display:flex;flex-direction:column;min-height:0;padding:12px 16px;background:var(--card);border-top:1px solid var(--line);border-right:1px solid var(--line)}
+.rr-tlp h2{margin:0 0 10px;font:600 10px var(--fm);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.rr-tlp .rr-tl{flex:1;min-height:0;max-height:none}
+@media(max-width:960px){
+  .rr-job{grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:"map" "side" "tl";height:auto;min-height:0}
+  .rr-map{min-height:48vh;border-right:0;border-bottom:1px solid var(--line)}
+  .rr-side{overflow:visible}
+  .rr-tlp{border-right:0;margin:0 16px 16px;border:1px solid var(--line)}
+  .rr-tlp .rr-tl{max-height:260px}
+}
+/* the impressions method, folded */
+.rr-impd{margin-top:10px}.rr-impd summary{cursor:pointer;font:600 9.5px var(--fm);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+/* messages: client and driver */
+.rr-msgs{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow:auto;padding:2px 2px 6px;overscroll-behavior:contain}
+.rr-msg{max-width:86%;padding:9px 13px;border-radius:16px 16px 16px 4px;font-size:14.5px;line-height:1.4;background:#1a1a1d;align-self:flex-start;box-shadow:inset 0 0 0 1px var(--line);overflow-wrap:anywhere;animation:pop .22s ease-out}
+.rr-msg.mine{align-self:flex-end;border-radius:16px 16px 4px 16px;background:linear-gradient(#e0101b,#b5000a);box-shadow:none;color:#fff}
+.rr-msg.aotc{box-shadow:inset 0 0 0 1px rgba(243,214,119,.45)}
+.rr-msg small{display:block;margin-top:3px;font:600 9.5px var(--fm);letter-spacing:.06em;opacity:.72}
+@keyframes pop{from{transform:translateY(6px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.rr-none-msg{margin:0;font-size:13.5px;color:#a59f95;line-height:1.5}
+.rr-say{display:flex;gap:8px;margin-top:10px}
+.rr-say input{flex:1;min-width:0;height:48px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:#08080a;color:#fff;padding:0 18px;font:500 16px var(--fb);outline:none}
+.rr-say input:focus{border-color:var(--red2)}
+.rr-say button{height:48px;padding:0 20px;border:0;border-radius:999px;background:linear-gradient(#ff2a34,#d9000d);color:#fff;font:800 16px var(--fh);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.rr-say button:disabled{opacity:.5}
+.rr-quick{display:grid;gap:7px;margin-top:10px}
+.rr-quick p{margin:0 0 2px;font:600 9.5px var(--fm);letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.rr-quick button{min-height:46px;text-align:left;padding:10px 14px;border-radius:12px;border:1px solid rgba(243,214,119,.4);background:rgba(243,214,119,.07);color:#fff;font:600 15px/1.3 var(--fb);cursor:pointer}
+.rr-quick button:hover,.rr-quick button:focus-visible{background:rgba(243,214,119,.16);outline:none}
+.rr-quick button.other{border-style:dashed;color:var(--gold)}
+.rr-fab{position:fixed;right:16px;bottom:calc(16px + var(--dock) + env(safe-area-inset-bottom));z-index:1200;display:none;align-items:center;gap:8px;height:52px;padding:0 18px;border:0;border-radius:999px;background:linear-gradient(#ff2a34,#d9000d);color:#fff;font:800 16px var(--fh);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer}
+.rr-fab i{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#fff;color:#b5000a;font:800 12px/20px var(--fb);font-style:normal;text-align:center}
+@media(max-width:960px){.rr-fab.on{display:inline-flex}}
+/* the codes panel (AOTC side): copy or text the client ticket and the operator code */
+.rr-codes{display:grid;gap:10px}
+.rr-code{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rr-code > span{width:100%;font:600 9.5px var(--fm);letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.rr-code b.code{flex:1 1 auto;min-width:0;padding:6px 12px;border-radius:8px;background:#000;border:1px solid rgba(255,255,255,.2);color:#ffd23f;font:700 17px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;user-select:all;overflow-wrap:anywhere}
+.rr-code button{height:36px;margin:0;padding:0 12px;border-radius:8px;border:1px solid rgba(243,214,119,.45);background:rgba(243,214,119,.08);color:var(--gold);font:700 13px var(--fb);text-decoration:none;cursor:pointer}
+.rr-code button.txt{background:linear-gradient(115deg,#a8832b,#fff2bf 40%,#d9b24f);color:#2a1d04;border:0}
+.rr-phones{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;color:#a59f95}
+.rr-phones span{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:999px;border:1px solid var(--line)}
+.rr-phones button{border:0;background:none;color:#8d877e;cursor:pointer;font-size:16px;line-height:1}
 .rr-runs{position:absolute;top:12px;left:12px;right:12px;z-index:500;display:flex;gap:6px;overflow-x:auto;pointer-events:none}
 .rr-runs button{pointer-events:auto;flex:0 0 auto;height:34px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:rgba(7,7,7,.86);cursor:pointer;font:600 10px var(--fm);letter-spacing:.1em;text-transform:uppercase;color:#c9c3b9}
 .rr-runs button[aria-pressed=true]{border-color:var(--red2);color:#fff}
@@ -153,18 +208,25 @@ button{font:inherit;color:inherit}
 .rr-chip.on::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red2)}
 .rr-chip .x{font:400 16px/1 system-ui;color:#8d877e}
 .rr-chip.add{border-style:dashed;color:var(--gold)}
-.rr-dock__main{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.rr-go,.rr-snap{position:relative;height:58px;border-radius:10px;cursor:pointer;font:900 20px/1 var(--fh);letter-spacing:.06em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+/* the big buttons: an icon, what it does in a word or two, and one plain line under it */
+.rr-dock__main{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.rr-go,.rr-snap,.rr-endall{position:relative;min-height:64px;padding:8px 14px;border-radius:12px;cursor:pointer;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;text-align:left}
+.rr-go svg,.rr-snap svg,.rr-endall svg{width:28px;height:28px;flex:none}
+.rr-btxt{display:block;min-width:0}
+.rr-btxt b{display:block;font:900 21px/1 var(--fh);letter-spacing:.05em;text-transform:uppercase}
+.rr-btxt small{display:block;margin-top:4px;font:500 12.5px/1.25 var(--fb);letter-spacing:0;text-transform:none;opacity:.88}
 .rr-go{border:0;background:linear-gradient(#ff2a34,#d9000d);color:#fff;box-shadow:0 5px 0 #7a0007}
 .rr-go.end{background:#1b1b1e;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,21,32,.6),0 5px 0 #000}
-.rr-go:active,.rr-snap:active{transform:translateY(3px)}
+.rr-go:active,.rr-snap:active,.rr-endall:active{transform:translateY(3px)}
 .rr-snap{border:1px solid rgba(243,214,119,.55);background:rgba(243,214,119,.1);color:var(--gold)}
-.rr-snap small{font:600 9px var(--fm);letter-spacing:.12em;color:#c9c3b9;text-transform:uppercase}
+.rr-snap small{color:#d9d2c6}
+.rr-endall{border:1px solid rgba(255,21,32,.6);background:#1b1b1e;color:#fff;box-shadow:0 5px 0 #000}
+@media(max-width:520px){.rr-btxt b{font-size:18px}.rr-btxt small{font-size:11.5px}.rr-go svg,.rr-snap svg,.rr-endall svg{width:24px;height:24px}}
 .rr-snap.due{animation:due 1.4s ease-in-out infinite}
 @keyframes due{50%{box-shadow:0 0 0 4px rgba(243,214,119,.35),0 0 30px rgba(243,214,119,.5)}}
-.rr-dock__info{justify-content:space-between;font:500 10px var(--fm);letter-spacing:.08em;color:#a59f95}
+.rr-dock__info{justify-content:space-between;font:500 12.5px/1.35 var(--fb);color:#b9b2a7}
 .rr-dock__info label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
-.rr-keep{margin:0;font:500 10px var(--fm);letter-spacing:.06em;color:#f0c060}
+.rr-keep{margin:0;font:500 12.5px/1.4 var(--fb);color:#f0c060}
 .rr-pick{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-radius:8px;background:#0a0a0b;box-shadow:inset 0 0 0 1px var(--line)}
 .rr-pick p{width:100%;margin:0 0 2px;font:600 9px var(--fm);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 
@@ -186,6 +248,7 @@ button{font:inherit;color:inherit}
 .rr-ph{display:grid;gap:6px;place-content:center;text-align:center;aspect-ratio:4/3;padding:18px;border:1px dashed rgba(243,214,119,.35);background:radial-gradient(ellipse at 50% 40%,rgba(243,214,119,.07),transparent 70%)}
 .rr-ph b{font:900 22px/1 var(--fh);text-transform:uppercase;color:#fff}
 .rr-ph span{font-size:14px;color:#a59f95}
+.rr-ph span b{font:inherit;font-weight:700;color:#fff;text-transform:none}
 .rr-folder{display:block;width:100%;aspect-ratio:4/3;height:auto;border:1px solid var(--line);background:#fff}
 .rr-folder-note{margin:8px 0 0;font-size:12px;line-height:1.5;color:#8d877e}
 .rr-drive{margin-top:12px;display:grid;gap:8px}
@@ -254,7 +317,9 @@ button{font:inherit;color:inherit}
         <div><b id="sSov">&ndash;</b><span>Share of voice</span></div>
       </div>
       <p class="rr-why" id="sWhy" hidden></p>
-         </section>
+      <details class="rr-impd"><summary>How impressions are estimated</summary>
+      <p class="rr-imp">Impressions are estimates for planning, not a guarantee. They count looks, not people: someone who sees the truck twice counts twice. For every second the truck is out, the views per second where it is (about 10 to 15 in the busiest downtowns, 5 to 8 on city streets, 3 in the suburbs, 2 in small towns and on open roads: sidewalks, cars, buses, trains, patios and the windows above the street); while it is near an event on the AOTC event calendar, during the event, three times that at a parade, festival or race and two times at a game, concert or show; plus the weekly audience of each billboard the truck passes for the minutes beside it, all times your share of voice. Around Chicago that billboard audience is each face&rsquo;s published weekly figure (or an estimate from comparable faces nearby); in every other market it is the weekly passersby estimated from federal (FHWA) traffic counts at billboards mapped on OpenStreetMap or listed in state permit records.</p></details>
+    </section>
     <section class="rr-panel" aria-labelledby="hMedia"><h2 id="hMedia">From the street</h2>
       <div id="rrShow"></div>
       <form class="rr-drive" id="rrDrive" autocomplete="off" hidden>
@@ -264,10 +329,12 @@ button{font:inherit;color:inherit}
       </form>
       <div class="rr-opc" id="rrOpc" hidden></div>
     </section>
-    <section class="rr-panel" aria-labelledby="hTl"><h2 id="hTl">Timeline</h2><ol class="rr-tl" id="rrTl"></ol></section>
+    <section class="rr-panel" id="rrChatP" aria-labelledby="hChat"><h2 id="hChat">Messages</h2><div class="rr-msgs" id="rrMsgs" aria-live="polite"></div><div id="rrSayBox"></div></section>
     <p class="rr-note" id="rrNote"></p>
   </aside>
+  <section class="rr-tlp" aria-labelledby="hTl"><h2 id="hTl">Timeline</h2><ol class="rr-tl" id="rrTl"></ol></section>
 </main>
+<button class="rr-fab" id="rrFab" type="button" hidden>Message your driver <i id="rrFabN" hidden>1</i></button>
 
 <div class="rr-closed" id="rrClosed" hidden><h2>This route view has closed.</h2><p class="rr-note" id="rrClosedP"></p></div>
 
@@ -275,8 +342,10 @@ button{font:inherit;color:inherit}
   <div class="rr-dock__row"><span class="rr-dock__lbl" id="rrChipsL">This run</span><span id="rrChips" class="rr-dock__row"></span></div>
   <div class="rr-pick" id="rrPick" hidden></div>
   <div class="rr-dock__main">
-    <button class="rr-go" id="rrGo" type="button">Go live</button>
-    <button class="rr-snap" id="rrSnap" type="button">Add photos or video<small id="rrDue">Time and place fill in for you</small></button>
+    <button class="rr-go" id="rrGo" type="button"></button>
+    <button class="rr-snap" id="rrSnap" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="rr-btxt"><b>Add photos &amp; video</b><small id="rrDue">Time and place fill in for you</small></span></button>
+    <!-- AOTC only: end a live route from here, even when the driver forgot (phone off after the shift) -->
+    <button class="rr-endall" id="rrEnd" type="button" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span class="rr-btxt"><b>End route</b><small id="rrEndS">Ends at the truck&rsquo;s last GPS position</small></span></button>
   </div>
   <div class="rr-dock__row rr-dock__info"><span id="rrGps">GPS off</span><label id="rrSimL" hidden><input type="checkbox" id="rrSim"> Simulate a drive (preview only)</label></div>
   <p class="rr-keep" id="rrKeep" hidden>Keep this page open: the screen stays on while you share. A locked phone pauses GPS in any website. <button type="button" class="rr-linkbtn" id="rrLockBtn">Track with the screen locked</button></p>
@@ -307,6 +376,7 @@ button{font:inherit;color:inherit}
   var $ = function (id) { return document.getElementById(id); };
   var S = { role: null, token: null, brand: null, name: "", ticket: "", access: null, runs: [], sel: null, since: 0, skew: 0,
             side: "op", dash: null, timer: null, follow: true, fitted: false, pick: [], drive: null, dtimer: null,
+            msgs: [], seenMsg: {}, msgsLoaded: false, sayKey: "", unread: 0, phones: [], sms: false, smsNav: 0,
             gps: { run: null, brands: [], watch: null, flush: null, sim: null, queue: [], last: null, sentAt: 0, wake: null, hiddenAt: 0, err: "", buzzed: 0, photoTap: 0 } };
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -321,6 +391,97 @@ button{font:inherit;color:inherit}
   var painted = {};
   function put(id, html) { if (painted[id] !== html) { painted[id] = html; $(id).innerHTML = html; } }
   function toast(msg) { var t = document.createElement("div"); t.className = "rr-toast"; t.setAttribute("role", "status"); t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 4200); }
+  function fmtPh(p) { var m = String(p || "").match(/^\+1(\d{3})(\d{3})(\d{4})$/); return m ? "(" + m[1] + ") " + m[2] + "-" + m[3] : String(p || ""); }
+
+  /* ───── the sound for a new message (assets/sounds/gt-message.mp3; a soft two-note chime until that file is added) ───── */
+  var chimeEl = null;
+  function beep() {
+    try { var C = window.AudioContext || window.webkitAudioContext; if (!C) return; var c = beep.c || (beep.c = new C()), o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
+      o.type = "sine"; o.frequency.setValueAtTime(880, t); o.frequency.setValueAtTime(1320, t + .13); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.22, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .38);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + .4); } catch (e) {}
+  }
+  function chime() {
+    if (navigator.vibrate) { try { navigator.vibrate([120, 60, 120]); } catch (e) {} }
+    try {
+      if (!chimeEl) { chimeEl = new Audio("assets/sounds/gt-message.mp3"); chimeEl.preload = "auto"; chimeEl.addEventListener("error", function () { chimeEl.bad = true; }); }
+      if (!chimeEl.bad) { chimeEl.currentTime = 0; var p = chimeEl.play(); if (p && p.catch) p.catch(beep); return; }
+    } catch (e) {}
+    beep();
+  }
+
+  /* ───── texts from AOTC's own phone, when the route server can't send them itself (no Twilio keys yet): the Messages app
+     opens with each text typed in; coming back to this page opens the next one ───── */
+  var smsQ = [], smsWait = false;
+  function smsHref(to, body) { return "sms:" + to + "?&body=" + encodeURIComponent(body); }   // "?&" works on both iPhone and Android
+  function nextSms() { var x = smsQ.shift(); if (!x) return; toast(x.note); smsWait = true; S.smsNav = Date.now(); location.href = smsHref(x.to, x.body); }
+  function backSms() { if (smsWait && !document.hidden) { smsWait = false; if (smsQ.length) setTimeout(nextSms, 700); } }
+  document.addEventListener("visibilitychange", backSms); window.addEventListener("focus", backSms);
+  /* "Text it": AOTC types the number (never filled in); it gets the welcome, then the code by itself, and from then on the
+     route updates (a client number) or the client's messages (an operator number) */
+  function textCode(brand, role) {
+    var ph = prompt("Text the " + (role === "operator" ? "operator code" : "client ticket") + "\n\nType the " + (role === "operator" ? "operator's" : "client's") + " mobile number. They get two texts: a short welcome, then the code by itself.\n\n" +
+      (role === "operator" ? "This number is then texted whenever the client sends a message." : "This number then gets a text when the route starts and ends, when new photos or video arrive, and when the driver answers a message."), "");
+    if (ph == null || !ph.trim()) return;
+    api("textcode", { body: { brand: brand, phone: ph, role: role } }).then(function (r) {
+      if (r.sent) toast("Texted " + fmtPh(r.to) + ": the welcome, then the code.");
+      else {
+        smsQ = [{ to: r.to, body: r.texts[0], note: "Text 1 of 2 (the welcome): press send in Messages, then come back here." }, { to: r.to, body: r.texts[1], note: "Text 2 of 2 (the code): press send." }];
+        nextSms();
+      }
+      if (S.brand) poll(); else loadDash();
+    }).catch(function (e) { toast(e && e.status === 400 ? "That doesn't look like a US mobile number." : "Couldn't text it. Check the connection and try again."); });
+  }
+
+  /* ───── messages between the client and the driver ─────
+     The client writes; a pop-up says the driver is driving and reads it once parked (the driver gets a text). The driver
+     answers only after the client wrote, in one tap: three answers that fit what was asked (directions, photos and video,
+     parking, timing) and "Other" to type their own. The client gets a text that the driver answered. Every message is in the
+     timeline, and AOTC sees them all (and gets each by email). */
+  var QR = [
+    [/\b(park|parking|parked|stop|stay|spot|lot|curb|sit|wait|idle|stand|double)\b/i, ["Parking there now.", "No legal parking there, so I'll keep circling close by.", "I'll park as close as I can and send you the spot."]],
+    [/\b(photos?|pics?|pictures?|videos?|content|shots?|film|record|recording|footage|clips?|selfie|upload)\b/i, ["Will do: photos coming as soon as I'm parked.", "Recording a video at the next stop.", "Just added new ones: check the photos."]],
+    [/\b(where|route|street|st|ave|avenue|blvd|road|go|going|head|heading|drive|driving|directions?|location|address|turn|pass|block|downtown|area|near|come|loop|corner)\b/i, ["On my way there now.", "Got it: I'll add that to the route.", "I can't get there on this route, sorry. I'll stay close by."]],
+    [/\b(when|eta|how long|time|minutes?|mins?|arrive|arriving|late|start|starting|finish|done|soon|still)\b/i, ["About 10 minutes away.", "Right on schedule.", "I'll be there shortly."]]
+  ];
+  function quick(text) { for (var i = 0; i < QR.length; i++) if (QR[i][0].test(text)) return QR[i][1]; return ["Got it, thank you!", "On it now.", "I'll follow up as soon as I'm parked."]; }
+  // who this screen is in the conversation: the client, the operator, or AOTC (AOTC's mirror shows the other two as a preview)
+  function sideRole() { return S.role === "cl" ? "client" : S.role === "dv" ? "operator" : S.side === "cl" ? "client" : S.side === "dv" ? "operator" : "aotc"; }
+  function msgWho(m, me) { if (m.who === me) return "You"; if (m.who === "client") return S.name || "Client"; if (m.who === "operator") return me === "client" ? "Your driver" : "Driver"; return "AOTC"; }
+  function renderChat() {
+    var me = sideRole(), list = S.msgs || [], preview = S.role === "op" && S.side !== "op", box = $("rrMsgs");
+    put("rrMsgs", list.length ? list.map(function (m) { return '<div class="rr-msg' + (m.who === me ? " mine" : "") + (m.who === "aotc" ? " aotc" : "") + '">' + esc(m.body) + "<small>" + esc(msgWho(m, me) + " · " + clock(m.t)) + "</small></div>"; }).join("")
+      : '<p class="rr-none-msg">' + (me === "client" ? "Need something on the route? Message your driver here. They read it as soon as they&rsquo;re parked." : me === "operator" ? "When the client sends a message, it shows here and you can answer in one tap." : "Messages between the client and the driver show here. You can answer as AOTC.") + "</p>");
+    if (box.dataset.n !== String(list.length)) { box.dataset.n = String(list.length); box.scrollTop = box.scrollHeight; }
+    var lastC = list.filter(function (m) { return m.who === "client" && m.t > now() - DAY; }).pop(), say = "", dis = preview ? " disabled" : "";
+    if (me === "client") say = '<form class="rr-say" data-say><input name="m" maxlength="600" placeholder="Message your driver" autocomplete="off" enterkeyhint="send" aria-label="Message your driver"' + dis + '><button type="submit"' + dis + ">Send</button></form>" + (preview ? '<p class="rr-none-msg" style="margin-top:6px">Preview: the client types here.</p>' : "");
+    else if (me === "operator") say = lastC ? '<div class="rr-quick"><p>Tap an answer' + (preview ? " (preview)" : "") + "</p>" + quick(lastC.body).map(function (r) { return '<button type="button" data-reply="' + esc(r) + '"' + dis + ">" + esc(r) + "</button>"; }).join("") +
+        '<button type="button" class="other" data-other' + dis + '>Other: type my own answer</button></div><form class="rr-say" data-say hidden><input name="m" maxlength="600" placeholder="Your answer" autocomplete="off" enterkeyhint="send" aria-label="Your answer"><button type="submit">Send</button></form>' : "";
+    else say = '<form class="rr-say" data-say><input name="m" maxlength="600" placeholder="Answer as AOTC" autocomplete="off" enterkeyhint="send" aria-label="Answer as AOTC"><button type="submit">Send</button></form>';
+    var key = me + "|" + (lastC ? lastC.id : "") + "|" + preview;
+    if (S.sayKey !== key) { S.sayKey = key; $("rrSayBox").innerHTML = say; }   // only when it changes: never wipe what's being typed
+    // phone: a floating button to the messages (the client's, always; the driver's and AOTC's when something new came in)
+    var fab = $("rrFab"), show = me === "client" ? !preview : S.unread > 0;
+    fab.hidden = !show; fab.classList.toggle("on", show); fab.firstChild.textContent = me === "client" ? "Message your driver " : "New message ";
+    $("rrFabN").hidden = !S.unread; $("rrFabN").textContent = S.unread;
+  }
+  function sendMsg(text, form) {
+    var me = sideRole(), btns = $("rrSayBox").querySelectorAll("button"); btns.forEach(function (b) { b.disabled = true; });
+    api("msg", { body: { brand: S.brand, body: text } }).then(function (j) {
+      S.seenMsg[j.id] = 1; S.msgs = (S.msgs || []).concat([{ id: j.id, t: j.t, who: me, body: text }]);
+      if (form) form.elements.m.value = "";
+      S.sayKey = ""; render();
+      if (me === "client") sentPopup(); else toast(me === "operator" ? "Sent. The client gets a text that you answered." : "Sent as AOTC.");
+    }).catch(function (e) {
+      btns.forEach(function (b) { b.disabled = false; });
+      toast(e && e.status === 403 ? (e.data && e.data.error === "reply only" ? "You can answer once the client writes." : "This route view has closed.") : e && e.status === 429 ? "That's a lot of messages: give the driver a moment." : "Didn't send. Check the connection and try again.");
+    });
+  }
+  function sentPopup() {
+    var d = document.createElement("div"); d.className = "rr-up"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true");
+    d.innerHTML = '<div class="rr-up__box"><h3>Message sent</h3><p class="rr-up__sub" style="font-size:15.5px;line-height:1.5;color:#e9e3d9">Your driver is operating the vehicle right now. They&rsquo;ll read your message as soon as they&rsquo;re parked, and their answer shows up right here.</p><div class="rr-up__acts"><button type="button" class="rr-go" style="min-height:50px;justify-content:center;flex:1"><span class="rr-btxt"><b>OK</b></span></button></div></div>';
+    document.body.appendChild(d); var ok = d.querySelector("button"); ok.focus();
+    ok.addEventListener("click", function () { d.remove(); }); d.addEventListener("click", function (e) { if (e.target === d) d.remove(); });
+  }
 
   function api(a, o) {
     o = o || {};
@@ -389,7 +550,7 @@ button{font:inherit;color:inherit}
     if (st === "closed") meta += " · closed " + longDay(b.closes);
     return '<article class="rr-card ' + st + '"><button class="rr-card__open" type="button" data-open="' + esc(b.slug) + '">' +
       '<span class="rr-card__state"><i></i>' + esc(label) + '</span><b>' + esc(b.name) + '</b><span class="meta">' + esc(meta) + '</span></button>' +
-      '<div class="rr-card__foot"><span>Client ticket <code>' + esc(b.ticket) + '</code></span><button class="rr-copy" type="button" data-copy="' + esc(b.ticket) + '" data-name="' + esc(b.name) + '">Copy invite</button></div>' +
+      '<div class="rr-card__foot"><span>Client ticket <code>' + esc(b.ticket) + '</code></span><span style="display:flex;gap:6px"><button class="rr-copy" type="button" data-copy="' + esc(b.ticket) + '" data-name="' + esc(b.name) + '">Copy invite</button><button class="rr-copy" type="button" data-textc="' + esc(b.slug) + '">Text it</button></span></div>' +
       '<div class="rr-card__foot"><span>Operator code ' + (b.opcode ? "<code>" + esc(b.opcode) + "</code>" : "<i>none yet: open the job to make one</i>") + "</span></div></article>";
   }
   function renderDash() {
@@ -408,6 +569,7 @@ button{font:inherit;color:inherit}
   function nameOf(slug) { var b = S.dash && S.dash.brands.filter(function (x) { return x.slug === slug; })[0]; return b ? b.name : slug; }
   $("rrDash").addEventListener("click", function (e) {
     var o = e.target.closest("[data-open]"); if (o) { openJob(o.getAttribute("data-open")); return; }
+    var tc = e.target.closest("[data-textc]"); if (tc) { textCode(tc.getAttribute("data-textc"), "client"); return; }
     var c = e.target.closest("[data-copy]");
     if (c) {
       var msg = "Your AOTC live route room: " + location.href.split(/[?#]/)[0] + "\nYour ticket: " + c.getAttribute("data-copy");
@@ -520,6 +682,7 @@ button{font:inherit;color:inherit}
 
   function openJob(slug) {
     S.brand = slug; S.runs = []; S.sel = null; S.since = 0; S.follow = true; S.fitted = false; S.side = "op"; S.pick = [slug]; S.drive = null;
+    S.msgs = []; S.seenMsg = {}; S.msgsLoaded = false; S.sayKey = ""; S.unread = 0; S.phones = []; $("rrOpc").dataset.h = "";
     trail.setLatLngs([]); glow.setLatLngs([]); snaps.clearLayers(); truck.remove(); halo.remove(); stopShow(); show.ids = "";
     $("rrScrub").value = 1000; setSide("op"); $("rrDriveIn").value = "";
     head(S.role === "op" ? "AOTC side" : "Live route room", "…", S.role === "op"); view("job");
@@ -544,7 +707,13 @@ button{font:inherit;color:inherit}
   function merge(st) {
     S.skew = st.now - Date.now(); S.name = st.brand.name; S.ticket = st.brand.ticket || ""; S.access = st.access;
     if (S.drive && (st.brand.drive || null) !== S.drive.folder) loadDrive();   // the folder was linked or changed elsewhere
-    S.media = st.media || []; S.opcode = st.brand.opcode || null;
+    S.media = st.media || []; S.opcode = st.brand.opcode || null; S.phones = st.phones || []; S.sms = !!st.sms;
+    // a new message from the other side: the chime (and on a phone, a count on the floating button)
+    var me = sideRole(), fresh = (st.msgs || []).filter(function (m) { return !S.seenMsg[m.id]; });
+    (st.msgs || []).forEach(function (m) { S.seenMsg[m.id] = 1; }); S.msgs = st.msgs || [];
+    var incoming = fresh.filter(function (m) { return m.who !== me; }).length;
+    if (S.msgsLoaded && incoming) { chime(); var cp = $("rrChatP").getBoundingClientRect(); if (cp.top > innerHeight || cp.bottom < 0) S.unread += incoming; }
+    S.msgsLoaded = true;
     var old = {}; S.runs.forEach(function (r) { old[r.id] = r; });
     S.runs = st.runs.map(function (r) {
       var pts = (old[r.id] ? old[r.id].points : []).concat(r.points || []);
@@ -589,8 +758,10 @@ button{font:inherit;color:inherit}
     inRun.forEach(function (m) { if (m.lat != null) L.marker([m.lat, m.lng], { icon: L.divIcon({ className: "", html: '<div class="snap"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }) }).on("click", function () { lightbox(m); }).addTo(snaps); });
     // status
     var st = $("rrStatus"), last = all[all.length - 1];
+    // the client never sees GPS trouble: only AOTC and the operator do (the client's route is simply live, or complete)
+    var cli = sideRole() === "client";
     if (!run) { st.className = "rr-status"; st.lastChild.textContent = "No route yet"; }
-    else if (run.live) { var a = last ? now() - last[0] : Infinity; st.className = "rr-status " + (a < 90000 ? "live" : "stale"); st.lastChild.textContent = !last ? "Live · waiting for GPS" : a < 90000 ? "Live now" : "Live · GPS " + ago(a); }
+    else if (run.live) { var a = last ? now() - last[0] : Infinity; st.className = "rr-status " + (cli || a < 90000 ? "live" : "stale"); st.lastChild.textContent = cli ? "Live now" : !last ? "Live · waiting for GPS" : a < 90000 ? "Live now" : "Live · GPS " + ago(a); }
     else { st.className = "rr-status done"; st.lastChild.textContent = "Route complete"; }
     // stats
     var dist = AOTCGps.distance(pts), k;
@@ -607,21 +778,28 @@ button{font:inherit;color:inherit}
     Object.keys(rc.hit).forEach(function (k) { if (!lit[k] && bdots[k]) { bdots[k].setStyle({ fillColor: "#ff1520", color: "#fff", weight: 2, radius: 7 }); lit[k] = 1; } });
     renderDrive();
     // timeline
-    var ev = [];
+    var ev = [], meR = sideRole();
     if (run) {
       ev.push({ t: run.start, txt: "Route started" });
-      for (k = 1; k < all.length; k++) if (all[k][0] - all[k - 1][0] > 180000) ev.push({ t: all[k - 1][0], txt: "GPS signal lost until " + clock(all[k][0]) });
+      if (!cli) for (k = 1; k < all.length; k++) if (all[k][0] - all[k - 1][0] > 180000) ev.push({ t: all[k - 1][0], txt: "GPS signal lost until " + clock(all[k][0]) });
       inRun.forEach(function (m) { ev.push({ t: m.t, txt: m.kind === "video" ? "Video from the street" : "Photo from the street" }); });
-      if (!run.live && run.end) ev.push({ t: run.end, txt: run.auto ? "Route closed on its own after 3 hours without GPS" : "Route complete" });
+      if (!run.live && run.end) ev.push({ t: run.end, txt: run.auto && !cli ? "Route closed on its own after 3 hours without GPS" : "Route complete" });
     }
+    // the messages, in the timeline too (around this route, or all of them before the first route)
+    (S.msgs || []).forEach(function (m) {
+      if (run && (m.t < run.start - 36e5 || m.t > endT + 36e5)) return;
+      var s = m.body.length > 90 ? m.body.slice(0, 87) + "…" : m.body;
+      ev.push({ t: m.t, txt: (m.who === "client" ? (meR === "client" ? "You wrote" : S.name + " wrote") : m.who === "operator" ? (meR === "client" ? "Your driver answered" : meR === "operator" ? "You answered" : "The driver answered") : "AOTC wrote") + ": “" + s + "”" });
+    });
     ev.sort(function (a, b) { return b.t - a.t; });
     put("rrTl", ev.length ? ev.slice(0, 40).map(function (e) { return "<li><time>" + clock(e.t) + "</time><span>" + esc(e.txt) + "</span></li>"; }).join("") : "<li><span>Nothing yet.</span></li>");
     // note
     var acc = S.access || {};
     $("rrNote").innerHTML = mirrorOp
-      ? "Client ticket <code>" + esc(S.ticket) + "</code>. " + (acc.state === "closed" ? "Their view closed on <b>" + longDay(acc.closes) + "</b>; this archive stays here for good." : acc.state === "open" ? "Their view stays open until <b>" + longDay(acc.closes) + "</b>." : "They see each route live, then for 7 days after it ends.")
+      ? (acc.state === "closed" ? "Their view closed on <b>" + longDay(acc.closes) + "</b>; this archive stays here for good." : acc.state === "open" ? "Their view stays open until <b>" + longDay(acc.closes) + "</b>." : "They see each route live, then for 7 days after it ends.")
       : (run && !run.live && run.expires ? "This view shows the truck's GPS only while it ran your route, and stays open until <b>" + longDay(run.expires) + "</b> (7 days after the route)." : "This private view shows the truck's GPS <b>only while it's running your route</b>, and stays open for <b>7 days after</b>.");
     $("rrJob").classList.toggle("preview", op && S.side === "cl");
+    renderChat();
     dock();
   }
   function brandName(slug) { var r = curRun(), b = r && (r.brands || []).filter(function (x) { return x.slug === slug; })[0]; return b ? b.name : slug === S.brand ? S.name : slug; }
@@ -658,16 +836,36 @@ button{font:inherit;color:inherit}
     var d = ((S.drive && S.drive.files) || []).filter(function (f) { return !m.some(function (x) { return x.file === f.id; }); });
     return m.concat(d).sort(function (a, b) { return b.t - a.t; });
   }
-  function renderOpc() {   // AOTC side: the operator code for this campaign, to give the driver
+  /* AOTC side: the two codes for this campaign, each with Copy and "Text it" (AOTC types the number), and the numbers that
+     get this campaign's texts (tap × to stop texting one) */
+  function renderOpc() {
     var el = $("rrOpc"); el.hidden = !asOp(); if (!asOp()) return;
-    el.innerHTML = S.opcode ? "Operator code <b class=\"code\">" + esc(S.opcode) + "</b><button type=\"button\" data-opc=\"copy\">Copy</button><button type=\"button\" data-opc=\"new\">Make a new one</button><br>The driver signs in with it on this page: this campaign only, to share GPS and add photos and video. A new code locks out the old one."
-      : "No operator code yet. <button type=\"button\" data-opc=\"new\">Make one for the driver</button><br>It opens this campaign only: GPS and photos, nothing else.";
+    var ph = S.phones || [], nums = function (role) { return ph.filter(function (p) { return p.role === role; }).map(function (p) { return "<span>" + esc(fmtPh(p.phone)) + ' <button type="button" data-unph="' + esc(p.phone) + '" data-role="' + role + '" aria-label="Stop texting ' + esc(fmtPh(p.phone)) + '">&times;</button></span>'; }).join(""); };
+    var html = '<div class="rr-codes">' +
+      '<div class="rr-code"><span>Client ticket &middot; for ' + esc(S.name) + '</span><b class="code">' + esc(S.ticket) + '</b><button type="button" data-opc="copyt">Copy</button><button type="button" class="txt" data-opc="textc">Text it</button></div>' +
+      (nums("client") ? '<div class="rr-phones">Client texts go to ' + nums("client") + "</div>" : "") +
+      '<div class="rr-code"><span>Operator code &middot; for the driver</span>' + (S.opcode ? '<b class="code">' + esc(S.opcode) + '</b><button type="button" data-opc="copy">Copy</button><button type="button" class="txt" data-opc="texto">Text it</button><button type="button" data-opc="new">New code</button>'
+        : '<b class="code">none yet</b><button type="button" data-opc="new">Make one</button>') + "</div>" +
+      (nums("operator") ? '<div class="rr-phones">Operator texts go to ' + nums("operator") + "</div>" : "") +
+      '<p class="rr-note">' + (S.sms ? "<b>Text it</b> sends two texts: a short welcome, then the code by itself. That number then gets this campaign&rsquo;s updates by text, automatically."
+        : "<b>Text it</b> opens your Messages app with the two texts typed in (a short welcome, then the code by itself) and links the number to this campaign. Automatic texts (route started and complete, new photos, messages) start once the Twilio keys are added to the route server.") + "</p></div>";
+    if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   }
+  function copyText(v, what) { (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { toast("Copied " + what + ": " + v); }, function () { prompt(what + ":", v); }); }
   $("rrOpc").addEventListener("click", function (e) {
+    var u = e.target.closest("[data-unph]");
+    if (u) { if (!confirm("Stop texting " + fmtPh(u.getAttribute("data-unph")) + " about this campaign?")) return; api("unphone", { body: { brand: S.brand, phone: u.getAttribute("data-unph"), role: u.getAttribute("data-role") } }).then(function () { toast("That number won't get texts about this campaign."); return poll(); }); return; }
     var b = e.target.closest("[data-opc]"); if (!b) return;
-    if (b.getAttribute("data-opc") === "copy") { (navigator.clipboard ? navigator.clipboard.writeText(S.opcode) : Promise.reject()).then(function () { toast("Copied " + S.opcode); }, function () { prompt("Operator code:", S.opcode); }); return; }
-    if (S.opcode && !confirm("Make a new operator code? The old one stops working.")) return;
-    api("opcode", { body: { brand: S.brand } }).then(function (j) { S.opcode = j.code; renderOpc(); toast("Operator code: " + j.code); }).catch(function () { toast("Couldn't make a code. Try again."); });
+    var k = b.getAttribute("data-opc");
+    if (k === "copy") return copyText(S.opcode, "operator code");
+    if (k === "copyt") return copyText(S.ticket, "client ticket");
+    if (k === "textc") return textCode(S.brand, "client");
+    if (k === "texto") return textCode(S.brand, "operator");
+    // a new code: the operator's business and a number ("MidwestLED-4821"), easy to remember and type
+    var guess = S.opcode && S.opcode.indexOf("-") > 0 && !/^OP-/i.test(S.opcode) ? S.opcode.split("-")[0] : "";
+    var nm = prompt("New operator code\n\nThe operator's business name. The code is their business and a number, like MidwestLED-4821." + (S.opcode ? "\nThe old code stops working." : ""), guess);
+    if (nm == null) return;
+    api("opcode", { body: { brand: S.brand, name: nm.trim() } }).then(function (j) { S.opcode = j.code; renderOpc(); toast("Operator code: " + j.code); }).catch(function () { toast("Couldn't make a code. Try again."); });
   });
   function renderDrive() {
     var op = S.role === "op", mirrorOp = op && S.side === "op", d = S.drive || {}, p = $("rrDriveP"), add = canAdd();
@@ -734,6 +932,26 @@ button{font:inherit;color:inherit}
   $("rrMirror").addEventListener("click", function (e) { var b = e.target.closest("[data-side]"); if (!b) return; setSide(b.getAttribute("data-side")); show.ids = ""; render(); dock(); });
 
   /* ───── AOTC dock: share GPS, add photos and video ───── */
+  var IC_GO = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg>';
+  var IC_END = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+  function btnHtml(ic, t, s) { return ic + '<span class="rr-btxt"><b>' + t + "</b><small>" + s + "</small></span>"; }
+  $("rrEnd").addEventListener("click", function () {
+    var lr = liveRun(); if (!lr) return;
+    var lp = lr.points.length ? lr.points[lr.points.length - 1][0] : null;
+    if (!confirm("End this route for every brand on it?\n\n" + (lp ? "It ends at the truck's last GPS position, " + clock(lp) + " (" + ago(now() - lp) + "), so the time and the numbers stop where the truck did." : "There's no GPS yet, so it ends now.") + "\n\nThe clients get a \"route complete\" text, and their views stay open for 7 days.")) return;
+    api("end", { body: { run: lr.id, at: lp || undefined } }).then(function (j) { if (S.gps.run === lr.id) stopGPS(); toast("Route ended" + (lp ? " at " + clock(j.at || lp) : "") + "."); return poll(); })
+      .catch(function () { toast("Couldn't end the route. Check the connection and try again."); });
+  });
+  // messages: send, tap an answer, or "Other" to type one
+  $("rrSayBox").addEventListener("submit", function (e) { e.preventDefault(); var f = e.target.closest("[data-say]"); if (!f) return; var v = f.elements.m.value.trim(); if (v) sendMsg(v, f); });
+  $("rrSayBox").addEventListener("click", function (e) {
+    var r = e.target.closest("[data-reply]"); if (r) { sendMsg(r.getAttribute("data-reply")); return; }
+    if (e.target.closest("[data-other]")) { var f = $("rrSayBox").querySelector("[data-say]"); if (f) { f.hidden = false; f.elements.m.focus(); } }
+  });
+  $("rrFab").addEventListener("click", function () {
+    S.unread = 0; $("rrChatP").scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(function () { var i = $("rrSayBox").querySelector("input:not([disabled])"); if (i && sideRole() === "client") i.focus({ preventScroll: true }); renderChat(); }, 450);
+  });
   function dock() {
     var show = canAdd() && !$("rrJob").hidden;
     $("rrDock").hidden = !show;
@@ -748,10 +966,14 @@ button{font:inherit;color:inherit}
     chips.push('<button type="button" class="rr-chip add" data-add>+ Brand on this truck</button>');
     $("rrChipsL").textContent = lr ? "On this run" : "This run";
     put("rrChips", chips.join(""));
-    var go = $("rrGo");
-    if (!lr) { go.textContent = "Go live"; go.className = "rr-go"; }
-    else if (sharingHere) { go.textContent = "End route"; go.className = "rr-go end"; }
-    else { go.textContent = "Share my GPS"; go.className = "rr-go"; }
+    var go = $("rrGo"), gh;
+    if (!lr) { gh = btnHtml(IC_GO, "Go live", "Start the route: share GPS"); go.className = "rr-go"; }
+    else if (sharingHere) { gh = btnHtml(IC_END, "End route", "Done driving: stop sharing"); go.className = "rr-go end"; }
+    else { gh = btnHtml(IC_GO, "Share my GPS", "Live on another phone: take over here"); go.className = "rr-go"; }
+    if (go.dataset.h !== gh) { go.dataset.h = gh; go.innerHTML = gh; }
+    // AOTC only: end the live route from here (the driver forgot, or turned the phone off), at the last GPS position
+    var endB = $("rrEnd"), showEnd = asOp() && !!lr && !sharingHere; endB.hidden = !showEnd;
+    if (showEnd) { var lp = lr.points.length ? lr.points[lr.points.length - 1][0] : null; $("rrEndS").textContent = lp ? "At the last GPS position, " + clock(lp) : "No GPS yet: ends now"; }
     $("rrSimL").hidden = !LOCAL;
     $("rrKeep").hidden = !S.gps.run;
     paintGps(); due();
@@ -977,7 +1199,7 @@ button{font:inherit;color:inherit}
   });
 
   /* ───── the AOTC ticket lives only in memory: leaving the page locks the room ───── */
-  window.addEventListener("pagehide", function () { if (S.role === "op") gate(); });
+  window.addEventListener("pagehide", function () { if (S.role === "op" && Date.now() - S.smsNav > 3000) gate(); });   // (not when it just opened Messages for a text)
   window.addEventListener("pageshow", function (e) { if (e.persisted && !S.token) gate(); });
 
   // arriving from the Golden Ticket on another page: take the ticket once, then forget it
