@@ -118,6 +118,8 @@
   }
   var mount = A.mountScene;
   A.mountScene = function (stage, o) {
+    // the still photo of the truck holds the stage until the live scene has drawn over it
+    var post = stage.querySelector(".sa-post"); if (post) setTimeout(function () { post.remove(); }, 5000);
     var get = o.getSlides, hold = o.getHold, onScene = o.onScene, api;
     o.getSlides = function () { var l = get(); if (!mode(l)) return l; return quick ? [slide()] : REEL; };
     o.getHold = function () { return isIdle(get()) && !quick ? null : hold ? hold() : null; };
