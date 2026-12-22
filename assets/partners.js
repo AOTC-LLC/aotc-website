@@ -25,7 +25,7 @@
     WI: "Wisconsin", WY: "Wyoming" };
   var CODES = Object.keys(NAMES).sort();
   var MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  var SL = { sent: "Waiting for your answer", accepted: "Accepted", declined: "Declined", withdrawn: "Withdrawn by AOTC" };
+  var SL = { sent: "Waiting for your answer", accepted: "Accepted: AOTC confirms", declined: "Declined", withdrawn: "Withdrawn by AOTC", confirmed: "Confirmed: the route is yours", released: "Went to another partner" };
   var VIEWS = [["overview", "Overview"], ["calendar", "Calendar"], ["vendornet", "VendorNet"], ["profile", "Profile"]];
   var S = { token: lget(KEY), home: null, tab: "join", shareTo: "", view: "overview", month: null, pick: "", busy: {}, editing: false,
     focus: (location.hash.match(/req=([\w-]+)/) || [])[1] || "" };
@@ -469,7 +469,7 @@
   /* ---------- Overview ---------- */
   function overviewPage(m) {
     var v = S.home.vendor, l = S.home.inquiries, w = waiting(), t = today(), yr = String(new Date().getFullYear());
-    var acc = l.filter(function (q) { return q.status === "accepted"; }), up = acc.filter(function (q) { return (q.endDate || q.startDate) >= t; }).sort(function (a, b) { return a.startDate < b.startDate ? -1 : 1; });
+    var acc = l.filter(function (q) { return q.status === "accepted" || q.status === "confirmed"; }), up = acc.filter(function (q) { return (q.endDate || q.startDate) >= t; }).sort(function (a, b) { return a.startDate < b.startDate ? -1 : 1; });
     var booked = acc.reduce(function (s, q) { return s + (+q.fee || 0); }, 0), upFee = up.reduce(function (s, q) { return s + (+q.fee || 0); }, 0);
     var hr = new Date().getHours(), hi = hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
     var ref = SITE + "?ref=" + encodeURIComponent(v.company) + "#book";
@@ -491,7 +491,7 @@
     return '<dl class="vp-dl"><dt>Where</dt><dd><b>' + esc(q.location) + "</b></dd><dt>Dates</dt><dd>" + esc(q.dates) + "</dd>" + (q.times ? "<dt>Times</dt><dd>" + esc(q.times) + "</dd>" : "") +
       "<dt>AOTC pays</dt><dd>" + (q.fee !== "" && q.fee != null ? "<b>" + esc(money(q.fee)) + "</b>" : "To be agreed") + "</dd>" + (q.message ? "<dt>From AOTC</dt><dd>" + esc(q.message) + "</dd>" : "") +
       (q.reply ? "<dt>Your note</dt><dd>" + esc(q.reply) + "</dd>" : "") +
-      (!compact && q.status === "accepted" ? "<dt>Your calendar</dt><dd>" + (q.onCalendar ? q.onCalendar + " event" + (q.onCalendar > 1 ? "s" : "") + " added" : esc(q.calNote ? "Not added: " + q.calNote : "")) + "</dd>" : "") + "</dl>";
+      (!compact && (q.status === "accepted" || q.status === "confirmed") ? "<dt>Your calendar</dt><dd>" + (q.onCalendar ? q.onCalendar + " event" + (q.onCalendar > 1 ? "s" : "") + " added" : esc(q.calNote ? "Not added: " + q.calNote : "")) + "</dd>" : "") + "</dl>";
   }
 
   /* ---------- Calendar: their busy times and every AOTC request, by day ---------- */
@@ -507,12 +507,12 @@
        is busy because of it, so it shows the route, not "Busy") */
     function mark(dk, qs, out) {
       if (!cal || !busy || out || dk < t) return "";
-      if (qs.some(function (q) { return q.status === "accepted"; })) return "";
+      if (qs.some(function (q) { return q.status === "accepted" || q.status === "confirmed"; })) return "";
       if (busy[dk]) return '<span class="vp-fb busy">Busy</span>';
       return qs.length ? "" : '<span class="vp-fb free">Free</span>';
     }
     m.innerHTML = '<div class="vp-head"><div><p class="vp-eye">Your calendar</p><h1>' + MON[first.getMonth()] + " " + first.getFullYear() + '</h1></div><div class="vn-acts" style="margin:0"><button type="button" class="vn-btn sm" data-mo="-1" aria-label="Previous month">&lsaquo;</button><button type="button" class="vn-btn sm" data-mo="0">Today</button><button type="button" class="vn-btn sm" data-mo="1" aria-label="Next month">&rsaquo;</button></div></div>' +
-      '<div class="vp-legend">' + (cal ? '<span><i class="freex"></i>Free</span><span><i class="busyx"></i>Busy</span>' : "") + '<span><i class="sent"></i>AOTC route: waiting for your answer</span><span><i class="accepted"></i>AOTC route: accepted</span><span><i class="declined"></i>AOTC route: declined</span><span><i class="withdrawn"></i>Withdrawn by AOTC</span></div>' +
+      '<div class="vp-legend">' + (cal ? '<span><i class="freex"></i>Free</span><span><i class="busyx"></i>Busy</span>' : "") + '<span><i class="sent"></i>AOTC route: waiting for your answer</span><span><i class="accepted"></i>AOTC route: accepted (AOTC confirms)</span><span><i class="confirmed"></i>Confirmed: yours</span><span><i class="declined"></i>AOTC route: declined</span><span><i class="withdrawn"></i>Withdrawn by AOTC or went to another partner</span></div>' +
       (cal ? "" : '<p class="vn-tip" style="margin:0 0 12px">Connect your Google Calendar to see which days you&rsquo;re free or busy here, and to have the routes you accept added to it. <button type="button" class="vn-btn xs" data-act="connectcal">Connect</button></p>') +
       '<div class="vp-calwrap"><div class="vp-month" role="grid" aria-label="' + MON[first.getMonth()] + '">' + ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(function (w) { return '<div class="vp-dow">' + w + "</div>"; }).join("") +
       cells.map(function (c) {
