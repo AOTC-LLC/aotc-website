@@ -20,7 +20,7 @@
   var REPS = DEMO ? [["demo", "Jordan Demo"]] : [["xavier", "Xavier J Alvarez"], ["isaiah", "Isaiah Crespo-Doherty"], ["mikell", "Mikell Everett"], ["julio", "Julio Trejo"], ["dennis", "Dennis Morson"], ["anthony", "Anthony Macias"]];
   var KEY = "aotc_vn_token", CRM = "aotc_crm_token";
   var STATUS = [["new", "New", "needs a vendor"], ["sent", "Sent", "waiting on the vendor"], ["pending", "Pending", "vendor accepted"], ["closed", "Closed", "booked or done"], ["abandoned", "Abandoned", "dropped"]];
-  var SL = { new: "New", sent: "Sent", pending: "Pending", closed: "Closed", abandoned: "Abandoned", accepted: "Accepted", declined: "Declined", withdrawn: "Withdrawn" };
+  var SL = { new: "New", sent: "Sent", pending: "Pending", closed: "Closed", abandoned: "Abandoned", accepted: "Accepted", declined: "Declined", withdrawn: "Withdrawn", confirmed: "Confirmed", released: "Released" };
   var FIPS = { "01": "AL", "02": "AK", "04": "AZ", "05": "AR", "06": "CA", "08": "CO", "09": "CT", "10": "DE", "11": "DC", "12": "FL", "13": "GA", "15": "HI", "16": "ID", "17": "IL", "18": "IN", "19": "IA", "20": "KS",
     "21": "KY", "22": "LA", "23": "ME", "24": "MD", "25": "MA", "26": "MI", "27": "MN", "28": "MS", "29": "MO", "30": "MT", "31": "NE", "32": "NV", "33": "NH", "34": "NJ", "35": "NM", "36": "NY", "37": "NC", "38": "ND",
     "39": "OH", "40": "OK", "41": "OR", "42": "PA", "44": "RI", "45": "SC", "46": "SD", "47": "TN", "48": "TX", "49": "UT", "50": "VT", "51": "VA", "53": "WA", "54": "WV", "55": "WI", "56": "WY" };
@@ -140,7 +140,7 @@
     var inp = $("#vnQ"); inp.addEventListener("input", function () { S.q = inp.value; var pos = inp.selectionStart; paintRequests(counts); var n = $("#vnQ"); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} });
   }
   function jobCard(j) {
-    var sent = inqFor(j.id), acc = sent.filter(function (q) { return q.status === "accepted"; });
+    var sent = inqFor(j.id), acc = sent.filter(function (q) { return q.status === "accepted" || q.status === "confirmed"; });
     var when = j.startDate ? span(j.startDate, j.endDate) : j.dates;
     return '<button type="button" class="vn-job' + (S.sheet && S.sheet.id === j.id ? " on" : "") + '" data-job="' + esc(j.id) + '"><div class="vn-job-h"><div><b>' + esc(j.company || j.client || "New request") + "</b><small>" + esc([j.client && j.company ? j.client : "", j.service].filter(Boolean).join(" · ") || "&nbsp;") + "</small></div>" +
       '<span class="vn-pill ' + esc(j.status) + '">' + esc(SL[j.status] || j.status) + "</span></div>" +
@@ -317,11 +317,47 @@
     var box = $("#jSent"), l = inqFor(j.id);
     box.innerHTML = (l.length ? l.map(function (q) {
       var v = venById(q.vendorId) || { company: "(removed vendor)" }, ne = q.events ? String(q.events).split(",").length : 0;
-      var cal = q.status === "accepted" ? (ne ? " · on their calendar (" + ne + " day" + (ne > 1 ? "s" : "") + ")" : q.calNote ? " · not on their calendar: " + q.calNote : "") : "";
-      return '<div><span><b>' + esc(v.company) + '</b> <span class="vn-fine">' + esc(money(q.fee)) + " · sent " + esc(ago(q.ts)) + " by " + esc(q.sentBy) + (q.reply ? " · “" + esc(q.reply) + "”" : "") + esc(cal) + '</span></span><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="vn-pill ' + esc(q.status) + '">' + esc(SL[q.status] || q.status) + "</span>" +
+      var cal = q.status === "accepted" || q.status === "confirmed" ? (ne ? " · on their calendar (" + ne + " day" + (ne > 1 ? "s" : "") + ")" : q.calNote ? " · not on their calendar: " + q.calNote : "") : "";
+      var dec = q.decidedAt ? " · " + (q.status === "confirmed" ? "confirmed" : "released") + " " + ago(+q.decidedAt) + (q.decidedBy ? " by " + q.decidedBy : "") : "";
+      return '<div class="vn-q ' + esc(q.status) + '"><span><b>' + esc(v.company) + '</b> <span class="vn-fine">' + esc(money(q.fee)) + " · sent " + esc(ago(q.ts)) + " by " + esc(q.sentBy) + (q.reply ? " · “" + esc(q.reply) + "”" : "") + esc(cal) + esc(dec) + '</span></span><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="vn-pill ' + esc(q.status) + '">' + esc(SL[q.status] || q.status) + "</span>" +
+        // first come, first served: AOTC awards the route right here (Confirm) or gives it back (Reject), each by email
+        (q.status === "accepted" ? '<button type="button" class="vn-btn xs p" data-act="decide" data-d="confirm" data-q="' + esc(q.id) + '">Confirm the route</button><button type="button" class="vn-btn xs ghost" data-act="decide" data-d="release" data-q="' + esc(q.id) + '">Reject</button>' : "") +
+        (q.status === "confirmed" ? '<button type="button" class="vn-btn xs ghost" data-act="decide" data-d="release" data-q="' + esc(q.id) + '">Release them</button>' : "") +
         (q.status === "sent" ? '<button type="button" class="vn-btn xs" data-inq="' + esc(q.id) + '" data-to="accepted">They said yes</button><button type="button" class="vn-btn xs ghost" data-inq="' + esc(q.id) + '" data-to="declined">They said no</button><button type="button" class="vn-btn xs ghost" data-inq="' + esc(q.id) + '" data-to="withdrawn">Withdraw</button>' : "") +
-        ((q.status === "sent" || q.status === "accepted") && mobile(v.phone) ? '<button type="button" class="vn-btn xs ghost" data-act="textrem" data-vid="' + esc(v.id) + '" data-q="' + esc(q.id) + '" title="Opens your Messages app with a reminder typed in">Text reminder</button>' : "") + "</span></div>";
+        ((q.status === "sent" || q.status === "accepted" || q.status === "confirmed") && mobile(v.phone) ? '<button type="button" class="vn-btn xs ghost" data-act="textrem" data-vid="' + esc(v.id) + '" data-q="' + esc(q.id) + '" title="Opens your Messages app with a reminder typed in">Text reminder</button>' : "") + "</span></div>";
     }).join("") : '<p class="vn-fine">No vendor has been asked yet.</p>');
+  }
+  /* Confirm the route with a vendor who accepted (they get "Confirmed: the route is yours", with the operator code), and by
+     default release everyone else still on the request; or Reject / Release one vendor (a friendly "it went to another
+     partner, more work soon" email, and it comes off their calendar). */
+  function decide(btn, qid, d) {
+    var q = (S.data.inquiries || []).filter(function (x) { return x.id === qid; })[0]; if (!q) return;
+    var v = venById(q.vendorId) || { company: "this vendor" };
+    var others = (S.data.inquiries || []).filter(function (x) { return x.jobId === q.jobId && x.id !== q.id && (x.status === "sent" || x.status === "accepted"); });
+    var releaseOthers = true;
+    if (d === "confirm") {
+      if (!confirm("Confirm the route with " + v.company + "?\n\nThey get an email right away: the route is theirs (with the operator code for the live route).")) return;
+      if (others.length) releaseOthers = confirm("Release the other " + others.length + " vendor" + (others.length > 1 ? "s" : "") + " on this request?\n\n" + others.map(function (x) { return "• " + ((venById(x.vendorId) || {}).company || "vendor"); }).join("\n") +
+        "\n\nThey get a friendly email: it went to another partner, more work soon.\nPress Cancel to keep them on the request.");
+    } else if (!confirm((q.status === "confirmed" ? "Release " : "Reject ") + v.company + " for this route?\n\nThey get a friendly email: it went to another partner, and AOTC looks forward to sending them more work soon. It comes off their calendar.")) return;
+    btn.disabled = true; var was = btn.textContent; btn.textContent = d === "confirm" ? "Confirming…" : "Sending…";
+    api("vnDecide", { id: qid, decision: d, releaseOthers: releaseOthers }).then(function (r) {
+      btn.disabled = false; btn.textContent = was;
+      if (!r.ok) { toast(r.error || "That didn’t save.", 7000); return; }
+      toast(d === "confirm" ? "Confirmed with " + v.company + (r.emailed === false || r.emailError ? " (the email didn’t send: " + (r.emailError || "") + ")" : ": they’re emailed") + "." + (r.released && r.released.length ? " Released: " + r.released.join(", ") + "." : "")
+        : v.company + " released and emailed.", 8000);
+      refresh(true, true);
+    });
+  }
+  /* everything this vendor entered, for AOTC's records (Code.js VendorLog): never a password, which nobody can read */
+  function showLog(btn) {
+    var box = $("#vLog"); if (!box) return; btn.disabled = true; btn.textContent = "Loading the record…";
+    api("vnVLog", { id: S.sheet.id }).then(function (r) {
+      if (!r.ok) { btn.disabled = false; btn.textContent = "Show the record"; toast(r.error || "The record didn’t load."); return; }
+      box.innerHTML = r.log.length ? '<p class="vn-fine">' + r.total + " entr" + (r.total === 1 ? "y" : "ies") + (r.total > r.log.length ? " (newest " + r.log.length + " shown; all of them are in the VendorLog tab of the VendorNet sheet)" : ", also kept in the VendorLog tab of the VendorNet sheet") + '.</p><div class="vn-log">' +
+        r.log.map(function (x) { return "<div><small>" + esc(x.when) + "</small><b>" + esc(x.action) + "</b>" + (x.by ? '<span class="vn-fine">by ' + esc(x.by) + "</span>" : "") + (x.details ? "<p>" + esc(x.details) + "</p>" : "") + "</div>"; }).join("") + "</div>"
+        : '<p class="vn-fine">Nothing recorded yet. From now on, everything they enter is kept here (and in the VendorLog tab of the VendorNet sheet).</p>';
+    });
   }
   function send() {
     var picks = $$("[data-pickv]:checked").map(function (c) { var id = c.getAttribute("data-pickv"), fee = $('[data-fee="' + id + '"]').value; return { vendorId: id, fee: fee }; });
@@ -443,7 +479,9 @@
       (!id || asked ? '<label class="vn-textme"><input type="checkbox" id="vSmsMe"' + (PHONE ? " checked" : "") + '><span>Also text them the invitation from my phone <small>(to the mobile number above: your Messages app opens with it typed in, just press send)</small></span></label>' : "") +
       '<div class="vn-acts"><button type="button" class="vn-btn p" data-act="saveven">' + (asked ? "Add to VendorNet and email the invitation" : id ? "Save" : "Add to VendorNet") + "</button>" + (id ? '<button type="button" class="vn-btn ghost" data-act="rmven">' + (asked ? "Decline" : "Remove") + "</button>" : "") + '<span class="vn-err" id="vErr2"></span></div>' +
       (id && v.calendarOk ? '<div class="vn-sec"><h3>Their calendar <small>next 45 days</small></h3><p class="vn-fine">Their own bookings and clients, from the calendar they connected (AOTC routes marked).</p><div id="vCalList"><button type="button" class="vn-btn sm" data-act="vcal">Show their bookings</button></div></div>' : "") +
-      (id ? '<div class="vn-sec"><h3>Requests sent to them</h3>' + (jobs.length ? '<div class="vn-sentto">' + jobs.map(function (q) { return '<div><span>' + esc(q.location) + ' <span class="vn-fine">' + esc(q.dates) + " · " + esc(money(q.fee)) + '</span></span><span class="vn-pill ' + esc(q.status) + '">' + esc(SL[q.status]) + "</span></div>"; }).join("") + "</div>" : '<p class="vn-fine">None yet.</p>') + "</div>" : ""));
+      (id ? '<div class="vn-sec"><h3>Requests sent to them</h3>' + (jobs.length ? '<div class="vn-sentto">' + jobs.map(function (q) { return '<div><span>' + esc(q.location) + ' <span class="vn-fine">' + esc(q.dates) + " · " + esc(money(q.fee)) + '</span></span><span class="vn-pill ' + esc(q.status) + '">' + esc(SL[q.status]) + "</span></div>"; }).join("") + "</div>" : '<p class="vn-fine">None yet.</p>') + "</div>" : "") +
+      // AOTC's record of everything they entered: join request, sign-ins, profile changes, Terms, answers, passwords set (never the password)
+      (id ? '<div class="vn-sec"><h3>Records <small>everything they entered, for AOTC&rsquo;s records</small></h3><div id="vLog"><button type="button" class="vn-btn sm ghost" data-act="vlog">Show the record</button></div></div>' : ""));
     S.sheet.geo = v.lat != null ? { lat: v.lat, lng: v.lng } : null;
     $("#vStates").addEventListener("click", function (e) { var b = e.target.closest("[data-st]"); if (b) b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); });
   }
@@ -495,6 +533,8 @@
     if (t.hasAttribute("data-copymsg")) { var gj = jobById(S.sheet.id); if (gj) copy(goldMsg(gj, t.getAttribute("data-copymsg")), "Message copied: paste it into a text or an email."); return; }
     var a = t.getAttribute("data-act"); if (!a) return;
     if (a === "textrem") { textReminder(t, t.getAttribute("data-vid") || (S.sheet && S.sheet.id), t.getAttribute("data-q")); return; }
+    if (a === "decide") { decide(t, t.getAttribute("data-q"), t.getAttribute("data-d")); return; }
+    if (a === "vlog") { showLog(t); return; }
     if (a === "golden") {
       t.disabled = true; var lbl = t.textContent; t.textContent = "Making it…";
       api("vnGolden", { jobId: S.sheet.id }).then(function (r) {
