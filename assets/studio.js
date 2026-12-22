@@ -52,7 +52,7 @@
   function rebuild() { current = state.tab === "upload" ? mediaSlide() : createSlide(); }
 
   /* ───────── The truck, in real locations ───────── */
-  var SKEY = "aotc_studio_scene", startScene = "wrigley";
+  var SKEY = "aotc_studio_scene", startScene = "downtown-day";   // The Loop (a saved "wrigley" falls back to the first scene)
   try { startScene = localStorage.getItem(SKEY) || startScene; } catch (e) {}
   var m = /[?&]scene=([\w-]+)/.exec(location.search); if (m) startScene = m[1];
   var strip = $("#scStrip");
