@@ -24,6 +24,8 @@
   function key(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function parse(k) { var p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  /* "Venue, City, ST", without repeating a venue that is just the city's own name */
+  function place(e) { var v = String(e.venue || ""), c = String(e.city || ""); return !v || c.indexOf(v + ",") === 0 ? esc(c) : esc(v) + ", " + esc(c); }
   function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
   function dot(g) { return '<s class="dot g-' + esc(g || "other") + '" aria-hidden="true"></s>'; }
   var today = key(new Date());
@@ -72,10 +74,23 @@
       render();
     });
   }
+  /* The page arrives with this market's big events for the whole year. The calendar shows one month at a time, so that
+     list used to be wiped out of the finished page. Keep it, in a fold-out below the calendar, for visitors and for
+     search engines, while the page's own city is the one chosen. */
+  var year = null;
+  (function () {
+    var keep = [].slice.call(list.querySelectorAll(".evx-mo, .evx-teams")); if (!keep.length) return;
+    year = document.createElement("details"); year.className = "evx-year"; year.style.marginTop = "18px";
+    var s = document.createElement("summary"); s.textContent = "Big " + cityName(BASE) + " events, month by month";
+    s.style.cssText = "cursor:pointer;padding:14px 0;color:#fff;font:700 16px/1.3 var(--fb)";
+    year.appendChild(s); keep.forEach(function (n) { year.appendChild(n); });
+    root.parentNode.insertBefore(year, root.nextSibling);
+  })();
   function shown() { return state.all.filter(function (e) { return state.group === "all" || e.group === state.group; }); }
 
   /* ---------- drawing ---------- */
   function render() {
+    if (year) year.hidden = state.city !== BASE;
     var c = state.city, name = cityName(c), l = shown(), nNear = Object.keys(state.near).length;
     // the kind-of-event chips, with counts for this city
     var per = { all: state.all.length }; state.all.forEach(function (e) { per[e.group] = (per[e.group] || 0) + 1; });
@@ -115,7 +130,7 @@
       return '<li class="evx-card g-' + esc(e.group || "other") + '">' + big +
         '<p class="evx-when"><b>' + soon(e) + "</b><span>" + span(e) + "</span></p>" +
         '<p class="evx-ck">' + dot(e.group) + esc(e.kind) + (state.near[e.id] ? ' <em class="nb">Nearby</em>' : "") + "</p>" +
-        "<h4>" + esc(e.name) + '</h4><p class="evx-cw">' + esc(e.venue) + ", " + esc(e.city) + "</p>" +
+        "<h4>" + esc(e.name) + '</h4><p class="evx-cw">' + place(e) + "</p>" +
         '<button class="evx-book" type="button" data-book="' + esc("Rotational slot: " + e.name + " (" + e.when + ")") + '" data-dates="' + esc(e.when) + '" aria-label="' + esc("Book a slot: " + e.name) + '">Book a slot <span aria-hidden="true">&rarr;</span></button></li>';
     }).join("") + "</ul>";
   }
@@ -126,7 +141,7 @@
     var act = e.soldout ? '<span class="evx-book out">Sold out</span>'
       : '<button class="evx-book" type="button" data-book="' + esc("Rotational slot: " + e.name + " (" + e.when + ")") + '" data-dates="' + esc(e.when) + '" aria-label="' + esc("Book a slot: " + e.name) + '">Book<span class="evx-bs"> a slot</span> <span aria-hidden="true">&rarr;</span></button>';
     return '<li class="evx-e g-' + esc(e.group || "other") + (e.soldout ? " sold" : "") + '" id="ev-' + esc(e.id) + '" data-start="' + e.start + '" data-end="' + e.end + '"><div class="evx-d" aria-hidden="true"><small>' + MON[s.getMonth()].slice(0, 3) + "</small><b>" + s.getDate() + "</b><span>" + wd + "</span></div>" +
-      '<div class="evx-i"><p class="evx-t">' + tags + "</p><h4>" + esc(e.name) + '</h4><p class="evx-w">' + esc(e.when) + " &middot; " + esc(e.venue) + ", " + esc(e.city) + "</p></div>" + act + "</li>";
+      '<div class="evx-i"><p class="evx-t">' + tags + "</p><h4>" + esc(e.name) + '</h4><p class="evx-w">' + esc(e.when) + " &middot; " + place(e) + "</p></div>" + act + "</li>";
   }
   function showMonth() {
     [].forEach.call(tabs.querySelectorAll("[data-m]"), function (b) { b.setAttribute("aria-selected", b.getAttribute("data-m") === state.month); });
