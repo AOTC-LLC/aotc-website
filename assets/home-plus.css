@@ -263,7 +263,10 @@ body[data-home] .sn{position:sticky}
 /* 1. the film */
 .hz{position:relative;padding:clamp(16px,2.6vh,30px) clamp(16px,4vw,48px) clamp(18px,2.6vh,30px);background:radial-gradient(ellipse 70% 55% at 50% 30%,rgba(217,0,13,.2),transparent 65%),linear-gradient(180deg,#0d0c0f,#070707)}
 .hz-in{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;align-items:center;text-align:center}
-.hz .hz-k{max-width:none!important;width:auto;margin:0;font:700 clamp(10px,.9vw,12.5px)/1.5 var(--fb)!important;letter-spacing:.22em;text-transform:uppercase;color:#ff4a52}
+.hz .hz-k,.hp-studio .hz-k{max-width:none!important;width:auto;margin:0;font:700 clamp(10px,.9vw,12.5px)/1.5 var(--fb)!important;letter-spacing:.22em;text-transform:uppercase;color:#ff4a52}
+.hp-studio .hz-k{margin:0 0 clamp(10px,1.4vw,16px)}
+.hp-studio--first{padding-top:clamp(20px,3vw,40px)}
+.hz{padding-top:clamp(28px,4vh,48px)}
 .hz-say{margin:clamp(6px,1.2vh,12px) 0 clamp(12px,2.2vh,22px);font-family:var(--fh);font-weight:900;text-transform:uppercase;line-height:.86;font-size:clamp(38px,5.6vw,86px);color:#fff}
 .hz-say em{font-style:normal;color:var(--red2);text-shadow:0 0 44px rgba(217,0,13,.5)}
 .hz-film{position:relative;margin:0;width:min(100%,1180px,calc((100svh - 410px) * 1.7778));min-width:min(100%,520px)}
