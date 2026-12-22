@@ -161,6 +161,17 @@ button{font:inherit;color:inherit}
 .rr-phones{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;color:#a59f95}
 .rr-phones span{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:999px;border:1px solid var(--line)}
 .rr-phones button{border:0;background:none;color:#8d877e;cursor:pointer;font-size:16px;line-height:1}
+/* "Text it" without a texting service: one tap per text */
+.rr-sms{display:block;margin-top:10px;padding:12px 14px;border-radius:12px;border:1px solid rgba(243,214,119,.55);background:rgba(243,214,119,.09);text-decoration:none;color:#fff}
+.rr-sms b{display:block;font:800 19px/1.1 var(--fh);letter-spacing:.04em;text-transform:uppercase;color:var(--gold)}
+.rr-sms small{display:block;margin-top:4px;font-size:13px;line-height:1.4;color:#cfc8bd;white-space:pre-line;overflow-wrap:anywhere}
+.rr-sms.done{opacity:.6}
+.rr-tx label{display:block;margin:12px 0 0;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#a9a196}
+.rr-tx label span{text-transform:none;letter-spacing:0;color:#7d766c}
+.rr-tx input{display:block;width:100%;box-sizing:border-box;margin-top:5px;font:inherit;font-size:16px;color:#fff;background:#000;border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:11px 12px}
+.rr-tx input:focus{outline:none;border-color:var(--gold)}
+.rr-up__go{font:inherit;font-weight:800;background:var(--gold);color:#111;border:0;border-radius:999px;padding:0 22px;min-height:46px;cursor:pointer}
+.rr-up__go:disabled{opacity:.6;cursor:default}
 .rr-runs{position:absolute;top:12px;left:12px;right:12px;z-index:500;display:flex;gap:6px;overflow-x:auto;pointer-events:none}
 .rr-runs button{pointer-events:auto;flex:0 0 auto;height:34px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:rgba(7,7,7,.86);cursor:pointer;font:600 10px var(--fm);letter-spacing:.1em;text-transform:uppercase;color:#c9c3b9}
 .rr-runs button[aria-pressed=true]{border-color:var(--red2);color:#fff}
@@ -409,33 +420,67 @@ button{font:inherit;color:inherit}
     beep();
   }
 
-  /* ───── texts from AOTC's own phone, when the route server can't send them itself (no Twilio keys yet): the Messages app
-     opens with each text typed in; coming back to this page opens the next one ───── */
-  var smsQ = [], smsWait = false;
+  /* ───── texts from your own phone: a tap opens the Messages app with the text typed in (a phone opens Messages only when
+     you tap), and you press send there ───── */
   function smsHref(to, body) { return "sms:" + to + "?&body=" + encodeURIComponent(body); }   // "?&" works on both iPhone and Android
-  function nextSms() { var x = smsQ.shift(); if (!x) return; toast(x.note); smsWait = true; S.smsNav = Date.now(); location.href = smsHref(x.to, x.body); }
-  function backSms() { if (smsWait && !document.hidden) { smsWait = false; if (smsQ.length) setTimeout(nextSms, 700); } }
-  document.addEventListener("visibilitychange", backSms); window.addEventListener("focus", backSms);
-  /* "Text it": AOTC types the number (never filled in); it gets the welcome, then the code by itself, and from then on the
-     route updates (a client number) or the client's messages (an operator number) */
-  function textCode(brand, role) {
-    var ph = prompt("Text the " + (role === "operator" ? "operator code" : "client ticket") + "\n\nType the " + (role === "operator" ? "operator's" : "client's") + " mobile number. They get two texts: a short welcome, then the code by itself.\n\n" +
-      (role === "operator" ? "This number is then texted whenever the client sends a message." : "This number then gets a text when the route starts and ends, when new photos or video arrive, and when the driver answers a message."), "");
-    if (ph == null || !ph.trim()) return;
-    api("textcode", { body: { brand: brand, phone: ph, role: role } }).then(function (r) {
-      if (r.sent) toast("Texted " + fmtPh(r.to) + ": the welcome, then the code.");
-      else {
-        smsQ = [{ to: r.to, body: r.texts[0], note: "Text 1 of 2 (the welcome): press send in Messages, then come back here." }, { to: r.to, body: r.texts[1], note: "Text 2 of 2 (the code): press send." }];
-        nextSms();
-      }
+  function sheet(html) {
+    var d = document.createElement("div"); d.className = "rr-up"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true");
+    d.innerHTML = '<div class="rr-up__box">' + html + "</div>"; document.body.appendChild(d);
+    d.addEventListener("click", function (e) { if (e.target === d || e.target.closest(".rr-up__x")) d.remove(); });
+    return d;
+  }
+  function smsLinks(d) {
+    d.querySelectorAll(".rr-sms").forEach(function (a) { a.addEventListener("click", function () { S.smsNav = Date.now(); a.classList.add("done"); var b = a.querySelector("b"); if (b.textContent.slice(-1) !== "\u2713") b.textContent += " \u2713"; }); });
+  }
+  /* "Email it": AOTC types the address (never filled in); it gets a welcome email with the code, and from then on this
+     campaign's updates (a client address) or the client's messages (an operator address), by email */
+  function emailCode(brand, role) {
+    var em = prompt("Email the " + (role === "operator" ? "operator code" : "client ticket") + "\n\nType the " + (role === "operator" ? "operator's" : "client's") + " email address. They get a welcome email with the code.\n\n" +
+      (role === "operator" ? "This address also gets an email whenever the client sends a message." : "This address also gets an email when the route starts and ends, every time new photos or video are uploaded, and when a message is answered.") +
+      "\n\n(The " + (role === "operator" ? "partner" : "client") + " on the VendorNet booking is already emailed automatically: use this for anyone else, or to send the welcome now.)", "");
+    if (em == null || !em.trim()) return;
+    api("emailcode", { body: { brand: brand, email: em.trim(), role: role } }).then(function (r) {
+      toast(r.sent ? "Emailed " + r.to + ": the welcome with the code. Updates now go there by email."
+        : r.held ? "Saved " + r.to + ", but Gmail's email limit for today is reached. Copy the code and send it yourself; emails resume tomorrow."
+        : "Saved " + r.to + ", but the welcome email didn't go out. Copy the code and send it yourself.");
       if (S.brand) poll(); else loadDash();
-    }).catch(function (e) { toast(e && e.status === 400 ? "That doesn't look like a US mobile number." : "Couldn't text it. Check the connection and try again."); });
+    }).catch(function (e) { toast(e && e.status === 400 ? "That doesn't look like an email address." : "Couldn't email it. Check the connection and try again."); });
+  }
+  /* "Text it": AOTC types their mobile number (never filled in) and, if it likes, their first name for the greeting; then
+     one text from AOTC's own phone: the welcome, a link that signs them in (the code rides in it) and the code itself. The
+     client's first number is also where the driver's "route complete" text goes. */
+  function textCode(brand, role) {
+    var opr = role === "operator";
+    var d = sheet('<h3>Text the ' + (opr ? "operator code" : "client ticket") + '</h3><p class="rr-up__sub">' + (opr ? "One text from your phone: a welcome, a link that signs them in with one tap, and how to run the route."
+        : "One text from your phone: a welcome, and a link that opens their Golden Ticket and signs them in with one tap. When the route is complete, the driver texts this number too.") + "</p>" +
+      '<form class="rr-tx" autocomplete="off"><label>' + (opr ? "Operator&rsquo;s" : "Client&rsquo;s") + ' mobile number<input name="ph" type="tel" inputmode="tel" autocomplete="off" required placeholder="(312) 555-0123"></label>' +
+      '<label>First name <span>(optional: the text says hi to them)</span><input name="fn" autocomplete="off" maxlength="30" placeholder="e.g. ' + (opr ? "Mike" : "Sarah") + '"></label>' +
+      '<p class="rr-up__st bad" hidden></p><div class="rr-up__acts"><button type="submit" class="rr-up__go">Write the text</button><button type="button" class="rr-up__x">Cancel</button></div></form>');
+    var f = d.querySelector("form"), st = f.querySelector(".rr-up__st"); f.elements.ph.focus();
+    f.addEventListener("submit", function (e) {
+      e.preventDefault(); var go = f.querySelector(".rr-up__go"); go.disabled = true; st.hidden = true;
+      api("textcode", { body: { brand: brand, phone: f.elements.ph.value, first: f.elements.fn.value.trim(), role: role } }).then(function (r) {
+        if (S.brand) poll(); else loadDash();
+        if (r.sent) { d.remove(); toast("Texted " + fmtPh(r.to) + ": the welcome with their sign-in link."); return; }
+        var many = r.texts.length > 1;
+        d.querySelector(".rr-up__box").innerHTML = "<h3>Text " + (opr ? "the operator" : "the client") + " at " + esc(fmtPh(r.to)) + '</h3><p class="rr-up__sub">' + (many ? "Tap each one: Messages opens with the text ready. Press send there, then come back here for the next." : "Tap below: Messages opens with the text ready. Read it over, then press send.") + "</p>" +
+          r.texts.map(function (t, i) { return '<a class="rr-sms" href="' + esc(smsHref(r.to, t)) + '"><b>' + (many ? (i + 1) + ". Send text " + (i + 1) : "Send the text") + '</b><small>' + esc(t) + "</small></a>"; }).join("") +
+          '<div class="rr-up__acts"><button type="button" class="rr-up__x">Done</button></div>';
+        smsLinks(d);
+      }).catch(function (err) { go.disabled = false; st.hidden = false; st.textContent = err && err.status === 400 ? "That doesn't look like a US mobile number." : "Couldn't get the text ready. Check the connection and try again."; });
+    });
+  }
+  /* the driver ended the route: a thank-you text to the client from the driver's own phone, typed in and ready */
+  function doneSheet(t) {
+    smsLinks(sheet("<h3>Route complete. Nice work!</h3><p class=\"rr-up__sub\">Let the client know: tap below and Messages opens with the text ready. Read it over, then press send.</p>" +
+      '<a class="rr-sms" href="' + esc(smsHref(t.to, t.body)) + '"><b>Text the client at ' + esc(fmtPh(t.to)) + "</b><small>" + esc(t.body) + "</small></a>" +
+      '<div class="rr-up__acts"><button type="button" class="rr-up__x">Not now</button></div>'));
   }
 
   /* ───── messages between the client and the driver ─────
-     The client writes; a pop-up says the driver is driving and reads it once parked (the driver gets a text). The driver
+     The client writes; a pop-up says the driver is driving and reads it once parked (the driver gets an email). The driver
      answers only after the client wrote, in one tap: three answers that fit what was asked (directions, photos and video,
-     parking, timing) and "Other" to type their own. The client gets a text that the driver answered. Every message is in the
+     parking, timing) and "Other" to type their own. The client gets an email that the driver answered. Every message is in the
      timeline, and AOTC sees them all (and gets each by email). */
   var QR = [
     [/\b(park|parking|parked|stop|stay|spot|lot|curb|sit|wait|idle|stand|double)\b/i, ["Parking there now.", "No legal parking there, so I'll keep circling close by.", "I'll park as close as I can and send you the spot."]],
@@ -470,7 +515,7 @@ button{font:inherit;color:inherit}
       S.seenMsg[j.id] = 1; S.msgs = (S.msgs || []).concat([{ id: j.id, t: j.t, who: me, body: text }]);
       if (form) form.elements.m.value = "";
       S.sayKey = ""; render();
-      if (me === "client") sentPopup(); else toast(me === "operator" ? "Sent. The client gets a text that you answered." : "Sent as AOTC.");
+      if (me === "client") sentPopup(); else toast(me === "operator" ? "Sent. The client gets an email that you answered." : "Sent as AOTC.");
     }).catch(function (e) {
       btns.forEach(function (b) { b.disabled = false; });
       toast(e && e.status === 403 ? (e.data && e.data.error === "reply only" ? "You can answer once the client writes." : "This route view has closed.") : e && e.status === 429 ? "That's a lot of messages: give the driver a moment." : "Didn't send. Check the connection and try again.");
@@ -550,7 +595,7 @@ button{font:inherit;color:inherit}
     if (st === "closed") meta += " · closed " + longDay(b.closes);
     return '<article class="rr-card ' + st + '"><button class="rr-card__open" type="button" data-open="' + esc(b.slug) + '">' +
       '<span class="rr-card__state"><i></i>' + esc(label) + '</span><b>' + esc(b.name) + '</b><span class="meta">' + esc(meta) + '</span></button>' +
-      '<div class="rr-card__foot"><span>Client ticket <code>' + esc(b.ticket) + '</code></span><span style="display:flex;gap:6px"><button class="rr-copy" type="button" data-copy="' + esc(b.ticket) + '" data-name="' + esc(b.name) + '">Copy invite</button><button class="rr-copy" type="button" data-textc="' + esc(b.slug) + '">Text it</button></span></div>' +
+      '<div class="rr-card__foot"><span>Client ticket <code>' + esc(b.ticket) + '</code></span><span style="display:flex;gap:6px"><button class="rr-copy" type="button" data-copy="' + esc(b.ticket) + '" data-name="' + esc(b.name) + '">Copy invite</button><button class="rr-copy" type="button" data-emailc="' + esc(b.slug) + '">Email it</button><button class="rr-copy" type="button" data-textc="' + esc(b.slug) + '">Text it</button></span></div>' +
       '<div class="rr-card__foot"><span>Operator code ' + (b.opcode ? "<code>" + esc(b.opcode) + "</code>" : "<i>none yet: open the job to make one</i>") + "</span></div></article>";
   }
   function renderDash() {
@@ -569,6 +614,7 @@ button{font:inherit;color:inherit}
   function nameOf(slug) { var b = S.dash && S.dash.brands.filter(function (x) { return x.slug === slug; })[0]; return b ? b.name : slug; }
   $("rrDash").addEventListener("click", function (e) {
     var o = e.target.closest("[data-open]"); if (o) { openJob(o.getAttribute("data-open")); return; }
+    var ec = e.target.closest("[data-emailc]"); if (ec) { emailCode(ec.getAttribute("data-emailc"), "client"); return; }
     var tc = e.target.closest("[data-textc]"); if (tc) { textCode(tc.getAttribute("data-textc"), "client"); return; }
     var c = e.target.closest("[data-copy]");
     if (c) {
@@ -682,7 +728,7 @@ button{font:inherit;color:inherit}
 
   function openJob(slug) {
     S.brand = slug; S.runs = []; S.sel = null; S.since = 0; S.follow = true; S.fitted = false; S.side = "op"; S.pick = [slug]; S.drive = null;
-    S.msgs = []; S.seenMsg = {}; S.msgsLoaded = false; S.sayKey = ""; S.unread = 0; S.phones = []; $("rrOpc").dataset.h = "";
+    S.msgs = []; S.seenMsg = {}; S.msgsLoaded = false; S.sayKey = ""; S.unread = 0; S.phones = []; S.emails = []; $("rrOpc").dataset.h = "";
     trail.setLatLngs([]); glow.setLatLngs([]); snaps.clearLayers(); truck.remove(); halo.remove(); stopShow(); show.ids = "";
     $("rrScrub").value = 1000; setSide("op"); $("rrDriveIn").value = "";
     head(S.role === "op" ? "AOTC side" : "Live route room", "…", S.role === "op"); view("job");
@@ -707,7 +753,7 @@ button{font:inherit;color:inherit}
   function merge(st) {
     S.skew = st.now - Date.now(); S.name = st.brand.name; S.ticket = st.brand.ticket || ""; S.access = st.access;
     if (S.drive && (st.brand.drive || null) !== S.drive.folder) loadDrive();   // the folder was linked or changed elsewhere
-    S.media = st.media || []; S.opcode = st.brand.opcode || null; S.phones = st.phones || []; S.sms = !!st.sms;
+    S.media = st.media || []; S.opcode = st.brand.opcode || null; S.phones = st.phones || []; S.emails = st.emails || []; S.sms = !!st.sms;
     // a new message from the other side: the chime (and on a phone, a count on the floating button)
     var me = sideRole(), fresh = (st.msgs || []).filter(function (m) { return !S.seenMsg[m.id]; });
     (st.msgs || []).forEach(function (m) { S.seenMsg[m.id] = 1; }); S.msgs = st.msgs || [];
@@ -836,29 +882,30 @@ button{font:inherit;color:inherit}
     var d = ((S.drive && S.drive.files) || []).filter(function (f) { return !m.some(function (x) { return x.file === f.id; }); });
     return m.concat(d).sort(function (a, b) { return b.t - a.t; });
   }
-  /* AOTC side: the two codes for this campaign, each with Copy and "Text it" (AOTC types the number), and the numbers that
-     get this campaign's texts (tap × to stop texting one) */
+  /* AOTC side: the two codes for this campaign, each with Copy, "Email it" and "Text it" (AOTC types the address or number),
+     and the addresses that get this campaign's emails (tap × to stop emailing one) */
   function renderOpc() {
     var el = $("rrOpc"); el.hidden = !asOp(); if (!asOp()) return;
-    var ph = S.phones || [], nums = function (role) { return ph.filter(function (p) { return p.role === role; }).map(function (p) { return "<span>" + esc(fmtPh(p.phone)) + ' <button type="button" data-unph="' + esc(p.phone) + '" data-role="' + role + '" aria-label="Stop texting ' + esc(fmtPh(p.phone)) + '">&times;</button></span>'; }).join(""); };
+    var em = S.emails || [], list = function (role) { return em.filter(function (p) { return p.role === role; }).map(function (p) { return "<span>" + esc(p.email) + ' <button type="button" data-unem="' + esc(p.email) + '" data-role="' + role + '" aria-label="Stop emailing ' + esc(p.email) + '">&times;</button></span>'; }).join(""); };
     var html = '<div class="rr-codes">' +
-      '<div class="rr-code"><span>Client ticket &middot; for ' + esc(S.name) + '</span><b class="code">' + esc(S.ticket) + '</b><button type="button" data-opc="copyt">Copy</button><button type="button" class="txt" data-opc="textc">Text it</button></div>' +
-      (nums("client") ? '<div class="rr-phones">Client texts go to ' + nums("client") + "</div>" : "") +
-      '<div class="rr-code"><span>Operator code &middot; for the driver</span>' + (S.opcode ? '<b class="code">' + esc(S.opcode) + '</b><button type="button" data-opc="copy">Copy</button><button type="button" class="txt" data-opc="texto">Text it</button><button type="button" data-opc="new">New code</button>'
+      '<div class="rr-code"><span>Client ticket &middot; for ' + esc(S.name) + '</span><b class="code">' + esc(S.ticket) + '</b><button type="button" data-opc="copyt">Copy</button><button type="button" class="txt" data-opc="emailc">Email it</button><button type="button" data-opc="textc">Text it</button></div>' +
+      (list("client") ? '<div class="rr-phones">Client updates go to ' + list("client") + "</div>" : "") +
+      '<div class="rr-code"><span>Operator code &middot; for the driver</span>' + (S.opcode ? '<b class="code">' + esc(S.opcode) + '</b><button type="button" data-opc="copy">Copy</button><button type="button" class="txt" data-opc="emailo">Email it</button><button type="button" data-opc="texto">Text it</button><button type="button" data-opc="new">New code</button>'
         : '<b class="code">none yet</b><button type="button" data-opc="new">Make one</button>') + "</div>" +
-      (nums("operator") ? '<div class="rr-phones">Operator texts go to ' + nums("operator") + "</div>" : "") +
-      '<p class="rr-note">' + (S.sms ? "<b>Text it</b> sends two texts: a short welcome, then the code by itself. That number then gets this campaign&rsquo;s updates by text, automatically."
-        : "<b>Text it</b> opens your Messages app with the two texts typed in (a short welcome, then the code by itself) and links the number to this campaign. Automatic texts (route started and complete, new photos, messages) start once the Twilio keys are added to the route server.") + "</p></div>";
+      (list("operator") ? '<div class="rr-phones">Client messages go to ' + list("operator") + "</div>" : "") +
+      '<p class="rr-note">The client and the driver on this job&rsquo;s VendorNet booking are emailed automatically, from info@: the client when the route starts and ends, every upload of new photos and video and answers to their messages; the driver when the client writes. Each email has a link that signs them in. <b>Email it</b> sends the welcome email with the code now, and adds that address to this campaign&rsquo;s emails. <b>Text it</b> gets one text ready to send from your phone: a welcome with a link that signs them in, and their code. The client&rsquo;s number is also where the driver texts &ldquo;route complete&rdquo;.</p></div>';
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   }
   function copyText(v, what) { (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { toast("Copied " + what + ": " + v); }, function () { prompt(what + ":", v); }); }
   $("rrOpc").addEventListener("click", function (e) {
-    var u = e.target.closest("[data-unph]");
-    if (u) { if (!confirm("Stop texting " + fmtPh(u.getAttribute("data-unph")) + " about this campaign?")) return; api("unphone", { body: { brand: S.brand, phone: u.getAttribute("data-unph"), role: u.getAttribute("data-role") } }).then(function () { toast("That number won't get texts about this campaign."); return poll(); }); return; }
+    var u = e.target.closest("[data-unem]");
+    if (u) { if (!confirm("Stop emailing " + u.getAttribute("data-unem") + " about this campaign?")) return; api("unemail", { body: { brand: S.brand, email: u.getAttribute("data-unem"), role: u.getAttribute("data-role") } }).then(function () { toast("That address won't get emails about this campaign."); return poll(); }); return; }
     var b = e.target.closest("[data-opc]"); if (!b) return;
     var k = b.getAttribute("data-opc");
     if (k === "copy") return copyText(S.opcode, "operator code");
     if (k === "copyt") return copyText(S.ticket, "client ticket");
+    if (k === "emailc") return emailCode(S.brand, "client");
+    if (k === "emailo") return emailCode(S.brand, "operator");
     if (k === "textc") return textCode(S.brand, "client");
     if (k === "texto") return textCode(S.brand, "operator");
     // a new code: the operator's business and a number ("MidwestLED-4821"), easy to remember and type
@@ -1010,7 +1057,11 @@ button{font:inherit;color:inherit}
     var lr = liveRun();
     if (lr && S.gps.run === lr.id) {   // end the route
       if (!confirm("End the route? Every brand on this run stops being live now. Their views stay open for 7 days.")) return;
-      flush(true).then(function () { return api("end", { body: { run: lr.id } }); }).then(function () { stopGPS(); toast("Route ended."); return poll(); });
+      flush(true).then(function () { return api("end", { body: { run: lr.id } }); }).then(function (j) {
+        stopGPS(); toast("Route ended.");
+        if (j && j.text) doneSheet(j.text);   // the operator: text the client that it's complete (only when AOTC texted the client a number)
+        return poll();
+      });
       return;
     }
     var brands = asDv() ? [S.brand] : lr ? (lr.brands || []).filter(function (b) { return b.on; }).map(function (b) { return b.slug; }) : S.pick.slice();
@@ -1205,7 +1256,15 @@ button{font:inherit;color:inherit}
   // arriving from the Golden Ticket on another page: take the ticket once, then forget it
   var h = null; try { h = JSON.parse(sessionStorage.getItem(HANDOFF) || "null"); sessionStorage.removeItem(HANDOFF); } catch (e) {}
   var c = null; try { c = JSON.parse(sessionStorage.getItem(CLIENT) || "null"); } catch (e) {}
-  if (h && h.token) admit(h); else if (c && c.token) admit(c); else gate();
+  /* a link from a welcome text or email (route.html#t=<code>): the code goes in the ticket box and signs them in, so nobody
+     has to copy it. The part after "#" never leaves the phone, and it's taken out of the address bar right away. */
+  var tk = null; try { var tm = /(?:^#|&)t=([^&]+)/.exec(location.hash); if (tm) { tk = decodeURIComponent(tm[1]).trim().slice(0, 80); history.replaceState(null, "", location.pathname + location.search); } } catch (e) {}
+  if (tk) {
+    gate();
+    var tf = $("rrGate").querySelector(".gt-form"), ti = tf && tf.querySelector("input");
+    if (ti) { ti.value = tk; if (tf.requestSubmit) tf.requestSubmit(); else tf.dispatchEvent(new Event("submit", { cancelable: true })); }
+  }
+  else if (h && h.token) admit(h); else if (c && c.token) admit(c); else gate();
   setInterval(function () { if (!$("rrJob").hidden) { paintGps(); due(); } }, 15000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden && S.brand && !$("rrJob").hidden) { poll(); loadDrive(); } });
 })();
