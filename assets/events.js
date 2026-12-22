@@ -175,7 +175,7 @@
     for (var i = 0; i < first.getDay(); i++) h += "<i></i>";
     for (var n = 1; n <= last.getDate(); n++) {
       var k = p[0] + "-" + p[1] + "-" + pad(n), D = days[n], past = k < today;
-      h += D ? '<button type="button" class="on' + (past ? " past" : "") + (k === today ? " now" : "") + '" data-ids="' + D.ids.join(" ") + '" aria-label="' + MON[first.getMonth()] + " " + n + ": " + plural(D.ids.length, "event") + '"><b>' + n + "</b><em>" +
+      h += D ? '<button type="button" tabindex="-1" class="on' + (past ? " past" : "") + (k === today ? " now" : "") + '" data-ids="' + D.ids.join(" ") + '" aria-label="' + MON[first.getMonth()] + " " + n + ": " + plural(D.ids.length, "event") + '"><b>' + n + "</b><em>" +
           D.g.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); }).slice(0, 3).map(dot).join("") + "</em></button>"
         : '<i class="' + (past ? "past" : "") + (k === today ? " now" : "") + '">' + n + "</i>";
     }
