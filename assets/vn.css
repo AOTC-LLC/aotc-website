@@ -62,8 +62,19 @@ textarea.vn-in { resize: vertical; min-height: 84px; line-height: 1.45; }
 .vn-pill.new { background: var(--red-s); color: var(--red-d); }
 .vn-pill.sent { background: var(--blue-s); color: var(--blue-d); }
 .vn-pill.pending, .vn-pill.accepted { background: var(--gold-s); color: var(--gold-d); }
-.vn-pill.closed { background: var(--green-s); color: var(--green-d); }
-.vn-pill.abandoned, .vn-pill.declined, .vn-pill.withdrawn { background: var(--gray-s); color: var(--mute); }
+.vn-pill.closed, .vn-pill.confirmed { background: var(--green-s); color: var(--green-d); }
+.vn-pill.abandoned, .vn-pill.declined, .vn-pill.withdrawn, .vn-pill.released { background: var(--gray-s); color: var(--mute); }
+/* an accepted request waiting on AOTC's decision stands out; a confirmed one is green */
+.vn-sentto .vn-q.accepted { background: var(--gold-s); border-radius: 10px; padding: 8px 10px; border-top: 0; margin-top: 4px; }
+.vn-sentto .vn-q.confirmed { background: var(--green-s); border-radius: 10px; padding: 8px 10px; border-top: 0; margin-top: 4px; }
+.vn-btn.xs.p { background: var(--green-d, #1f7a46); border-color: transparent; color: #fff; }
+/* a vendor's record (everything they entered) */
+.vn-log { display: flex; flex-direction: column; gap: 0; margin-top: 8px; max-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; }
+.vn-log > div { padding: 9px 12px; border-top: 1px solid var(--line); display: grid; gap: 2px; }
+.vn-log > div:first-child { border-top: 0; }
+.vn-log small { color: var(--mute); font-size: 12px; }
+.vn-log b { font-size: 14px; }
+.vn-log p { margin: 2px 0 0; font-size: 13px; color: var(--ink2, #55504a); overflow-wrap: anywhere; }
 .vn-pill.free { background: var(--green-s); color: var(--green-d); }
 .vn-pill.busy { background: var(--red-s); color: var(--red-d); }
 .vn-pill.nocal { background: var(--gray-s); color: var(--mute); }
@@ -267,7 +278,8 @@ button.vp-kpi { cursor: pointer; } button.vp-kpi:hover { border-color: var(--lin
 .vp-amt { font-weight: 800; font-size: 14px; }
 .vp-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--line2); }
 .vp-dot.sent, .vp-legend i.sent { background: var(--gold); } .vp-dot.accepted, .vp-legend i.accepted { background: var(--green); }
-.vp-dot.declined, .vp-legend i.declined { background: #e4797d; } .vp-dot.withdrawn, .vp-legend i.withdrawn { background: #b9b2a8; }
+.vp-dot.declined, .vp-legend i.declined { background: #e4797d; } .vp-dot.withdrawn, .vp-legend i.withdrawn, .vp-dot.released, .vp-legend i.released { background: #b9b2a8; }
+.vp-dot.confirmed, .vp-legend i.confirmed { background: var(--green-d, #1f7a46); }
 .vp-dl { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px 12px; margin-top: 10px; font-size: 14.5px; }
 .vp-dl.wide { grid-template-columns: 190px minmax(0, 1fr); }
 .vp-dl dt { color: var(--mute); font-weight: 700; } .vp-dl dd { margin: 0; overflow-wrap: anywhere; }
