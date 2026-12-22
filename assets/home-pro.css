@@ -1,0 +1,83 @@
+/* AOTC fonts, served from this site instead of Google Fonts (SIL Open Font License) */
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-800.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:900;font-display:swap;src:url(fonts/barlow-condensed-900.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Big Shoulders Display";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/big-shoulders-display-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Big Shoulders Display";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/big-shoulders-display-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Big Shoulders Display";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/big-shoulders-display-800.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-mono-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Anton";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/anton-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+/* Homepage finish: lit buttons, campaign proof, services, markets, comparison. Loads last on index.html only. */
+.sc-stage{isolation:isolate}
+.sa-post{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover}
+
+/* every call to action is the same lit switch as the studio */
+:is(.hp-btn:not(.ghost),.sn-book,.evx-card .evx-book){
+  --a:#ff7a70;--b:#ee1420;--c:#a30009;--lamp:rgba(255,30,40,.42);
+  border:0;border-radius:7px;color:#fff;text-shadow:0 1px 1px rgba(90,0,0,.75);
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),radial-gradient(75% 85% at 50% 42%,var(--a),var(--b) 58%,var(--c));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 3px rgba(0,0,0,.3),inset 0 0 0 1px rgba(0,0,0,.28),0 0 0 3px #131315,0 0 0 4px #66666c,0 2px 0 4px #060607,0 7px 12px 3px rgba(0,0,0,.5),0 0 22px 3px var(--lamp);
+  transition:box-shadow .09s,filter .15s,transform .09s}
+:is(.hp-btn:not(.ghost),.sn-book,.evx-card .evx-book):hover{background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),radial-gradient(75% 85% at 50% 42%,var(--a),var(--b) 58%,var(--c));filter:brightness(1.1)}
+:is(.hp-btn:not(.ghost),.sn-book,.evx-card .evx-book):active{transform:translateY(1px);filter:brightness(1.18);
+  box-shadow:inset 0 3px 7px rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.45),0 0 0 3px #131315,0 0 0 4px #66666c,0 1px 0 4px #060607,0 3px 6px 3px rgba(0,0,0,.6),0 0 30px 5px var(--lamp)}
+:is(.hp-btn,.sn-book,.evx-book,.us a,.pf-l a,.mkd-r summary,.mkd-r a):focus-visible{outline:3px solid #ffd400;outline-offset:5px}
+.hp-btn.ghost{height:56px;border-radius:7px;border-color:rgba(255,255,255,.42)}
+.hz-cta,.hp-close__cta{gap:20px}
+.evx-card .evx-book{margin-left:4px;margin-bottom:4px}
+
+/* who we are, in one breath */
+.hz-who{max-width:780px;margin:0 0 clamp(18px,2.6vh,28px);color:#cfc8bc;font:400 clamp(17px,1.35vw,20px)/1.55 var(--fb);text-wrap:pretty}
+.hz-who b{color:#fff;font-weight:700}
+
+/* campaign proof: the numbers glow like the boards */
+.pf{max-width:1240px;margin:clamp(34px,5vw,64px) auto 0;padding:0 clamp(20px,4vw,40px)}
+.pf-h{margin:0 0 24px;color:#fff;font:900 clamp(38px,4.6vw,68px)/.9 var(--fh);text-transform:uppercase}
+.pf-h em{font-style:normal;color:var(--red2)}
+.pf-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.18)}
+.pf-l li{margin:0;padding:0;border-right:1px solid rgba(255,255,255,.14)}
+.pf-l li:last-child{border-right:0}
+.pf-l a{display:block;height:100%;padding:22px 22px 10px;color:#cfc8bc}
+.pf-l li:first-child a{padding-left:0}
+.pf-l p{margin:10px 0 0;font:400 16px/1.5 var(--fb)}
+.pf-l .pf-n{display:flex;align-items:flex-end;gap:10px;margin:0;min-height:84px;color:#fff}
+.pf-n b{color:#ffd400;font:900 96px/.8 var(--fh);letter-spacing:-.02em;text-shadow:0 0 34px rgba(255,212,0,.45);transition:text-shadow .2s}
+.pf-n span{text-wrap:balance;max-width:8em;padding-bottom:1px;font:800 19px/1.05 var(--fh);text-transform:uppercase}
+.pf-l h3{margin:18px 0 0;color:#fff;font:800 23px/1.05 var(--fh);text-transform:uppercase}
+.pf-l .pf-w{margin-top:5px;color:#ff6169;font-weight:600;font-size:15px}
+.pf-l a:hover h3{text-decoration:underline;text-decoration-color:var(--red2);text-underline-offset:4px}
+.pf-l a:hover .pf-n b{text-shadow:0 0 46px rgba(255,212,0,.8)}
+@media(max-width:1000px){.pf-l{grid-template-columns:1fr 1fr}.pf-l li:nth-child(2){border-right:0}.pf-l li:nth-child(n+3){border-top:1px solid rgba(255,255,255,.14)}.pf-l li:nth-child(3) a{padding-left:0}}
+@media(max-width:600px){.pf-l{grid-template-columns:1fr}.pf-l li{border-right:0}.pf-l li+li{border-top:1px solid rgba(255,255,255,.14)}.pf-l a,.pf-l li:nth-child(n) a{padding:20px 0 22px}.pf-l .pf-n{min-height:0}.pf-n b{font-size:80px}}
+@media(prefers-reduced-motion:reduce){:is(.hp-btn,.sn-book,.evx-book,.pf-n b){transition:none}}
+
+/* markets, services, comparison */
+.mkd{margin-top:30px;border-top:1px solid rgba(255,255,255,.16)}.mkd-r{border-bottom:1px solid rgba(255,255,255,.16)}.mkd-r summary{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:18px 0;cursor:pointer;list-style:none}.mkd-r summary::-webkit-details-marker{display:none}.mkd-r summary h3{margin:0;color:#fff;font:800 26px/1 var(--fh);text-transform:uppercase}.mkd-r summary span{color:#a9a297;font:600 13px/1 var(--fb)}.mkd-r summary span::after{content:" +";color:#ff4a52}.mkd-r[open] summary span::after{content:" \2212"}.mkd-r ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px 28px;margin:0;padding:4px 0 28px;list-style:none}.mkd-n{max-width:75ch;margin:0 0 20px;color:#efe9df;font:500 17px/1.5 var(--fb)}.mkd-s{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 20px;padding:18px 0 0;border-top:1px solid rgba(255,255,255,.1)}.mkd-s h4{margin:0;color:#ff4a52;font:800 20px/1.15 var(--fh);text-transform:uppercase}.mkd-s ul{padding-bottom:18px}@media(max-width:700px){.mkd-s{grid-template-columns:1fr;gap:12px}}.mkd-r li a{color:#fff;font:700 17px/1.25 var(--fb);text-decoration:underline;text-decoration-color:#d9000d;text-underline-offset:4px}.mkd-r li a:hover,.mkd-r li a:focus-visible{color:#ff4a52}.mkd-r li p{margin:6px 0 0;color:#bdb6ab;font:400 14px/1.45 var(--fb)}
+.us-h{margin:40px 0 14px;font:900 28px/1.05 var(--fh);text-transform:uppercase;color:var(--ink)}.us{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.us li{margin:0;padding:0}.us a{display:block;height:100%;padding:18px 18px 20px;background:var(--card);border:1px solid var(--line-l);border-radius:10px;color:var(--ink);transition:border-color .2s}.us a:hover{border-color:var(--red)}.us b{display:block;font:800 20px/1.1 var(--fh);text-transform:uppercase}.us a:hover b{color:var(--red)}.us span{display:block;margin-top:7px;font:400 15px/1.45 var(--fb);color:var(--muted-l)}@media(max-width:1000px){.us{grid-template-columns:1fr 1fr}}@media(max-width:560px){.us{grid-template-columns:1fr;gap:8px}.us a{padding:14px 16px}}
+.cmp-w{overflow-x:auto;margin-top:26px}.cmp{width:100%;min-width:640px;border-collapse:collapse;color:#d8d2c8;font:400 15.5px/1.5 var(--fb)}.cmp th,.cmp td{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.14);text-align:left;vertical-align:top}.cmp th{color:#fff;font-weight:700}.cmp td:nth-child(2){background:rgba(217,0,13,.12);color:#fff}@media(max-width:700px){.cmp{min-width:0;table-layout:fixed;font-size:14px}.cmp th,.cmp td{padding:11px 8px}.cmp th:first-child{width:25%}}
+
+:is(#howH,#mkH,#cmpH) em{white-space:nowrap}
+
+/* readable small print */
+#studio .st-note{color:#918b81;font-size:11px}
+.evx-months button small{color:#a39c91}
+.evx-g button.past{opacity:1}.evx-g button.past b{color:#8f8a82}
+#faq .hp-k{color:#b8000b}
+#seo-foot .legal,#seo-foot .legal span{color:#918b81}
+
+/* hold the space for the location picker so nothing jumps while the studio loads */
+#studio .sc-strip{min-height:52px}
+@media(max-width:600px){
+  #studio .sc-strip{grid-template-columns:repeat(3,minmax(0,1fr));min-height:86px}
+  #studio .sc-thumb{display:block;padding:4px 4px 7px;text-align:center}
+  #studio .sc-thumb img{width:100%;height:54px}
+  #studio .sc-thumb b{padding-top:7px;font-size:13px}
+  #studio .sc-thumb small{display:none}
+}
