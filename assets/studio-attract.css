@@ -124,6 +124,3 @@
 @media(max-width:900px){.hp-studio--first .sa-head h1{font-size:clamp(44px,9.3vw,84px)}}
 @media(max-width:600px){#studio .sc-stage{aspect-ratio:5/4}.sa-cta{right:12px;left:12px;bottom:12px;justify-content:center;padding:15px}.sa-has .sc-caption{display:none}.sa-done{left:10px;right:10px;bottom:10px;justify-content:space-between}}
 @media(prefers-reduced-motion:reduce){.sa-cta i,#studio #paneUpload .st-slot.sa-next .sa-card,#studio.sa-lit .sc-stage::before,.sa-has .sa-done{animation:none}}
-
-/* keep the red half of these headings on one line */
-:is(#howH,#mkH,#cmpH) em{white-space:nowrap}
