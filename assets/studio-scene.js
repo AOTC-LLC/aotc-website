@@ -23,10 +23,7 @@
   /* Screen geometry in the photo's own pixels. quad = TL, TR, BR, BL of the lit area;
      bow = outward bulge (px) at the middle of the top, right, bottom and left edges. */
   var SCENES = [
-    { id: "wrigley", name: "Wrigley Field", sub: "Wrigleyville · Blue hour", w: 1800, h: 1010, light: "dusk", lock: { front: [2] },
-      screens: { side: { quad: [[114.4, 461.3], [565.7, 444.3], [553.7, 754.3], [96.5, 732.9]], bow: [0.45, 0, 0, 0] }, front: { quad: [[613.4, 440.1], [740.8, 477.9], [739.46, 593.23], [608.58, 599.07]], bow: [-0.58, -1.08, 0, 0] } },
-      // the cab roof in front of the front screen, traced 0.5px inside the roof edge
-      occlude: [[[668, 640], [670.6, 597.4], [671.8, 594], [676, 593.7], [680, 592.5], [685, 592], [690, 591.6], [694, 590.6], [698, 590.2], [704, 590.2], [710, 589.85], [720, 589.8], [726, 590.4], [732, 590.6], [736, 590.75], [740, 591.2], [748, 592], [760, 596], [764, 600], [764, 640]]] },
+    // (the Wrigley Field scene was taken out, Dec 2026, at the user's request: The Loop, Downtown and the Chicago Skyline remain)
     { id: "downtown-day", name: "The Loop", sub: "Downtown · Daytime", w: 1112, h: 695, light: "overcast",
       screens: { rear: { quad: [[180.6, 167.2], [364.3, 95.6], [340.9, 450.8], [156.2, 444.8]], bow: [0, -1.33, 0, 0.75] }, side: { quad: [[423.3, 76.9], [741.9, 223.9], [742, 453.7], [401.1, 430.9]], bow: [0, 0.41, 0.52, 0.81] } } },
     { id: "downtown-night", name: "Downtown", sub: "Night run", w: 1179, h: 689, light: "night",
