@@ -1,0 +1,16 @@
+{
+  "name": "AOTC Golden Ticket",
+  "short_name": "Golden Ticket",
+  "description": "Your AOTC route: live GPS, photos and video from the street, and messages with your driver.",
+  "start_url": "/route.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050506",
+  "theme_color": "#050506",
+  "icons": [
+    { "src": "/assets/gt-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/gt-icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/gt-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
