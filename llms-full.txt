@@ -3456,7 +3456,7 @@ It sells time on a moving screen. There are two ways to sell it. An exclusive bo
 |People|A careful driver, someone who sells, someone who designs|
 |Software|GPS tracking, a content player, invoicing|
 |Reserve|Enough cash for three slow months and one repair|
-Get quotes for all of it, and talk to an accountant, your insurer and your state motor-vehicle office before you buy. Requirements for commercial vehicles vary by weight and state.
+Get quotes for all of it, and talk to an accountant, your insurer and your state motor-vehicle office before you buy. They can tell you what applies to the truck you have in mind.
 
 #### How many days do you need to book?
 Break-even days = monthly fixed costs ÷ (price per day − cost of running that day).
@@ -3575,7 +3575,7 @@ Find the crowd you want, not the event you like. A tax app belongs near a home s
 |Event|Dates|City|Who comes|Best window for a truck|
 |CES|January 6–9|[Las Vegas, NV](https://adsofthecentury.net/las-vegas-mobile-billboards.html)|Tech buyers, press, investors|Hotel breakfasts, evening on the Strip|
 |Detroit Auto Show|January 14–24|[Detroit, MI](https://adsofthecentury.net/detroit-mobile-billboards.html)|Car shoppers, auto suppliers|Weekend afternoons downtown|
-|College Football Playoff Championship|January 25|[Las Vegas, NV](https://adsofthecentury.net/las-vegas-mobile-billboards.html)|Traveling fans and alumni|The two evenings before|
+|CFP Championship|January 25|[Las Vegas, NV](https://adsofthecentury.net/las-vegas-mobile-billboards.html)|Traveling fans and alumni|The two evenings before|
 |Gasparilla|January 30|[Tampa, FL](https://adsofthecentury.net/tampa-mobile-billboards.html)|Parade crowds, families, nightlife|Morning arrivals, evening bars|
 |Mardi Gras|February 9|[New Orleans, LA](https://adsofthecentury.net/new-orleans-mobile-billboards.html)|Visitors and locals|The weekend before Fat Tuesday|
 |WM Phoenix Open|February 11–14|[Scottsdale, AZ](https://adsofthecentury.net/scottsdale-mobile-billboards.html)|Golf fans, corporate hosts|Return traffic into Old Town|
@@ -3583,9 +3583,9 @@ Find the crowd you want, not the event you like. A tax app belongs near a home s
 |Super Bowl LXI|February 14|[Inglewood, CA](https://adsofthecentury.net/los-angeles-mobile-billboards.html)|Fans, brands, media|The week of parties, not only Sunday|
 |NBA All-Star Weekend|February 19–21|[Phoenix, AZ](https://adsofthecentury.net/phoenix-mobile-billboards.html)|Fans, sneaker and music crowds|Friday and Saturday night downtown|
 |Daytona 500|February 21|[Daytona Beach, FL](https://adsofthecentury.net/orlando-mobile-billboards.html)|Race fans, RV travelers|Friday to Sunday morning arrivals|
-|Houston Livestock Show and Rodeo|March 2–21|[Houston, TX](https://adsofthecentury.net/houston-mobile-billboards.html)|Families, country music fans|Weeknight concert arrivals|
+|Houston Rodeo|March 2–21|[Houston, TX](https://adsofthecentury.net/houston-mobile-billboards.html)|Families, country music fans|Weeknight concert arrivals|
 |Big Ten Men’s Tournament|March 9–14|[Indianapolis, IN](https://adsofthecentury.net/indianapolis-mobile-billboards.html)|Alumni from across the Midwest|Between sessions downtown|
-|St. Patrick’s Day Parade and river dyeing|March 13|[Chicago, IL](https://adsofthecentury.net/chicago-mobile-billboards.html)|Downtown crowds, 21-plus|Early morning, then River North|
+|St. Patrick’s Parade|March 13|[Chicago, IL](https://adsofthecentury.net/chicago-mobile-billboards.html)|Downtown crowds, 21-plus|Early morning, then River North|
 |SXSW|March 15–21|[Austin, TX](https://adsofthecentury.net/austin-mobile-billboards.html)|Startups, film, music, press|Lunch and late night|
 |Ultra Music Festival|March 26–28|[Miami, FL](https://adsofthecentury.net/miami-mobile-billboards.html)|Electronic music fans|Hotel rows before doors|
 
@@ -3597,13 +3597,13 @@ Find the crowd you want, not the event you like. A tax app belongs near a home s
 |NAB Show|April 4–7|[Las Vegas, NV](https://adsofthecentury.net/las-vegas-mobile-billboards.html)|Broadcast and media buyers|Hall opening and dinner hours|
 |Coachella|April 9–11 & 16–18|[Indio, CA](https://adsofthecentury.net/los-angeles-mobile-billboards.html)|Gen Z and millennial travelers|Thursday arrivals from Los Angeles|
 |Boston Marathon|April 19|[Boston, MA](https://adsofthecentury.net/boston-mobile-billboards.html)|Runners and supporters|Expo weekend|
-|New Orleans Jazz Fest|April 22–25 & April 29 – May 2|[New Orleans, LA](https://adsofthecentury.net/new-orleans-mobile-billboards.html)|Music travelers|Evenings after the gates close|
+|Jazz Fest|April 22–25 & April 29 – May 2|[New Orleans, LA](https://adsofthecentury.net/new-orleans-mobile-billboards.html)|Music travelers|Evenings after the gates close|
 |C2E2|April 30 – May 2|[Chicago, IL](https://adsofthecentury.net/chicago-mobile-billboards.html)|Comics, games and film fans|Hotel to hall, all day|
 |Kentucky Derby|April 30 – May 1|[Louisville, KY](https://adsofthecentury.net/louisville-mobile-billboards.html)|Visitors, fashion, hospitality|Thursday and Friday nights|
 |EDC Las Vegas|May 14–16 & 21–23|[Las Vegas, NV](https://adsofthecentury.net/las-vegas-mobile-billboards.html)|Dance music fans|Afternoon on the Strip|
 |PGA Championship|May 20–23|[Frisco, TX](https://adsofthecentury.net/dallas-fort-worth-mobile-billboards.html)|Golf fans, executives|Morning arrivals from Dallas|
 |Indianapolis 500|May 30|[Speedway, IN](https://adsofthecentury.net/indianapolis-mobile-billboards.html)|Race fans and families|Saturday night, Sunday dawn|
-|The Memorial Tournament|June 3–6|[Dublin, OH](https://adsofthecentury.net/columbus-mobile-billboards.html)|Golf fans, corporate guests|Practice days and evenings|
+|Memorial Tournament|June 3–6|[Dublin, OH](https://adsofthecentury.net/columbus-mobile-billboards.html)|Golf fans, corporate guests|Practice days and evenings|
 |CMA Fest|June 10–13|[Nashville, TN](https://adsofthecentury.net/nashville-mobile-billboards.html)|Country music fans|Late morning on lower Broadway|
 |Chicago Pride Parade|June 27|[Chicago, IL](https://adsofthecentury.net/chicago-mobile-billboards.html)|Lakeview crowds and visitors|The whole weekend|
 
@@ -3628,12 +3628,12 @@ Find the crowd you want, not the event you like. A tax app belongs near a home s
 |Formula 1 U.S. Grand Prix|October 22–24|[Austin, TX](https://adsofthecentury.net/austin-mobile-billboards.html)|International visitors, luxury brands|Thursday and Friday downtown|
 |SEMA Show|November 2–5|[Las Vegas, NV](https://adsofthecentury.net/las-vegas-mobile-billboards.html)|Auto parts buyers and builders|Morning hall traffic|
 |New York City Marathon|November 7|[New York, NY](https://adsofthecentury.net/new-york-mobile-billboards.html)|Runners and spectators|Expo days in Manhattan|
-|Formula 1 Las Vegas Grand Prix|November 18–20|[Las Vegas, NV](https://adsofthecentury.net/las-vegas-mobile-billboards.html)|Global travelers, hospitality|The nights before the race|
+|F1 Las Vegas Grand Prix|November 18–20|[Las Vegas, NV](https://adsofthecentury.net/las-vegas-mobile-billboards.html)|Global travelers, hospitality|The nights before the race|
 
 #### When should you book event advertising?
 |Event size|Ask by|Lock creative by|
-|National, such as a championship or major convention|8 to 12 weeks before|3 weeks before|
-|Large festival, state fair or marathon|6 to 8 weeks before|2 weeks before|
+|Championship or national convention|8 to 12 weeks before|3 weeks before|
+|Festival, state fair or marathon|6 to 8 weeks before|2 weeks before|
 |Local game, concert or street festival|2 to 4 weeks before|1 week before|
 |You just found out|Today|[Tomorrow](https://adsofthecentury.net/last-minute-billboard-advertising.html)|
 
