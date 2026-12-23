@@ -103,7 +103,6 @@
     { "source": "/programmatic-advertising.html", "destination": "/mobile-led-billboards.html", "permanent": true },
     { "source": "/led-bike-advertising.html", "destination": "/mobile-led-billboards.html", "permanent": true },
     { "source": "/programmatic-mobile-led-billboard-buying.html", "destination": "/mobile-billboard-guides.html", "permanent": true },
-    { "source": "/mobile-billboard-cost.html", "destination": "/faq.html", "permanent": true },
     { "source": "/nationwide.html", "destination": "/nationwide-mobile-billboards.html", "permanent": true },
     { "source": "/guides.html", "destination": "/mobile-billboard-guides.html", "permanent": true },
     { "source": "/proof.html", "destination": "/", "permanent": true }
