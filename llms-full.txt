@@ -3072,11 +3072,11 @@ Q: Can a law firm use the word best or guaranteed on a billboard? A: Avoid both.
 
 At AOTC, a rotational slot starts at $800 per day and an exclusive route starts at $1,300 per day. Those are starting prices, not firm quotes. The final price varies with the length of the campaign, events, location and availability. For comparison, published 2026 guides put LED billboard trucks at roughly $1,200 to $3,600 per truck per day.
 
-#### AOTC mobile billboard prices
+#### AOTC mobile billboard starting prices
 |Option|Starting at|What you get|Best for|
-|Rotational slot|$800 per day|A 10-second ad in a loop shared by up to six brands, with no competitor in your rotation|Awareness over several days, local businesses, first tests|
-|Exclusive route|$1,300 per day|Every second on every screen, on a route built only for you|Launches, openings, big events, messages that need the whole truck|
-These are starting prices per day. Your quote may be higher, and you'll see it before you book. Text (773) 708-1400 with the city and dates to get the real number.
+|Rotational slot|From $800 per day|A 10-second ad in a loop shared by up to six brands, with no competitor in your rotation|Awareness over several days, local businesses, first tests|
+|Exclusive route|From $1,300 per day|Every second on every screen, on a route built only for you|Launches, openings, big events, messages that need the whole truck|
+These are starting prices, not firm prices. Your quote depends on the length of the campaign, events, location and availability, so it may be higher. You'll see it before you book. Text (773) 708-1400 with the city and dates to get the real number.
 
 #### What changes the price of a mobile billboard?
 - Length of the campaign. One day, a week and a month are planned and priced differently.
@@ -3107,10 +3107,10 @@ A shared slot costs less per day and works when people will see the truck more t
 |Share of screen time|About one sixth in a full loop|100%|
 |Who decides the route|Planned for the group's audience and dates|Planned only for you|
 |Message length|One quick idea|Several scenes or a full video|
-|Starting price|$800 per day|$1,300 per day|
+|Starting price|From $800 per day|From $1,300 per day|
 
 #### How do you turn a day rate into a CPM?
-CPM is cost divided by impressions, times 1,000. If a $1,300 day is estimated at 250,000 impressions, that's $1,300 ÷ 250,000 × 1,000 = $5.20 per thousand. Impressions for any outdoor format are estimates for planning, not a guarantee, so ask how the number was built. The [CPM comparison](https://adsofthecentury.net/mobile-billboard-cpm-vs-ctv-social.html) sets trucks beside connected TV, social and fixed boards.
+CPM is cost divided by impressions, times 1,000. If a day costs $1,300 and is estimated at 250,000 impressions, that's $1,300 ÷ 250,000 × 1,000 = $5.20 per thousand. Impressions for any outdoor format are estimates for planning, not a guarantee, so ask how the number was built. The [CPM comparison](https://adsofthecentury.net/mobile-billboard-cpm-vs-ctv-social.html) sets trucks beside connected TV, social and fixed boards.
 
 #### Is a mobile billboard cheaper than a regular billboard?
 Per day, no. Per campaign, often. A fixed billboard is usually sold in four-week periods, and published 2026 guides show many mid-size cities from about $1,000 to $5,000. If you need every commuter on one road for a month, rent the board. If you need three days around an opening, you'd be paying the board for 25 days you don't need. The full trade-off is in [mobile billboard vs. billboard](https://adsofthecentury.net/mobile-billboard-vs-billboard.html).
