@@ -1,3 +1,10 @@
 [
+{"id":"umphreys-sb-2027","name":"Umphrey’s McGee","venue":"Morris Performing Arts Center","city":"South Bend, IN","kind":"Concert","group":"music","start":"2027-01-21","end":"2027-01-21","when":"January 21, 2027","f":1},
+{"id":"neil-diamond-sb-2027","name":"A Beautiful Noise: The Neil Diamond Musical","venue":"Morris Performing Arts Center","city":"South Bend, IN","kind":"Theater","group":"shows","start":"2027-02-05","end":"2027-02-06","when":"February 5–6, 2027","f":1},
+{"id":"cirque-alice-sb-2027","name":"Cirque Alice","venue":"Morris Performing Arts Center","city":"South Bend, IN","kind":"Family show","group":"shows","start":"2027-02-10","end":"2027-02-10","when":"February 10, 2027","f":0},
+{"id":"book-of-mormon-sb-2027","name":"The Book of Mormon","venue":"Morris Performing Arts Center","city":"South Bend, IN","kind":"Theater","group":"shows","start":"2027-05-07","end":"2027-05-08","when":"May 7–8, 2027","f":1},
+{"id":"nd-commencement-2027","name":"Notre Dame Commencement Weekend","venue":"University of Notre Dame","city":"South Bend, IN","kind":"Graduation","group":"shows","start":"2027-05-14","end":"2027-05-16","when":"May 14–16, 2027","f":1},
+{"id":"notre-dame-kent-2027","name":"Notre Dame vs. Kent State","venue":"Notre Dame Stadium","city":"South Bend, IN","kind":"Football","group":"games","start":"2027-08-28","end":"2027-08-28","when":"August 28, 2027","f":1},
+{"id":"notre-dame-illinois-2027","name":"Notre Dame vs. Illinois","venue":"Notre Dame Stadium","city":"South Bend, IN","kind":"Football","group":"games","start":"2027-09-04","end":"2027-09-04","when":"September 4, 2027","f":1},
 {"id":"notre-dame-auburn","name":"Notre Dame vs. Auburn","venue":"Notre Dame Stadium","city":"South Bend, IN","kind":"Football","group":"games","start":"2027-09-25","end":"2027-09-25","when":"September 25, 2027","f":1}
 ]
