@@ -79,6 +79,12 @@
      search engines, while the page's own city is the one chosen. */
   var year = null;
   (function () {
+    // events that ended since the page was built come out, and so does a month with nothing left in it
+    [].forEach.call(list.querySelectorAll(".evx-e[data-end]"), function (n) {
+      if (n.getAttribute("data-end") >= today) return;
+      var mo = n.closest(".evx-mo"); n.parentNode.removeChild(n);
+      if (mo && !mo.querySelector(".evx-e")) mo.parentNode.removeChild(mo);
+    });
     var keep = [].slice.call(list.querySelectorAll(".evx-mo, .evx-teams")); if (!keep.length) return;
     year = document.createElement("details"); year.className = "evx-year"; year.style.marginTop = "18px";
     var s = document.createElement("summary"); s.textContent = "Big " + cityName(BASE) + " events, month by month";
