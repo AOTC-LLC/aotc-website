@@ -1,4 +1,19 @@
 [
 {"id":"mi-legislature","name":"Michigan Legislature convenes","venue":"Michigan State Capitol","city":"Lansing, MI","kind":"Political","group":"political","start":"2027-01-13","end":"2027-01-13","when":"January 13, 2027","f":1},
-{"id":"electric-forest","name":"Electric Forest","venue":"Double JJ Resort","city":"Rothbury, MI","kind":"Music festival","group":"music","start":"2027-06-24","end":"2027-06-27","when":"June 24–27, 2027","f":1}
+{"id":"arena-rock-nb","name":"That Arena Rock Show","venue":"Silver Creek Event Center at Four Winds","city":"New Buffalo, MI","kind":"Concert","group":"music","start":"2027-01-29","end":"2027-01-29","when":"January 29, 2027","f":0},
+{"id":"ice-fest-stjoe-2027","name":"St. Joseph Ice Fest","venue":"Downtown St. Joseph","city":"St. Joseph, MI","kind":"Festival","group":"music","start":"2027-01-29","end":"2027-01-31","when":"January 29–31, 2027","f":1},
+{"id":"winter-beer-stjoe-2027","name":"St. Joe Winter Beer Fest","venue":"St. Joseph","city":"St. Joseph, MI","kind":"Festival","group":"music","start":"2027-02-06","end":"2027-02-06","when":"February 6, 2027","f":1},
+{"id":"eaglemania-nb","name":"EagleMania","venue":"Silver Creek Event Center at Four Winds","city":"New Buffalo, MI","kind":"Concert","group":"music","start":"2027-02-06","end":"2027-02-06","when":"February 6, 2027","f":0},
+{"id":"chubby-checker-nb","name":"Chubby Checker","venue":"Silver Creek Event Center at Four Winds","city":"New Buffalo, MI","kind":"Concert","group":"music","start":"2027-02-13","end":"2027-02-13","when":"February 13, 2027","f":1},
+{"id":"skid-row-nb","name":"Skid Row","venue":"Silver Creek Event Center at Four Winds","city":"New Buffalo, MI","kind":"Concert","group":"music","start":"2027-03-20","end":"2027-03-20","when":"March 20, 2027","f":1},
+{"id":"jefferson-starship-nb","name":"Jefferson Starship \u0026 John Waite","venue":"Silver Creek Event Center at Four Winds","city":"New Buffalo, MI","kind":"Concert","group":"music","start":"2027-03-27","end":"2027-03-27","when":"March 27, 2027","f":1},
+{"id":"gin-blossoms-nb","name":"Gin Blossoms","venue":"Silver Creek Event Center at Four Winds","city":"New Buffalo, MI","kind":"Concert","group":"music","start":"2027-04-03","end":"2027-04-03","when":"April 3, 2027","f":1},
+{"id":"mystery-doors-nb","name":"Magical Mystery Doors","venue":"Silver Creek Event Center at Four Winds","city":"New Buffalo, MI","kind":"Concert","group":"music","start":"2027-04-09","end":"2027-04-09","when":"April 9, 2027","f":0},
+{"id":"tulip-time-2027","name":"Tulip Time","venue":"Holland","city":"Holland, MI","kind":"Festival","group":"music","start":"2027-04-30","end":"2027-05-09","when":"April 30 – May 9, 2027","f":1},
+{"id":"kc-sunshine-nb","name":"KC and the Sunshine Band","venue":"Silver Creek Event Center at Four Winds","city":"New Buffalo, MI","kind":"Concert","group":"music","start":"2027-05-14","end":"2027-05-14","when":"May 14, 2027","f":1},
+{"id":"lonely-boys-nb","name":"Los Lonely Boys","venue":"Silver Creek Event Center at Four Winds","city":"New Buffalo, MI","kind":"Concert","group":"music","start":"2027-06-11","end":"2027-06-11","when":"June 11, 2027","f":1},
+{"id":"nascar-michigan-2027","name":"NASCAR at Michigan International Speedway","venue":"Michigan International Speedway","city":"Brooklyn, MI","kind":"Racing","group":"races","start":"2027-06-19","end":"2027-06-20","when":"June 19–20, 2027","f":1},
+{"id":"electric-forest","name":"Electric Forest","venue":"Double JJ Resort","city":"Rothbury, MI","kind":"Music festival","group":"music","start":"2027-06-24","end":"2027-06-27","when":"June 24–27, 2027","f":1},
+{"id":"coast-guard-fest-2027","name":"Grand Haven Coast Guard Festival","venue":"Grand Haven","city":"Grand Haven, MI","kind":"Festival","group":"music","start":"2027-07-30","end":"2027-08-08","when":"July 30 – August 8, 2027","f":1},
+{"id":"blueberry-fest-2027","name":"National Blueberry Festival","venue":"South Haven","city":"South Haven, MI","kind":"Festival","group":"music","start":"2027-08-05","end":"2027-08-08","when":"August 5–8, 2027","f":1}
 ]
