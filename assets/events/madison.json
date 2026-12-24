@@ -1,5 +1,9 @@
 [
 {"id":"wi-legislature","name":"Wisconsin Legislature convenes","venue":"Wisconsin State Capitol","city":"Madison, WI","kind":"Political","group":"political","start":"2027-01-04","end":"2027-01-04","when":"January 4, 2027","f":1},
 {"id":"metallica-madison","name":"Metallica: M72 World Tour","venue":"Camp Randall Stadium","city":"Madison, WI","kind":"Concert","group":"music","start":"2027-06-12","end":"2027-06-12","when":"June 12, 2027","f":1},
-{"id":"badgers-home-opener","name":"Wisconsin Badgers home opener: Southern Illinois at Wisconsin","venue":"Camp Randall Stadium","city":"Madison, WI","kind":"Football","group":"games","start":"2027-09-11","end":"2027-09-11","when":"September 11, 2027","f":1}
+{"id":"art-fair-square-2027","name":"Art Fair on the Square","venue":"Capitol Square","city":"Madison, WI","kind":"Art fair","group":"shows","start":"2027-07-10","end":"2027-07-11","when":"July 10–11, 2027","f":1},
+{"id":"badgers-home-opener","name":"Wisconsin Badgers home opener: Southern Illinois at Wisconsin","venue":"Camp Randall Stadium","city":"Madison, WI","kind":"Football","group":"games","start":"2027-09-11","end":"2027-09-11","when":"September 11, 2027","f":1},
+{"id":"ironman-703-wi-2027","name":"IRONMAN 70.3 Wisconsin","venue":"","city":"Madison, WI","kind":"Triathlon","group":"races","start":"2027-09-11","end":"2027-09-11","when":"September 11, 2027","f":1},
+{"id":"ironman-wi-2027","name":"IRONMAN Wisconsin","venue":"","city":"Madison, WI","kind":"Triathlon","group":"races","start":"2027-09-12","end":"2027-09-12","when":"September 12, 2027","f":1},
+{"id":"badgers-umass-2027","name":"Wisconsin Badgers: UMass at Wisconsin","venue":"Camp Randall Stadium","city":"Madison, WI","kind":"Football","group":"games","start":"2027-09-18","end":"2027-09-18","when":"September 18, 2027","f":1}
 ]

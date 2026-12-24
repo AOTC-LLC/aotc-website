@@ -1,3 +1,11 @@
 [
-
+{"id":"hrl-elvis-2027","name":"The Elvis Tribute Artist Spectacular","venue":"Hard Rock Live Northern Indiana","city":"Gary, IN","kind":"Concert","group":"music","start":"2027-01-08","end":"2027-01-08","when":"January 8, 2027","f":1},
+{"id":"hrl-rob-thomas-2027","name":"Rob Thomas","venue":"Hard Rock Live Northern Indiana","city":"Gary, IN","kind":"Concert","group":"music","start":"2027-01-22","end":"2027-01-22","when":"January 22, 2027","f":1},
+{"id":"hrl-marshall-tucker-2027","name":"The Marshall Tucker Band \u0026 Little River Band","venue":"Hard Rock Live Northern Indiana","city":"Gary, IN","kind":"Concert","group":"music","start":"2027-02-05","end":"2027-02-05","when":"February 5, 2027","f":1},
+{"id":"hrl-winter-blues-2027","name":"Winter Blues Fest","venue":"Hard Rock Live Northern Indiana","city":"Gary, IN","kind":"Concert","group":"music","start":"2027-02-12","end":"2027-02-12","when":"February 12, 2027","f":1},
+{"id":"hrl-madigan-2027","name":"Kathleen Madigan","venue":"Hard Rock Live Northern Indiana","city":"Gary, IN","kind":"Comedy","group":"shows","start":"2027-02-13","end":"2027-02-13","when":"February 13, 2027","f":1},
+{"id":"hrl-kansas-2027","name":"Kansas","venue":"Hard Rock Live Northern Indiana","city":"Gary, IN","kind":"Concert","group":"music","start":"2027-02-20","end":"2027-02-20","when":"February 20, 2027","f":1},
+{"id":"hrl-daughtry-2027","name":"Daughtry: 20 Years Unplugged Tour","venue":"Hard Rock Live Northern Indiana","city":"Gary, IN","kind":"Concert","group":"music","start":"2027-02-21","end":"2027-02-21","when":"February 21, 2027","f":1},
+{"id":"hrl-segura-2027","name":"Tom Segura","venue":"Hard Rock Live Northern Indiana","city":"Gary, IN","kind":"Comedy","group":"shows","start":"2027-03-06","end":"2027-03-06","when":"March 6, 2027","f":1},
+{"id":"hrl-ron-white-2027","name":"Ron White","venue":"Hard Rock Live Northern Indiana","city":"Gary, IN","kind":"Comedy","group":"shows","start":"2027-05-21","end":"2027-05-21","when":"May 21, 2027","f":1}
 ]
