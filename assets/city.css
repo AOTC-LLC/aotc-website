@@ -34,3 +34,9 @@ main>section.blk:not(.dark) .cshots figcaption b{color:#0d0d0f}
   .cmpt td::before{content:attr(data-l);display:block;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--red2)}
 }
 @media(forced-colors:active){.pbt .pb{background:CanvasText}.pbt tr.me .pb{background:Highlight}}
+/* campaign photo on a card */
+.card .card-ph{display:block;width:calc(100% + 44px);max-width:none;height:auto;margin:-22px -22px 16px;aspect-ratio:16/9;object-fit:cover;border-radius:2px 4px 0 0;background:#0d0d0f}
+#prices{scroll-margin-top:96px}
+.card p a{color:inherit;font-weight:600;text-decoration:underline;text-decoration-color:var(--red2);text-underline-offset:3px}
+.pr-h{margin:38px 0 -8px;font-family:var(--fh);font-weight:800;text-transform:uppercase;font-size:clamp(21px,2.2vw,26px);line-height:1.08;color:#fff}
+main>section.blk:not(.dark) .pr-h{color:#0d0d0f}
