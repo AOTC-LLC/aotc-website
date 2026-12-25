@@ -215,6 +215,7 @@
 {"id":"osu-alabama-2027","name":"College football: Alabama at Ohio State","venue":"Ohio Stadium","city":"Columbus, OH","kind":"Football","group":"games","start":"2027-09-18","end":"2027-09-18","when":"September 18, 2027","f":1},
 {"id":"megadeth-cbus","name":"Megadeth","venue":"Schottenstein Center","city":"Columbus, OH","kind":"Concert","group":"music","start":"2027-09-19","end":"2027-09-19","when":"September 19, 2027","f":0},
 {"id":"quarter-horse-2027","name":"All American Quarter Horse Congress","venue":"Ohio Expo Center","city":"Columbus, OH","kind":"Horse show","group":"shows","start":"2027-09-24","end":"2027-10-23","when":"September 24 – October 23, 2027","f":1},
+{"id":"pizza-expo-columbus-2027","name":"Pizza Expo Columbus","venue":"Greater Columbus Convention Center","city":"Columbus, OH","kind":"Trade show","group":"shows","start":"2027-10-10","end":"2027-10-11","when":"October 10–11, 2027","f":1},
 {"id":"hilary-duff-cbus","name":"Hilary Duff","venue":"Schottenstein Center","city":"Columbus, OH","kind":"Concert","group":"music","start":"2027-10-15","end":"2027-10-15","when":"October 15, 2027","f":0},
 {"id":"cbus-marathon-2027","name":"Columbus Marathon","venue":"","city":"Columbus, OH","kind":"Marathon","group":"races","start":"2027-10-16","end":"2027-10-17","when":"October 16–17, 2027","f":1},
 {"id":"cbus-general-2027","name":"Columbus city election","venue":"Polling places citywide","city":"Columbus, OH","kind":"Political","group":"political","start":"2027-11-02","end":"2027-11-02","when":"November 2, 2027","f":1}

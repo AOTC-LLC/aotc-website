@@ -171,6 +171,7 @@
 {"id":"farruko-mia","name":"Farruko","venue":"Kaseya Center","city":"Miami, FL","kind":"Concert","group":"music","start":"2027-05-14","end":"2027-05-14","when":"May 14, 2027","f":0},
 {"id":"alejandro-sanz-mia","name":"Alejandro Sanz","venue":"Kaseya Center","city":"Miami, FL","kind":"Concert","group":"music","start":"2027-05-15","end":"2027-05-15","when":"May 15, 2027","f":0},
 {"id":"ftl-air-show-2027","name":"Fort Lauderdale Air Show","venue":"Fort Lauderdale Beach","city":"Fort Lauderdale, FL","kind":"Air show","group":"shows","start":"2027-05-15","end":"2027-05-16","when":"May 15–16, 2027","f":1},
+{"id":"xponential-2027","name":"XPONENTIAL","venue":"Miami Beach Convention Center","city":"Miami Beach, FL","kind":"Trade show","group":"shows","start":"2027-05-17","end":"2027-05-20","when":"May 17–20, 2027","f":1},
 {"id":"mlb-853290","name":"MLB: Milwaukee Brewers at Miami Marlins","venue":"loanDepot park","city":"Miami, FL","kind":"Baseball","group":"games","start":"2027-05-21","end":"2027-05-21","when":"Friday, May 21, 2027, 7:10 PM ET","f":0},
 {"id":"mlb-853287","name":"MLB: Milwaukee Brewers at Miami Marlins","venue":"loanDepot park","city":"Miami, FL","kind":"Baseball","group":"games","start":"2027-05-22","end":"2027-05-22","when":"Saturday, May 22, 2027, 4:10 PM ET","f":0},
 {"id":"mlb-853285","name":"MLB: Milwaukee Brewers at Miami Marlins","venue":"loanDepot park","city":"Miami, FL","kind":"Baseball","group":"games","start":"2027-05-23","end":"2027-05-23","when":"Sunday, May 23, 2027, 1:40 PM ET","f":0},
