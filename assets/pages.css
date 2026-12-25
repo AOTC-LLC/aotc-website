@@ -224,6 +224,9 @@ figure.media figcaption{font-family:var(--fm);font-size:10.5px;letter-spacing:.1
 /* a market's "at a glance" facts: two columns that wrap, stacked on phones */
 .tbl.glance{min-width:0}
 .tbl.glance tbody th{width:24%;white-space:normal;font-size:15px}
+/* the 2027 event calendar: one stacked entry per event on phones */
+.tbl.evt tbody th{white-space:normal}
+@media (max-width:620px){.tbl.evt{min-width:0}.tbl.evt thead{display:none}.tbl.evt tr{display:block;padding:14px 16px;border-bottom:1px solid var(--line)}.tbl.evt tr:last-child{border-bottom:0}.tbl.evt tbody th,.tbl.evt td{display:block;width:auto;padding:0;border:0}.tbl.evt tbody th{margin-bottom:3px;white-space:normal}.tbl.evt td:nth-child(2),.tbl.evt td:nth-child(3){display:inline}.tbl.evt td:nth-child(3)::before{content:"·";margin:0 7px}.tbl.evt td:nth-child(4){margin-top:4px}.tbl.evt td:nth-child(4)::before{content:"Who comes: ";font-weight:600}.tbl.evt td:nth-child(5)::before{content:"Best window: ";font-weight:600}.tbl.evt.bk td{display:block}.tbl.evt.bk td:nth-child(2)::before{content:"Ask by: ";font-weight:600}.tbl.evt.bk td:nth-child(3)::before{content:"Lock creative by: ";margin:0;font-weight:600}}
 .tbl td a{color:inherit;font-weight:600;text-decoration:underline;text-decoration-color:var(--red2);text-underline-offset:3px}
 @media (max-width:620px){.tbl.glance thead{display:none}.tbl.glance tr{display:block;padding:12px 14px;border-bottom:1px solid var(--line)}.tbl.glance tr:last-child{border-bottom:0}.tbl.glance tbody th,.tbl.glance td{display:block;width:auto;padding:0;border:0}.tbl.glance tbody th{margin-bottom:4px}}
 .tbl .yes{color:#7fe3a6;font-weight:600}
