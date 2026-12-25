@@ -152,6 +152,6 @@
 {"id":"mlb-852111","name":"MLB: Chicago White Sox at Washington Nationals","venue":"Nationals Park","city":"Washington, DC","kind":"Baseball","group":"games","start":"2027-09-18","end":"2027-09-18","when":"Saturday, September 18, 2027, 4:05 PM ET","f":0},
 {"id":"mlb-852104","name":"MLB: Chicago White Sox at Washington Nationals","venue":"Nationals Park","city":"Washington, DC","kind":"Baseball","group":"games","start":"2027-09-19","end":"2027-09-19","when":"Sunday, September 19, 2027, 1:35 PM ET","f":0},
 {"id":"scotus-term","name":"Supreme Court term opens","venue":"U.S. Supreme Court","city":"Washington, DC","kind":"Political","group":"political","start":"2027-10-04","end":"2027-10-04","when":"October 4, 2027","f":1},
-{"id":"marine-corps-marathon","name":"Marine Corps Marathon","venue":"Arlington \u0026 Washington, DC","city":"Washington, DC","kind":"Run","group":"races","start":"2027-10-31","end":"2027-10-31","when":"October 31, 2027","f":1},
+{"id":"marine-corps-marathon","name":"Marine Corps Marathon","venue":"Arlington \u0026 Washington, DC","city":"Washington, DC","kind":"Run","group":"races","start":"2027-10-31","end":"2027-10-31","when":"October 31, 2027, expected","f":1},
 {"id":"va-assembly-election","name":"Election Day: Virginia General Assembly","venue":"Polling places in Northern Virginia","city":"Northern Virginia","kind":"Political","group":"political","start":"2027-11-02","end":"2027-11-02","when":"November 2, 2027","f":1}
 ]

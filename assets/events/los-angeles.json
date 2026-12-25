@@ -323,5 +323,5 @@
 {"id":"mlb-853402","name":"MLB: Houston Astros at Los Angeles Angels","venue":"Angel Stadium","city":"Anaheim, CA","kind":"Baseball","group":"games","start":"2027-09-25","end":"2027-09-25","when":"Saturday, September 25, 2027, 6:38 PM PT","f":0},
 {"id":"mlb-853407","name":"MLB: Houston Astros at Los Angeles Angels","venue":"Angel Stadium","city":"Anaheim, CA","kind":"Baseball","group":"games","start":"2027-09-26","end":"2027-09-26","when":"Sunday, September 26, 2027, 12:10 PM PT","f":0},
 {"id":"u2-inglewood","name":"U2: The Greatest Show on Earth Tour","venue":"SoFi Stadium","city":"Inglewood, CA","kind":"Concert","group":"music","start":"2027-10-01","end":"2027-10-05","when":"October 1, 2 \u0026 5, 2027","f":1},
-{"id":"hollywood-christmas-parade","name":"Hollywood Christmas Parade","venue":"Hollywood Boulevard","city":"Los Angeles, CA","kind":"Parade","group":"parades","start":"2027-11-28","end":"2027-11-28","when":"November 28, 2027","f":1}
+{"id":"hollywood-christmas-parade","name":"Hollywood Christmas Parade","venue":"Hollywood Boulevard","city":"Los Angeles, CA","kind":"Parade","group":"parades","start":"2027-11-28","end":"2027-11-28","when":"November 28, 2027, expected","f":1}
 ]
