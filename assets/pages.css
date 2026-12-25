@@ -224,8 +224,8 @@ figure.media figcaption{font-family:var(--fm);font-size:10.5px;letter-spacing:.1
 /* a market's "at a glance" facts: two columns that wrap, stacked on phones */
 .tbl.glance{min-width:0}
 .tbl.glance tbody th{width:24%;white-space:normal;font-size:15px}
-.tbl.glance td a{color:inherit;font-weight:600;text-decoration:underline;text-decoration-color:var(--red2);text-underline-offset:3px}
-@media (max-width:620px){.tbl.glance tr{display:block;padding:12px 14px;border-bottom:1px solid var(--line)}.tbl.glance tr:last-child{border-bottom:0}.tbl.glance tbody th,.tbl.glance td{display:block;width:auto;padding:0;border:0}.tbl.glance tbody th{margin-bottom:4px}}
+.tbl td a{color:inherit;font-weight:600;text-decoration:underline;text-decoration-color:var(--red2);text-underline-offset:3px}
+@media (max-width:620px){.tbl.glance thead{display:none}.tbl.glance tr{display:block;padding:12px 14px;border-bottom:1px solid var(--line)}.tbl.glance tr:last-child{border-bottom:0}.tbl.glance tbody th,.tbl.glance td{display:block;width:auto;padding:0;border:0}.tbl.glance tbody th{margin-bottom:4px}}
 .tbl .yes{color:#7fe3a6;font-weight:600}
 .tbl .no{color:#ff6b72;font-weight:600}
 /* the short answer an assistant can quote */
