@@ -209,6 +209,7 @@
 {"id":"mlb-854150","name":"MLB: New York Mets at Boston Red Sox","venue":"Fenway Park","city":"Boston, MA","kind":"Baseball","group":"games","start":"2027-07-20","end":"2027-07-20","when":"Tuesday, July 20, 2027","f":0},
 {"id":"mlb-854155","name":"MLB: New York Mets at Boston Red Sox","venue":"Fenway Park","city":"Boston, MA","kind":"Baseball","group":"games","start":"2027-07-21","end":"2027-07-21","when":"Wednesday, July 21, 2027","f":0},
 {"id":"foo-fighters-boston","name":"Foo Fighters: Take Cover Tour","venue":"Fenway Park","city":"Boston, MA","kind":"Concert","group":"music","start":"2027-07-27","end":"2027-07-27","when":"July 27, 2027","f":1},
+{"id":"bon-jovi-gillette-2027","name":"Bon Jovi: Forever Tour","venue":"Gillette Stadium","city":"Foxborough, MA","kind":"Concert","group":"music","start":"2027-07-28","end":"2027-07-28","when":"July 28, 2027","f":1},
 {"id":"fall-out-boy-bos","name":"Fall Out Boy: Twilight of the Punks Tour","venue":"Fenway Park","city":"Boston, MA","kind":"Concert","group":"music","start":"2027-07-30","end":"2027-07-30","when":"July 30, 2027","f":1},
 {"id":"slipknot-bos","name":"Slipknot: (sic)est Stadium Tour","venue":"Fenway Park","city":"Boston, MA","kind":"Concert","group":"music","start":"2027-07-31","end":"2027-07-31","when":"July 31, 2027","f":1},
 {"id":"mlb-854148","name":"MLB: Los Angeles Angels at Boston Red Sox","venue":"Fenway Park","city":"Boston, MA","kind":"Baseball","group":"games","start":"2027-08-02","end":"2027-08-02","when":"Monday, August 2, 2027","f":0},
