@@ -75,20 +75,38 @@
     put(".rc-t span", n ? plural(n, "day") : "Total"); put(".rc-t b", n ? "from " + money(t) : "$0");
     put(".rc-n", ev && market() ? (ev === n ? (n === 1 ? "That's an event day" : "All " + n + " are event days") : ev === 1 ? "One is an event day" : ev + " are event days") + ", when trucks are in demand and the price can be higher." : "A starting price, not a quote.");
     var send = $(".cp-send"); send.disabled = !n; send.setAttribute("data-book", "Cost planner: " + name); send.setAttribute("data-dates", chosen().map(function (d) { return nice(d).replace(",", ""); }).join(", ") + (n ? ", " + chosen()[n - 1].slice(0, 4) : ""));
-    var mx = Math.max(t, board, 1); $(".bd-a i").style.setProperty("--w", (t / mx * 100).toFixed(1) + "%"); $(".bd-b i").style.setProperty("--w", (board / mx * 100).toFixed(1) + "%");
-    put(".bd-a span", n ? "Your " + plural(n, "truck day") : "Your truck days"); put(".bd-a b", n ? "from " + money(t) : "$0"); put(".bd-b span", "One fixed board in " + town[0] + ", four weeks"); put(".bd-b b", money(board));
+    put(".vs-p", n ? "from " + money(t) : "$0"); put(".vs-w", n ? "for " + plural(n, "day") + " in " + town[0] : "Tap your days above"); put(".vs-q", money(board)); put(".vs-z", "for four weeks in " + town[0]);
+    var vd = $(".vs-days"); vd.textContent = "";
+    chosen().slice(0, 3).forEach(function (d) { var e = (by[d] || [])[0], r = mk("tr"), a = mk("td", "vs-a"), h = mk("th", "", nice(d)); h.scope = "row"; r.appendChild(h); if (e) { a.appendChild(mk("b", "", e.name)); a.appendChild(document.createTextNode(e.venue ? ", " + e.venue : "")); } else a.textContent = "The streets your customers use that day"; r.appendChild(a); r.appendChild(mk("td", "vs-b", "Same spot")); vd.appendChild(r); });
     var sd = Math.floor(board / RATE.s), xd = Math.floor(board / RATE.x);
-    put(".bd-s", (sd ? "At starting prices, that board's money covers " + plural(sd, "slot day") + (xd ? " or " + plural(xd, "exclusive day") : "") + "." : "That board costs less than one truck day.") + (D.note[slug(town)] ? " " + D.note[slug(town)] : ""));
+    put(".bd-s", (sd > 2 ? "The price of that one board would start " + plural(sd, "slot day") + (xd ? " or " + plural(xd, "exclusive day") : "") + " on the truck, with three displays going where the people are." : "Boards cost less in " + town[0] + " because they stay on one road. Your truck days put three displays in front of the crowd you pick.") + (D.note[slug(town)] ? " " + D.note[slug(town)] : ""));
     $(".bd-u").href = "https://www.alluvitmedia.com/billboard-advertising/" + town[1].toLowerCase() + "/" + (town[5] || slug([town[0], ""]).replace(/-$/, "")) + ".php";
-    var v = Math.max(1, +$(".be-v").value || 0), c = Math.ceil(t / v); put(".be-n", n ? c.toLocaleString("en-US") : "0"); put(".be-t", (c === 1 && n ? "new customer covers" : "new customers cover") + " that starting price");
+    var v = +$(".be-v").value || 0; if (v < 1) { put(".be-n", "?"); put(".be-t", "Type the price of one sale above"); put(".be-m", ""); $$(".be-x button").forEach(function (b) { b.setAttribute("aria-pressed", "false"); }); return; }
+    var c = Math.ceil(t / v), pd = Math.ceil(c / (n || 1)); put(".be-n", n ? c.toLocaleString("en-US") : "0"); put(".be-t", (c === 1 && n ? "sale" : "sales") + " at " + money(v) + (c === 1 && n ? " covers" : " cover") + (n ? " your " + plural(n, "truck day") : " your truck days"));
+    put(".be-m", !n ? "Pick your days first." : (n > 1 && c > n ? "That's about " + pd.toLocaleString("en-US") + " a day. " : "") + "It counts sales against the starting price of " + money(t) + ", before your own costs.");
+    $$(".be-x button").forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.v === v ? "true" : "false"); });
   }
   function truck() {
     el.classList.toggle("only", mode === "x"); put(".tl-t", mode === "x" ? "Every second is yours." : "Your ad shows for 10 seconds of every minute.");
     put(".tl-p", mode === "x" ? "An exclusive route runs only your brand, on a route planned only for you." : "That's a full loop of six brands. None of them competes with you."); turn();
   }
-  var step = 0, scr = $(".cp-scr span"), six = $$(".tl-b i");
-  function fit() { var b = scr.parentNode, a = 8, z = b.clientHeight || 60, m, h = z * .84; while (z - a > 1) { m = (a + z) / 2; scr.style.fontSize = m + "px"; if (scr.scrollHeight <= h && scr.scrollWidth <= scr.clientWidth) a = m; else z = m; } scr.style.fontSize = a + "px"; }
-  function turn() { var mine = mode === "x" || step === 0; six.forEach(function (i, n) { i.className = (mode === "x" || !n ? "me" : "") + (n === step ? " on" : ""); }); el.classList.toggle("other", !mine); var t = mine ? words || "Your ad here" : "Brand " + (step + 1); if (scr.textContent !== t) { scr.textContent = t; fit(); } }
+  /* the small truck: turn it, and put a picture, a video or words on its sides and rear */
+  var step = 0, six = $$(".tl-b i"), stage = $(".spin"), spin = window.AOTCSpin && stage ? window.AOTCSpin(stage) : null, ads = {}, shown = "";
+  function fit(s) { var b = s.parentNode, a = 12, z = 170, m, h = b.clientHeight * .86; while (z - a > 1) { m = (a + z) / 2; s.style.fontSize = m + "px"; if (s.scrollHeight <= h && s.scrollWidth <= s.clientWidth) a = m; else z = m; } s.style.fontSize = a + "px"; }
+  function fill(mine, text) {   // what both screens show right now
+    var key = [mine, text, ads.side && ads.side.url, ads.rear && ads.rear.url].join("|"); if (!spin || key === shown) return; shown = key;
+    ["side", "rear"].forEach(function (k) {
+      var c = spin.box[k].firstElementChild, a = mine && (ads[k] || (!words && (ads.side || ads.rear))), old = c.querySelector("video"); if (a && c.dataset.u === a.url) return; if (old) old.pause(); c.textContent = ""; c.dataset.u = a ? a.url : "";
+      if (!a) { var s = mk("span", "", text); c.appendChild(s); fit(s); return; }
+      var m = mk(a.video ? "video" : "img"); if (a.video) { m.muted = m.loop = m.autoplay = m.playsInline = true; m.setAttribute("muted", ""); } else m.alt = ""; m.addEventListener(a.video ? "loadedmetadata" : "load", function () { var r = (m.videoWidth || m.naturalWidth) / (m.videoHeight || m.naturalHeight) / (k === "side" ? 1.866 : 1.061); if (r > .8 && r < 1.25) m.className = "cov"; }); m.src = a.url; c.appendChild(m); if (a.video) { var p = m.play(); if (p && p.catch) p.catch(function () {}); }
+    });
+  }
+  $$(".sp-f input").forEach(function (i) { i.addEventListener("change", function () {
+    var f = i.files && i.files[0], l = i.parentNode, k = l.dataset.k, th = l.querySelector(".sp-th"), v; if (!f) return; if (!/^(image|video)\//.test(f.type)) { l.querySelector("span").textContent = "That file isn't a photo or video"; return; }
+    if (ads[k]) URL.revokeObjectURL(ads[k].url); v = /^video/.test(f.type); ads[k] = { url: URL.createObjectURL(f), video: v }; l.classList.add("has"); l.querySelector("span").textContent = "Change it"; th.textContent = ""; var m = mk(v ? "video" : "img"); if (v) { m.muted = true; m.preload = "metadata"; } else m.alt = ""; m.src = ads[k].url; th.appendChild(m);
+    step = 0; shown = ""; turn(); if (spin) spin.look(k === "side" ? 262 : 196);
+  }); });
+  function turn() { var mine = mode === "x" || step === 0; six.forEach(function (i, n) { i.className = (mode === "x" || !n ? "me" : "") + (n === step ? " on" : ""); }); el.classList.toggle("other", !mine); fill(mine, mine ? words || "Your ad here" : "Brand " + (step + 1)); }
 
   function all(focus) { draw(focus); detail(); sum(); }
   function tap(k, keep) { if (example) { example = false; if (!keep) plan = {}; } day = k; if (plan[k] === mode) delete plan[k]; else plan[k] = mode; mark(); detail(); sum(); say(); }
@@ -110,7 +128,8 @@
       monthDays().forEach(function (x) { delete plan[x]; }); d.forEach(function (x) { plan[x] = mode; }); day = d[0] || day;
     } mark(); detail(); sum(); say(); }); });
   $(".be-v").addEventListener("input", sum);
-  $(".tl-in").addEventListener("input", function () { words = this.value.trim(); step = 0; scr.textContent = ""; turn(); });
+  $(".tl-in").addEventListener("input", function () { words = this.value.trim(); step = 0; turn(); });
+  $$(".be-x button").forEach(function (b) { b.addEventListener("click", function () { $(".be-v").value = b.dataset.v; sum(); }); });
 
   /* city or town */
   var inp = $("#cpCity"), box = $("#cpList"), at = -1, hits = [];
@@ -149,8 +168,8 @@
   var nx = dt(add(TODAY, 12)); mon = [Math.min(nx.getUTCFullYear(), 2027), nx.getUTCFullYear() > 2027 ? 11 : nx.getUTCMonth()];
   var linked = read(); inp.value = town[0] + ", " + town[1]; sample0(); truck(); el.classList.add("on");
   function sample0() { if (example) { sample(); } all(); if (linked) { open(); requestAnimationFrame(function () { el.scrollIntoView(); }); return; } if (!("IntersectionObserver" in window)) return open(); var o = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { o.disconnect(); open(); } }, { rootMargin: "600px" }); o.observe(el); }
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) { var tm = 0; new IntersectionObserver(function (e) { clearInterval(tm); if (e[0].isIntersecting) tm = setInterval(function () { step = (step + 1) % 6; turn(); }, 1100); }).observe($(".cp-truck")); }
-  window.addEventListener("resize", fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) { var tm = 0, held = 0; new IntersectionObserver(function (e) { clearInterval(tm); if (e[0].isIntersecting) tm = setInterval(function () { if (step === 0 && (words || ads.side || ads.rear) && ++held < 6) return; held = 0; step = (step + 1) % 6; turn(); }, 1000); }).observe(stage); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { shown = ""; $$(".sp-c").forEach(function (c) { c.dataset.u = "-"; }); turn(); });
   window.AOTCCost = { state: function () { return { town: slug(town), plan: JSON.parse(JSON.stringify(plan)), total: total(), day: day, month: mon.join("-"), example: example, events: Object.keys(by).length }; } };
 })();
 
