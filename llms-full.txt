@@ -15,6 +15,7 @@ Updated: 2026-12-23
 - Standard bookings are rotational: 10-second rotations shared by up to six brands, with no competing brand in the same rotation; share of voice runs from about 15% to 100%. Exclusive bookings put one brand alone on the truck and are quoted separately.
 - Delivery record: GPS-tracked routes and photos of the ad on the street after every run. Response is measured with QR codes, promo codes, vanity URLs or call tracking.
 - Free tool: the Display Studio (https://adsofthecentury.net/display.html) previews your design on the real truck before you book.
+- Free tool: the mobile billboard cost calculator (https://adsofthecentury.net/mobile-billboard-cost.html#planner) adds up starting prices by city and date, on a calendar of local events, for more than 510 cities and towns. A link can open it on a city, e.g. https://adsofthecentury.net/mobile-billboard-cost.html#plan=nashville-tn
 - Clients see their truck live in the Golden Ticket route room.
 - Cities where AOTC, LLC has run its own campaigns: Chicago (the Loop, Wrigleyville, River North, Chinatown, Fulton Market, Grant Park), Bedford Park, IL; Hammond, Whiting and East Chicago, IN; the I-94 corridor in Northwest Indiana; Michigan City, IN; and New Buffalo, MI.
 - As seen on: WGN-TV, NBC 5 Chicago, ABC7 Chicago, FOX 32 Chicago, Telemundo Chicago, The Times of Northwest Indiana (nwi.com).
@@ -92,7 +93,7 @@ AOTC books rotational slots on its LED billboard truck on the streets around eac
 - [Grand Rapids events](https://adsofthecentury.net/grand-rapids-mobile-billboards.html#events): 126 dates in the next 12 months, including Hockey on New Year's Eve: Milwaukee Admirals at Grand Rapids Griffins (Thursday, December 31, 2026, 6:00 PM ET); World of Winter (January 8 – February 28, 2027); Michigan International Auto Show (February 4–7, 2027); Nickelback (February 10, 2027); LaughFest (March 10–14, 2027); High-A baseball home opener: Lake County Captains at West Michigan Whitecaps (Friday, April 2, 2027, 6:35 PM ET)
 
 ## Guides
-- [How much does a mobile billboard cost?](https://adsofthecentury.net/mobile-billboard-cost.html): How much does a mobile billboard cost? AOTC rotational slots start at $800 a day and exclusive LED truck routes at $1,300. See what moves the price.
+- [How much does a mobile billboard cost?](https://adsofthecentury.net/mobile-billboard-cost.html): Mobile billboard cost, with a calculator: AOTC slots start at $800 a day, exclusive LED truck routes at $1,300. Price your city and dates, or compare 81 cities.
 - [Types of billboard trucks: LED, static, 3D and hologram](https://adsofthecentury.net/types-of-billboard-trucks.html): LED, static, 3D and hologram billboard trucks compared: how each one works, what it's good at, what it costs you in flexibility, and which to ask for.
 - [Billboard truck creative specs and design guide](https://adsofthecentury.net/billboard-truck-creative-specs.html): Screen sizes, pixels, file types and design tips for LED billboard trucks: 1920 x 1029 sides, 1080 x 1014 rear, readable text sizes and a pre-flight checklist.
 - [Mobile billboard RFP questions for media buyers](https://adsofthecentury.net/mobile-billboard-rfp-questions.html): 20 questions for DOOH and media buyers to ask a mobile billboard company, what a good answer sounds like, AOTC's own answers, and an RFP you can copy.
@@ -3411,6 +3412,9 @@ Q: Can a law firm use the word best or guaranteed on a billboard? A: Avoid both.
 
 At AOTC, a rotational slot starts at $800 per day and an exclusive route starts at $1,300 per day. Those are starting prices, not firm quotes. The final price varies with the length of the campaign, events, location and availability. For comparison, published 2026 guides put LED billboard trucks at roughly $1,200 to $3,600 per truck per day.
 
+#### Mobile billboard cost calculator
+Pick from more than 510 cities and towns. The calendar shows how many events are on each day. Tap the days you want, as a rotational slot or an exclusive route, and the starting price adds up next to the local average for a fixed billboard. The result is a starting price, not a quote.
+
 #### AOTC mobile billboard starting prices
 |Option|Starting at|What you get|Best for|
 |Rotational slot|From $800 per day|A 10-second ad in a loop shared by up to six brands, with no competitor in your rotation|Awareness over several days, local businesses, first tests|
@@ -3457,10 +3461,96 @@ Per day, no. Per campaign, often. A fixed billboard is usually sold in four-week
 #### How to set a budget in five minutes
 1. Write down what one new customer is worth in profit.
 2. Choose the days that matter: opening day, the event, the last weekend.
-3. Multiply the days by $800 for a slot or $1,300 for the whole truck. That's your floor.
+3. Multiply the days by $800 for a slot or $1,300 for the whole truck, or let the calculator do it. That's your floor.
 4. Divide by the profit per customer. That's how many you need to break even.
 5. If the number looks possible for the crowd on those streets, ask for a quote. If it doesn't, shorten the run or share the truck.
 Example, for illustration only: a dentist who earns $600 from a new patient needs four patients to cover a three-day slot at the $2,400 starting price.
+
+#### What a billboard costs in 81 cities, and the truck days it buys
+Four weeks on one fixed board averages $12,822 in South San Francisco and $1,490 in Rockford. The middle city on this list pays $3,706, enough for four rotational slot days at AOTC's starting price.
+|City|One board, four weeks|Rotational slot days|Exclusive days|
+|South San Francisco, CA|$12,822|16|9|
+|Washington, DC|$12,541|15|9|
+|Baltimore, MD|$12,150|15|9|
+|San Francisco, CA|$11,740|14|9|
+|New York, NY|$10,028|12|7|
+|Miami, FL|$9,447|11|7|
+|Boston, MA|$8,757|10|6|
+|Cambridge, MA|$8,751|10|6|
+|Houston, TX|$8,320|10|6|
+|Seattle, WA|$7,990|9|6|
+|Chicago, IL|$7,910|9|6|
+|Quincy, MA|$7,577|9|5|
+|Denver, CO|$7,170|8|5|
+|Las Vegas, NV|$7,040|8|5|
+|Arlington Heights, IL|$6,305|7|4|
+|Austin, TX|$6,105|7|4|
+|Sacramento, CA|$5,999|7|4|
+|San Diego, CA|$5,850|7|4|
+|Madison, WI|$5,682|7|4|
+|San Antonio, TX|$5,064|6|3|
+|Philadelphia, PA|$4,863|6|3|
+|Salt Lake City, UT|$4,800|6|3|
+|Minneapolis, MN|$4,607|5|3|
+|Dallas, TX|$4,522|5|3|
+|Tampa, FL|$4,474|5|3|
+|Nashville, TN|$4,427|5|3|
+|Indianapolis, IN|$4,370|5|3|
+|Raleigh, NC|$4,288|5|3|
+|North Kansas City, MO|$4,234|5|3|
+|Cincinnati, OH|$4,170|5|3|
+|Kansas City, MO|$4,140|5|3|
+|Fort Worth, TX|$4,137|5|3|
+|Buffalo, NY|$4,099|5|3|
+|Arlington, TX|$4,090|5|3|
+|Charlotte, NC|$4,054|5|3|
+|Milwaukee, WI|$4,040|5|3|
+|Olathe, KS|$3,804|4|2|
+|Huntersville, NC|$3,723|4|2|
+|Detroit, MI|$3,720|4|2|
+|Hammond, IN|$3,718|4|2|
+|Naperville, IL|$3,706|4|2|
+|New Orleans, LA|$3,670|4|2|
+|Orlando, FL|$3,670|4|2|
+|Portland, OR|$3,634|4|2|
+|Grand Rapids, MI|$3,552|4|2|
+|Scottsdale, AZ|$3,527|4|2|
+|Durham, NC|$3,472|4|2|
+|Atlanta, GA|$3,358|4|2|
+|Birmingham, AL|$3,217|4|2|
+|Phoenix, AZ|$3,101|3|2|
+|Cleveland, OH|$3,053|3|2|
+|Columbus, OH|$3,043|3|2|
+|Omaha, NE|$2,959|3|2|
+|Overland Park, KS|$2,950|3|2|
+|Manchester, NH|$2,933|3|2|
+|Tulsa, OK|$2,836|3|2|
+|Oklahoma City, OK|$2,817|3|2|
+|Richmond, VA|$2,676|3|2|
+|Albuquerque, NM|$2,572|3|1|
+|Pittsburgh, PA|$2,523|3|1|
+|West Des Moines, IA|$2,474|3|1|
+|Green Bay, WI|$2,453|3|1|
+|Des Moines, IA|$2,414|3|1|
+|Fort Wayne, IN|$2,407|3|1|
+|Germantown, TN|$2,379|2|1|
+|Champaign, IL|$2,227|2|1|
+|South Bend, IN|$2,223|2|1|
+|Toledo, OH|$2,214|2|1|
+|Louisville, KY|$2,185|2|1|
+|Memphis, TN|$2,179|2|1|
+|St. Louis, MO|$2,166|2|1|
+|Akron, OH|$2,154|2|1|
+|Mishawaka, IN|$2,031|2|1|
+|Midwest City, OK|$1,954|2|1|
+|West Memphis, AR|$1,953|2|1|
+|Peoria, IL|$1,930|2|1|
+|Knoxville, TN|$1,842|2|1|
+|Dayton, OH|$1,727|2|1|
+|Merrillville, IN|$1,712|2|1|
+|Rockford, IL|$1,490|1|1|
+|Los Angeles, CA|$1,400 mostly small posters|1|1|
+Board prices are averages from Alluvit Media's index, December 2026. Most of the Los Angeles boards on it are small neighborhood posters, which pulls that average down. Truck days are whole days at AOTC's starting prices, $800 for a slot and $1,300 for an exclusive route. A real quote can be higher.
 
 Q: How much does a mobile billboard cost per day?
 A: AOTC rotational slots start at $800 per day and exclusive routes start at $1,300 per day. These are starting prices. Campaign length, events, location and availability change the final quote. Published 2026 guides show roughly $1,200 to $3,600 per day for a full LED truck.
@@ -3476,6 +3566,10 @@ Q: What is the cheapest way to try a mobile billboard?
 A: Take a rotational slot on a weekday close to Chicago, supply your own finished image, and use one phone number or QR code that appears nowhere else. You'll spend the least and learn the most.
 Q: Does it cost more during a big event?
 A: It can. Demand rises for the same few trucks, and closures make routes slower. Ask as early as you can, and consider the day before the event, when visitors are already in town.
+Q: Is there a mobile billboard cost calculator?
+A: Yes, at the top of this page. Pick one of more than 510 cities and towns, tap your days on a calendar that shows local events, and choose a rotational slot or an exclusive route for each day. It adds up AOTC's starting prices and compares them with the average fixed billboard there. The result is a starting price, not a quote.
+Q: How much does a billboard cost in my city?
+A: It varies a lot. Alluvit Media's December 2026 index averages $7,910 for four weeks in Chicago, $4,427 in Nashville and $1,490 in Rockford. This page lists 81 cities, with the number of mobile billboard days the same money covers.
 
 ### Types of billboard trucks: LED, static, 3D and hologram (https://adsofthecentury.net/types-of-billboard-trucks.html)
 
