@@ -4,13 +4,14 @@
    Optional: prefs + type (a different plan for each kind of day), rows (opening hours drawn above the truck), gates on a street that
    loops one way, note (a line about the day), chip (where the event is when it's off the map), view (camera limits),
    sets (one venue, many events: pick the event, then the day, then either possible start time), ko (a countdown to the start),
-   beats (what happens next), keep (shapes the camera never loses). */
+   beats (what happens next), keep (shapes the camera never loses), heldSay (the words before a street with limits), quiet (what to say when nothing is open), rows[].at (a place
+   the camera takes in while that row is open). A link with data-fill="3-4-5" puts those days in the plan. */
 (function () {
   "use strict";
   var el = document.querySelector("[data-plan]"), raw = document.getElementById("plan-data"); if (!el || !raw) return;
   var C = JSON.parse(raw.textContent), $ = function (s) { return el.querySelector(s); }, $$ = function (s) { return [].slice.call(el.querySelectorAll(s)); };
   var T0 = 420, T1 = 1440, calm = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
-  var svg = $(".pl-map svg"), map = $(".pl-map"), mk = $(".pl-mk"), rng = $(".pl-range"), play = $(".pl-play"), days = $$(".pl-d"), plan = {}, E = C.sets, evs = $$(".pl-ev"), parts = $$(".pl-part"), kicks = $$(".pl-kick button"), set = 0, part = 0, late = 0, day = C.start[0], now = C.start[1], timer = 0, touched = false, ad = "", tone = 0, zoneNow = "", view = null;
+  var svg = $(".pl-map svg"), map = $(".pl-map"), mk = $(".pl-mk"), rng = $(".pl-range"), play = $(".pl-play"), days = $$(".pl-d"), plan = {}, E = C.sets, evs = $$(".pl-ev"), parts = $$(".pl-part"), kicks = $$(".pl-kick button"), set = 0, part = 0, late = 0, day = C.start[0], now = C.start[1], timer = 0, touched = false, ad = "", tone = 0, zoneNow = null, view = null;
   function clock(m) { m = m % 1440; var h = Math.floor(m / 60), q = m % 60; return (h % 12 || 12) + (q ? ":" + (q < 10 ? "0" : "") + q : "") + (h < 12 ? " am" : " pm"); }
   function put(s, t) { var n = $(s); if (n && n.textContent !== t) n.textContent = t; }
 
@@ -29,7 +30,7 @@
   window.AOTCPlan = { zone: function (d, m) { return pick(d, m, windows(d)); }, windows: windows };   // the page's own table is checked against this
 
   /* the camera: frames the streets that are closed right now, and the truck */
-  var box = {}, seenKey = "";
+  var box = {}, seenKey = null;
   function bounds(id) { var r; if (!box[id]) { r = document.getElementById(id).getBBox(); box[id] = [r.x, r.y, r.x + r.width, r.y + r.height]; } return box[id]; }
   function frame(ids) {
     var W = map.clientWidth || 800, H = map.clientHeight || 500, small = W < 560, b = [1e9, 1e9, -1e9, -1e9], V = C.view || { min: [1900, 1150], pad: [170, 180] }, pad = V.pad[small ? 1 : 0], x, y, vw, vh;
@@ -92,8 +93,8 @@
     });
     var c = clock(now).split(" "); put(".pl-t b", c[0]); put(".pl-t i", now >= 1440 ? "am" : c[1]); put(".pl-t span", C.days[day][2]);
     var off = C.par.filter(function (p) { return p[0] === day && !p[4]; }).map(function (p) { return p[3] + " " + (p[5] || clock(p[1])); });
-    var open = (C.rows || []).map(function (r) { var o = r.by[day]; if (r.k) el.classList.toggle("now-" + r.k, !!o && now >= o[0] && now < o[1]); return !o || !r.say ? "" : now < o[0] ? r.say[0].replace("{}", clock(o[0])) : now < o[1] ? r.say[1].replace("{}", clock(o[1])) : r.say[2]; }).filter(Boolean).join(" ");
-    put(".pl-shut dd", (roll.length || shut.length || held.length ? (roll.length ? "Rolling: " + roll.join(", ") + ". " : "") + (shut.length ? "Clearing: " + shut.join("; ") + ". " : "") + (held.length ? "Shut to cars: " + held.join(", ") + ". " : "") : C.rows ? "" : "No parade closures on this map at this hour.") + open);
+    var open = (C.rows || []).map(function (r) { var o = r.by[day]; var on = !!o && now >= o[0] && now < o[1]; if (r.k) el.classList.toggle("now-" + r.k, on); if (on && r.at) ids.push(r.at); return !o || !r.say ? "" : now < o[0] ? r.say[0].replace("{}", clock(o[0])) : now < o[1] ? r.say[1].replace("{}", clock(o[1])) : r.say[2]; }).filter(Boolean).join(" ");
+    put(".pl-shut dd", (roll.length || shut.length || held.length ? (roll.length ? "Rolling: " + roll.join(", ") + ". " : "") + (shut.length ? "Clearing: " + shut.join("; ") + ". " : "") + (held.length ? (C.heldSay || "Shut to cars: ") + held.join(", ") + ". " : "") : C.rows ? "" : "No parade closures on this map at this hour.") + open || C.quiet || "");
     var next = C.beats && (C.beats[day] || []).filter(function (b) { return b[0] >= now; })[0], ko = C.ko && C.ko[day];
     if (ko) put(".pl-chip", typeof ko === "string" ? ko : now < ko[0] ? span(ko[0] - now) + " to " + ko[2] : now < ko[1] ? ko[3] : ko[4]);
     put(".pl-off", next ? (next[0] === now ? "Now: " : "Next, at " + clock(next[0]) + ": ") + next[1] : C.note ? C.note[day] : off.length ? "Also today, off this map: " + off.join(", ") + "." : "");
@@ -159,6 +160,10 @@
   $(".pl-send").addEventListener("click", function () { setTimeout(brief, 30); });
   $(".pl-link").addEventListener("click", function () { var u = location.href.split("#")[0] + "#map-" + C.days[day][0] + "-" + now + (E && E[set].k && E[set].k[1] === day ? "-late" : ""), b = this; function ok() { b.textContent = "Link copied"; setTimeout(function () { b.textContent = "Copy a link to this view"; }, 1800); } if (navigator.clipboard) navigator.clipboard.writeText(u).then(ok, function () { location.hash = u.split("#")[1]; }); else location.hash = u.split("#")[1]; });
   document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("[data-goto]"); if (!a) return; var p = a.getAttribute("data-goto").split("-"); mine(); now = +p[1]; setDay(+p[0]); });
+
+  document.addEventListener("click", function (e) {   // load a ready-made set of days
+    var a = e.target.closest && e.target.closest("[data-fill]"), k; if (!a) return; k = a.getAttribute("data-fill").split("-").map(Number); mine(); plan = {}; k.forEach(keepDay); setDay(k[0]); say();
+  });
 
   document.addEventListener("click", function (e) {   // put the truck at one gate
     var a = e.target.closest && e.target.closest("[data-gate]"), m; if (!a) return; mine();
