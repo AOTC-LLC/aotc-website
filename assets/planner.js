@@ -1,6 +1,8 @@
 /* Event route planner (assets/planner.css): pick a day and an hour, see which streets the event has closed and where an LED
    truck can work, with the visitor's own words on its screen. Everything it knows is in the page's #plan-data block.
-   Closure hours are a planning estimate: a set time before the first start until a set time after the last one. */
+   Closure hours are a planning estimate: a set time before the first start until a set time after the last one.
+   Optional: prefs + type (a different plan for each kind of day), rows (opening hours drawn above the truck), gates on a street that
+   loops one way, note (a line about the day), chip (where the event is when it's off the map), view (camera limits). */
 (function () {
   "use strict";
   var el = document.querySelector("[data-plan]"), raw = document.getElementById("plan-data"); if (!el || !raw) return;
@@ -18,7 +20,7 @@
     return w;
   }
   function pick(d, m, w) {
-    var list = C.dayPref[d]; if (!list) C.pref.some(function (p) { if (m >= p[0] && m < p[1]) { list = p[2]; return true; } });
+    var list = C.dayPref[d]; if (!list) (C.prefs ? C.prefs[C.type[d]] : C.pref).some(function (p) { if (m >= p[0] && m < p[1]) { list = p[2]; return true; } });
     return (list || []).filter(function (z) { return !C.zones[z].block.some(function (r) { return w[r] && m >= w[r].a && m < w[r].b; }); })[0] || "";
   }
   window.AOTCPlan = { zone: function (d, m) { return pick(d, m, windows(d)); }, windows: windows };   // the page's own table is checked against this
@@ -27,15 +29,15 @@
   var box = {}, seenKey = "";
   function bounds(id) { var r; if (!box[id]) { r = document.getElementById(id).getBBox(); box[id] = [r.x, r.y, r.x + r.width, r.y + r.height]; } return box[id]; }
   function frame(ids) {
-    var W = map.clientWidth || 800, H = map.clientHeight || 500, small = W < 560, b = [1e9, 1e9, -1e9, -1e9], pad = small ? 180 : 170, x, y, vw, vh;
+    var W = map.clientWidth || 800, H = map.clientHeight || 500, small = W < 560, b = [1e9, 1e9, -1e9, -1e9], V = C.view || { min: [1900, 1150], pad: [170, 180] }, pad = V.pad[small ? 1 : 0], x, y, vw, vh;
     ids.forEach(function (id) { var r = bounds(id); b = [Math.min(b[0], r[0]), Math.min(b[1], r[1]), Math.max(b[2], r[2]), Math.max(b[3], r[3])]; });
-    if (b[0] > b[2]) b = [1500, 700, 2700, 1700]; if (small) b[2] += 110;
-    vw = Math.min(C.size[0], Math.max(b[2] - b[0] + 2 * pad, (b[3] - b[1] + 2.3 * pad) * W / H, small ? 1150 : 1900)); vh = vw * H / W;
-    x = Math.max(0, Math.min(C.size[0] - vw, (b[0] + b[2]) / 2 - vw / 2)); y = vh > C.size[1] ? (C.size[1] - vh) / 2 : Math.max(0, Math.min(C.size[1] - vh, (b[1] + b[3]) / 2 - vh / 2 - (small ? 0 : vh * .03)));
+    if (b[0] > b[2]) b = [1500, 700, 2700, 1700]; if (small) b[2] += pad * .6;
+    vw = Math.min(C.size[0], Math.max(b[2] - b[0] + 2 * pad, (V.px ? (b[3] - b[1]) / (1 - (V.px[0] + V.px[1]) / H) : b[3] - b[1] + 2.3 * pad) * W / H, V.min[small ? 1 : 0])); vh = vw * H / W;
+    x = Math.max(0, Math.min(C.size[0] - vw, (b[0] + b[2]) / 2 - vw / 2)); y = vh > C.size[1] ? (C.size[1] - vh) / 2 : V.px ? b[1] - V.px[0] * vh / H - (vh - (V.px[0] + V.px[1]) * vh / H - b[3] + b[1]) / 2 : Math.max(0, Math.min(C.size[1] - vh, (b[1] + b[3]) / 2 - vh / 2 - (small || V.px ? 0 : vh * .03)));
     return [x, y, vw, vh];
   }
   var scene = [];
-  function setView(v) { view = v; svg.setAttribute("viewBox", v.map(function (n) { return n.toFixed(1); }).join(" ")); var u = v[2] / (map.clientWidth || 800); $(".pl-lbs").style.fontSize = (u * (map.clientWidth < 560 ? 10.5 : 12)).toFixed(2) + "px"; el.setAttribute("data-far", u > 6 ? "2" : u > 4.6 ? "1" : "0"); }
+  function setView(v) { view = v; svg.setAttribute("viewBox", v.map(function (n) { return n.toFixed(1); }).join(" ")); var u = v[2] / (map.clientWidth || 800); $(".pl-lbs").style.fontSize = (u * (map.clientWidth < 560 ? 10.5 : 12)).toFixed(2) + "px"; var f = C.far || [4.6, 6]; el.setAttribute("data-far", u > f[1] ? "2" : u > f[0] ? "1" : "0"); }
   var fly = 0;
   function go(v) {
     cancelAnimationFrame(fly); if (!view || calm) return setView(v);
@@ -43,10 +45,15 @@
   }
 
   /* the truck, driving its street up and back */
-  var road = null, len = 0, at = 0, last = 0, onScreen = false;
+  var road = null, len = 0, at = 0, last = 0, onScreen = false, gate = -1, stops = null;
+  function gates() {   // how far along the loop each gate is
+    if (stops) return stops; var p = [], i, n = 240; for (i = 0; i < n; i++) p.push(road.getPointAtLength(len * i / n));
+    return stops = C.gates.map(function (g) { var b = 0, m = 1e9; p.forEach(function (q, i) { var k = (q.x - g[2]) * (q.x - g[2]) + (q.y - g[3]) * (q.y - g[3]); if (k < m) { m = k; b = i; } }); return len * b / n; });
+  }
+  function passing() { var s = gates(), i, g = 0, m = 1e9, k; for (i = 0; i < s.length; i++) { k = (at % len - s[i] + len) % len; if (k < m) { m = k; g = i; } } if (g === gate) return; gate = g; $$(".pl-gt").forEach(function (n, i) { n.classList.toggle("on", i === g); }); put(".pl-chip", C.gates[g][0] + ": " + C.gates[g][1]); }
   function drive(t) {
     if (onScreen && road) {
-      var dt = Math.min(60, t - last); last = t; at += calm ? 0 : dt * .045; var k = len ? at % (2 * len) : 0, p = road.getPointAtLength(calm ? len / 2 : k > len ? 2 * len - k : k);
+      var dt = Math.min(60, t - last); last = t; at += calm ? 0 : dt * .045; var one = C.zones[zoneNow].loop, k = len ? at % (one ? len : 2 * len) : 0, p = road.getPointAtLength(k > len ? 2 * len - k : k); if (one && C.gates) passing();
       var px = (p.x - view[0]) / view[2] * map.clientWidth, half = 72, sx = Math.max(half - px, Math.min(0, map.clientWidth - half - px)); mk.style.setProperty("--sx", (px > 0 && px < map.clientWidth ? sx : 0).toFixed(0) + "px");   // keep the ad inside the map
       mk.style.transform = "translate(" + px.toFixed(1) + "px," + ((p.y - view[1]) / view[3] * map.clientHeight).toFixed(1) + "px)";
     }
@@ -54,7 +61,7 @@
   }
 
   /* the ad on the screens */
-  function fit(box) { var s = box.firstElementChild, a = 8, b = box.clientHeight || 60, m; while (b - a > 1) { m = (a + b) / 2; s.style.fontSize = m + "px"; if (s.scrollHeight <= box.clientHeight && s.scrollWidth <= s.clientWidth) a = m; else b = m; } s.style.fontSize = a + "px"; }
+  function fit(box) { var s = box.firstElementChild, a = 8, b = box.clientHeight || 60, m, top = b - 2 * parseFloat(getComputedStyle(box).paddingTop); while (b - a > 1) { m = (a + b) / 2; s.style.fontSize = m + "px"; if (s.scrollHeight <= top && s.scrollWidth <= s.clientWidth) a = m; else b = m; } s.style.fontSize = a + "px"; }
   function words() {
     var typed = $(".pl-ad").value.trim(); if (typed) return typed;
     var p = C.ads[ad || C.adStart]; return p[now < 720 ? 0 : now < 1080 ? 1 : 2];
@@ -64,6 +71,7 @@
   /* the day at a glance: a bar for every closed route, and the truck's own row */
   function gantt(d) {
     var w = windows(d), g = $(".pl-gantt"), full = Math.max(120, g.clientWidth - (map.clientWidth < 560 ? 70 : 92)), pc = function (m) { return (Math.max(T0, Math.min(T1, m)) - T0) / (T1 - T0) * 100; }, by = {}, h = "";
+    (C.rows || []).forEach(function (r) { var o = r.by[d]; if (o) h += '<div class="pl-row ev"><span>' + r.n + '</span><i><u style="left:' + pc(o[0]) + "%;width:" + (pc(o[1]) - pc(o[0])) + '%"></u></i></div>'; });
     Object.keys(w).forEach(function (k) { var n = C.routes[k].area; by[n] = by[n] || []; by[n].push(w[k]); });
     Object.keys(by).forEach(function (n) { h += '<div class="pl-row"><span>' + n + "</span><i>" + by[n].map(function (o) { return (o.n.length ? [[o.a, o.b]] : []).concat(o.h ? [o.h] : []).map(function (q) { return '<u style="left:' + pc(q[0]) + "%;width:" + (pc(q[1]) - pc(q[0])) + '%"></u>'; }).join(""); }).join("") + "</i></div>"; });
     var seg = [], m, z; for (m = T0; m < T1; m += 15) { z = pick(d, m, w); if (seg.length && seg[seg.length - 1][0] === z) seg[seg.length - 1][2] = m + 15; else seg.push([z, m, m + 15]); }
@@ -79,13 +87,14 @@
     });
     var c = clock(now).split(" "); put(".pl-t b", c[0]); put(".pl-t i", now >= 1440 ? "am" : c[1]); put(".pl-t span", C.days[day][2]);
     var off = C.par.filter(function (p) { return p[0] === day && !p[4]; }).map(function (p) { return p[3] + " " + (p[5] || clock(p[1])); });
-    put(".pl-shut dd", roll.length || shut.length || held.length ? (roll.length ? "Rolling: " + roll.join(", ") + ". " : "") + (shut.length ? "Clearing: " + shut.join("; ") + ". " : "") + (held.length ? "Shut to cars: " + held.join(", ") + "." : "") : "No parade closures on this map at this hour.");
-    put(".pl-off", off.length ? "Also today, off this map: " + off.join(", ") + "." : "");
+    var open = (C.rows || []).map(function (r) { var o = r.by[day]; return !o ? "" : now < o[0] ? r.say[0].replace("{}", clock(o[0])) : now < o[1] ? r.say[1].replace("{}", clock(o[1])) : r.say[2]; }).filter(Boolean).join(" ");
+    put(".pl-shut dd", (roll.length || shut.length || held.length ? (roll.length ? "Rolling: " + roll.join(", ") + ". " : "") + (shut.length ? "Clearing: " + shut.join("; ") + ". " : "") + (held.length ? "Shut to cars: " + held.join(", ") + "." : "") : C.rows ? "" : "No parade closures on this map at this hour.") + open);
+    put(".pl-off", C.note ? C.note[day] : off.length ? "Also today, off this map: " + off.join(", ") + "." : "");
     if (z !== zoneNow) {
       zoneNow = z; $$(".pl-z").forEach(function (n) { n.classList.toggle("on", n.id === "z-" + z); }); mk.hidden = !z;
-      if (z) { road = $("#z-" + z); len = road.getTotalLength(); at = len * .3; put(".pl-go h3", C.zones[z].n); put(".pl-go p", C.zones[z].s); put(".pl-who", C.zones[z].w); } else { road = null; put(".pl-go h3", "Rest hour"); put(".pl-go p", "Every street on the plan is closed or boxed in."); put(".pl-who", ""); }
+      if (z) { road = $("#z-" + z); len = road.getTotalLength(); at = C.zones[z].loop ? 0 : calm ? len / 2 : len * .3; gate = -1; put(".pl-go h3", C.zones[z].n); put(".pl-go p", C.zones[z].s); if (C.zones[z].chip) put(".pl-chip", C.zones[z].chip); } else { road = null; put(".pl-go h3", "Rest hour"); put(".pl-go p", "Every street on the plan is closed or boxed in."); put(".pl-who", ""); }
     }
-    if (z) ids.push("z-" + z);
+    if (z) { ids.push("z-" + z); var who = C.zones[z].w; if (typeof who !== "string") who = who.filter(function (q) { return now < q[0]; })[0][1]; put(".pl-who", who); }
     if (ids.join() !== seenKey) { seenKey = ids.join(); scene = ids; go(frame(ids)); }
     rng.value = now; rng.setAttribute("aria-valuetext", clock(now)); el.style.setProperty("--at", ((now - T0) / (T1 - T0)).toFixed(4)); screens();
   }
@@ -126,6 +135,12 @@
   $(".pl-link").addEventListener("click", function () { var u = location.href.split("#")[0] + "#map-" + C.days[day][0] + "-" + now, b = this; function ok() { b.textContent = "Link copied"; setTimeout(function () { b.textContent = "Copy a link to this view"; }, 1800); } if (navigator.clipboard) navigator.clipboard.writeText(u).then(ok, function () { location.hash = u.split("#")[1]; }); else location.hash = u.split("#")[1]; });
   document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("[data-goto]"); if (!a) return; var p = a.getAttribute("data-goto").split("-"); mine(); now = +p[1]; setDay(+p[0]); });
 
+  document.addEventListener("click", function (e) {   // put the truck at one gate
+    var a = e.target.closest && e.target.closest("[data-gate]"), m; if (!a) return; mine();
+    if (!C.zones[zoneNow] || !C.zones[zoneNow].loop) { for (m = 600; m < T1; m += 15) if ((C.zones[pick(day, m, windows(day))] || {}).loop) { now = m; break; } hour(); }
+    at = gates()[+a.getAttribute("data-gate")]; gate = -1;
+  });
+
   /* open on a shared link, on the real day and hour during the event, or on the busiest day */
   var h = /^#map-(\d{4}-\d\d-\d\d)-(\d+)$/.exec(location.hash);
   function find(d) { for (var i = 0; i < C.days.length; i++) if (C.days[i][0] === d) return i; return -1; }
@@ -135,6 +150,6 @@
   var rs = 0; window.addEventListener("resize", function () { clearTimeout(rs); rs = setTimeout(function () { cancelAnimationFrame(fly); setView(frame(scene)); gantt(day); fit($(".pl-scr")); }, 120); });
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (e) { var v = e[e.length - 1].isIntersecting; el.classList.toggle("seen", v); if (v && !onScreen) { onScreen = true; last = performance.now(); requestAnimationFrame(drive); } else if (!v) { onScreen = false; if (timer) stop(); } }).observe(map);
-    var demo = new IntersectionObserver(function (e) { if (e[e.length - 1].intersectionRatio < .6) return; demo.disconnect(); if (!touched && !calm) start(T0); }, { threshold: [.6] }); demo.observe(map);
+    var demo = new IntersectionObserver(function (e) { if (e[e.length - 1].intersectionRatio < .6) return; demo.disconnect(); if (!touched && !calm) start(C.demo || T0); }, { threshold: [.6] }); demo.observe(map);
   } else { onScreen = true; requestAnimationFrame(drive); }
 })();
