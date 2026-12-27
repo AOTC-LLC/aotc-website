@@ -68,7 +68,7 @@
     <image:image><image:loc>https://adsofthecentury.net/assets/clients/card/elevated.jpg</image:loc></image:image>
     <image:image><image:loc>https://adsofthecentury.net/assets/clients/card/hcds.jpg</image:loc></image:image>
   </url>
-  <url><loc>https://adsofthecentury.net/los-angeles-mobile-billboards.html</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority>
+  <url><loc>https://adsofthecentury.net/los-angeles-mobile-billboards.html</loc><lastmod>2026-12-27</lastmod><priority>0.8</priority>
     <image:image><image:loc>https://adsofthecentury.net/assets/clients/card/fab.jpg</image:loc></image:image>
     <image:image><image:loc>https://adsofthecentury.net/assets/clients/card/wendys.jpg</image:loc></image:image>
     <image:image><image:loc>https://adsofthecentury.net/assets/clients/card/usw.jpg</image:loc></image:image>
@@ -546,6 +546,10 @@
   </url>
   <url><loc>https://adsofthecentury.net/notre-dame-stadium-advertising.html</loc><lastmod>2026-12-27</lastmod><priority>0.8</priority>
     <image:image><image:loc>https://adsofthecentury.net/assets/events/notre-dame-stadium-2027-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://adsofthecentury.net/assets/clients/aps-wrigley.jpg</image:loc></image:image>
+  </url>
+  <url><loc>https://adsofthecentury.net/super-bowl-week-advertising.html</loc><lastmod>2026-12-27</lastmod><priority>0.8</priority>
+    <image:image><image:loc>https://adsofthecentury.net/assets/events/los-angeles-february-2027-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://adsofthecentury.net/assets/clients/aps-wrigley.jpg</image:loc></image:image>
   </url>
   <url><loc>https://adsofthecentury.net/midwest-city-mobile-billboards.html</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority>
