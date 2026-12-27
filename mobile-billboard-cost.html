@@ -146,12 +146,32 @@
           <button class="pc-btn cp-send" type="button" data-book="Cost planner">Send AOTC this plan <span aria-hidden="true">&gt;</span></button>
           <button class="cp-link" type="button">Copy a link to this plan</button>
           <p class="rc-f">Your quote depends on the length of the campaign, events, location and availability. Nothing is charged for asking.</p>
-        </div>
-        <div class="cp-b"><h3>Next to a billboard</h3><div class="bd"><div class="bd-a"><span>Your truck days</span><b>$0</b><i aria-hidden="true"></i></div><div class="bd-b"><span>One fixed board in Chicago, four weeks</span><b>$7,910</b><i aria-hidden="true"></i></div></div><p class="bd-s">At starting prices, that board&#39;s money covers 9 slot days or 6 exclusive days.</p><small>The board price is the local average in <a class="bd-u" href="https://www.alluvitmedia.com/billboard-advertising/il/chicago.php" target="_blank" rel="nofollow noopener">Alluvit Media&#39;s index</a>, December 2026. AOTC doesn&#39;t rent fixed boards.</small></div></div>
+        </div></div>
+      </div>
+      <div class="cp-vs"><h3>Next to a billboard</h3>
+        <table class="vs"><caption class="cp-hid">What an LED billboard truck and one fixed billboard each give you</caption>
+          <thead><tr><td></td><th scope="col" class="vs-a"><span class="vs-tk"><img src="assets/road/truck-right.webp" alt="" width="640" height="286" loading="lazy"><i class="vs-ad" aria-hidden="true">Your ad</i></span><span class="vs-n">AOTC LED truck</span><b class="vs-p">$0</b><span class="vs-w">Tap your days above</span></th><th scope="col" class="vs-b"><i class="vs-bb" aria-hidden="true"><u>Your ad</u></i><span class="vs-n">One fixed billboard</span><b class="vs-q">$7,910</b><span class="vs-z">for four weeks in Chicago</span></th></tr></thead>
+          <tbody><tr><th scope="row">Where it goes</th><td class="vs-a">To the crowd, on the streets and hours you pick</td><td class="vs-b">Nowhere. It waits for people to drive by</td></tr><tr><th scope="row">Displays</th><td class="vs-a"><b>3 displays:</b> both sides and the rear</td><td class="vs-b">1 face, seen from one direction</td></tr><tr><th scope="row">What it plays</th><td class="vs-a">Video, motion or stills</td><td class="vs-b">Usually one still picture</td></tr><tr><th scope="row">New ad</th><td class="vs-a">Any day, with nothing to print</td><td class="vs-b">A printed board needs a new print</td></tr><tr><th scope="row">Neighbors</th><td class="vs-a">Never a competitor on your truck</td><td class="vs-b">A competitor can rent the next board</td></tr><tr><th scope="row">What you pay for</th><td class="vs-a">Only the days you want</td><td class="vs-b">Four weeks at a time, busy or quiet</td></tr></tbody>
+          <tbody class="vs-days"></tbody>
+        </table>
+        <p class="bd-s"></p><small>The billboard price is the local average in <a class="bd-u" href="https://www.alluvitmedia.com/billboard-advertising/il/chicago.php" target="_blank" rel="nofollow noopener">Alluvit Media&#39;s index</a>, December 2026. Truck prices are starting prices. AOTC doesn&#39;t rent fixed boards.</small>
       </div>
       <div class="cp-low">
-        <div class="cp-b cp-ad"><div><h3 class="tl-t">Your ad shows for 10 seconds of every minute.</h3><p class="tl-p">That&#39;s a full loop of six brands. None of them competes with you.</p><label><span class="cp-lab">Try your own words</span><input class="tl-in" type="text" maxlength="40" placeholder="Type your ad" autocomplete="off"></label></div><div class="cp-tk"><div class="cp-truck" aria-hidden="true"><img class="bd" src="assets/road/truck-photo.webp" alt="" width="1200" height="537"><div class="cp-fs"></div><div class="cp-scr"><span>Your ad here</span></div></div><div class="tl-b" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
-        <div class="cp-b"><h3>What pays for it?</h3><div class="be"><label><span class="cp-lab">Your profit from one new customer, in dollars</span><input class="be-v" type="number" inputmode="numeric" min="1" value="150"></label><p><strong class="be-n">0</strong> <span class="be-t">new customers cover that starting price</span></p></div></div>
+        <div class="cp-b cp-ad">
+          <div class="cp-tx"><h3 class="tl-t">Your ad shows for 10 seconds of every minute.</h3><p class="tl-p">That&#39;s a full loop of six brands. None of them competes with you.</p>
+            <div class="sp-up"><label class="sp-f" data-k="side"><input type="file" accept="image/*,video/mp4,video/webm,video/quicktime"><i class="sp-th" aria-hidden="true"></i><b>Sides</b><span>Add a photo or video</span></label><label class="sp-f" data-k="rear"><input type="file" accept="image/*,video/mp4,video/webm,video/quicktime"><i class="sp-th" aria-hidden="true"></i><b>Rear</b><span>Add a photo or video</span></label></div>
+            <label class="sp-w"><span class="cp-lab">No file yet? Type your words</span><input class="tl-in" type="text" maxlength="40" placeholder="Type your ad" autocomplete="off"></label>
+            <p class="sp-n">Your files stay on this device. <a href="display.html">Open the full Display Studio</a></p></div>
+          <div class="cp-tk"><div class="spin" tabindex="0" role="slider" aria-label="Turn the truck" aria-valuemin="0" aria-valuemax="360" aria-valuenow="230"><div class="sp-s sp-side"><div class="sp-c"><span>Your ad here</span></div></div><div class="sp-s sp-rear"><div class="sp-c"><span>Your ad here</span></div></div><canvas aria-hidden="true"></canvas><span class="sp-h" aria-hidden="true">&#8592; Drag to spin &#8594;</span></div><div class="tl-b" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="sp-l">One minute on the truck, sped up</p></div>
+        </div>
+        <div class="cp-b cp-pay"><h3>What pays for it?</h3>
+          <label class="be-l" for="beV">Price of <em>your</em> product or service</label>
+          <div class="be-f"><i aria-hidden="true">$</i><input class="be-v" id="beV" type="number" inputmode="numeric" min="1" value="150" aria-describedby="beH"></div>
+          <p class="be-h" id="beH">What one customer pays you for one sale.</p>
+          <div class="be-x" role="group" aria-label="Try an example price"><button type="button" data-v="60">Dinner for two <b>$60</b></button><button type="button" data-v="450">Car repair <b>$450</b></button><button type="button" data-v="9000">New roof <b>$9,000</b></button></div>
+          <p class="be-r"><strong class="be-n">0</strong><span class="be-t">sales cover that starting price</span></p>
+          <p class="be-m"></p>
+        </div>
       </div>
       <p class="cp-say" role="status"></p>
       <noscript><p class="lead">The calculator needs JavaScript. By hand: multiply your days by $800 for a rotational slot or $1,300 for an exclusive route. Those are starting prices.</p></noscript>
@@ -446,6 +466,7 @@
 </div>
 <script src="assets/lights.js" defer></script>
 <script src="assets/site.js" defer></script>
+<script src="assets/spin.js" defer></script>
 <script src="assets/costplan.js" defer></script>
 <script src="assets/ticket.js" defer></script>
 <script src="assets/logo.js" defer></script>
