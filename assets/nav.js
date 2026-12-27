@@ -51,55 +51,100 @@
   bar.querySelector(".sn-list").addEventListener("pointerleave", function () { setTimeout(function () { var o = bar.querySelector(".sn-dd.open > .sn-a"); light(o); }, 200); });
   addEventListener("resize", function () { light(bar.querySelector(".sn-dd.open > .sn-a")); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { light(); }); else light();
-  // money falls through the Price Calculator's part of the bar: place, start, speed, size, strength; the last few join in on hover
+  var self = document.querySelector('script[src*="assets/nav.js"]'), dir = (self ? self.src.replace(/nav\.js.*$/, "") : "assets/") + "nav/", still = matchMedia("(prefers-reduced-motion: reduce)");
+  // money falls through the Price Calculator's part of the bar: banknotes filmed as they tumble (assets/nav/notes.webp, two notes of 30 steps each).
+  // each note: place across, start, seconds to fall, seconds to turn over, nearness (0 far, 1 close), which film; the last few join in on hover
   var calc = bar.querySelector(".sn-calc");
-  if (calc) {
-    var rain = document.createElement("span"); rain.className = "sn-rain"; rain.setAttribute("aria-hidden", "true");
-    [[3, .2, 3.6, 1, .95], [18, 2.5, 4.6, .7, .6], [33, 3.2, 3.9, .92, .85], [47, 1.3, 4.9, .66, .55], [60, 2.6, 3.5, 1.04, .95], [73, .5, 4.4, .74, .7], [86, 1.7, 3.8, .9, .9], [11, 3, 3.6, .84, 1, 1], [40, .9, 3.1, 1.08, 1, 1], [55, 2.1, 3.3, .96, 1, 1], [80, .3, 2.9, 1.12, 1, 1]].forEach(function (n, k) {
-      var i = document.createElement("i"), s = i.style; if (n[5]) i.className = "x";
-      s.setProperty("--l", n[0] + "%"); s.setProperty("--d", -n[1] + "s"); s.setProperty("--t", n[2] + "s"); s.setProperty("--s", n[3]); s.setProperty("--o", n[4]); s.setProperty("--y", 6 + (k * 23) % 58 + "px"); if (n[5]) s.removeProperty("--o"); rain.appendChild(i);
-    });
-    calc.insertBefore(rain, calc.firstChild);
-  }
-  // the Golden Ticket: the printed ticket (assets/nav/golden-ticket.webp), drawn slice by slice so it ripples like a flag held at its stub end
+  if (calc) (function () {
+    var box = document.createElement("span"), cv = document.createElement("canvas"), g = cv.getContext && cv.getContext("2d"), film = new Image(), w = 0, h = 0, d = 1, prev = 0, more = 0;
+    if (!g) return; box.className = "sn-rain"; box.setAttribute("aria-hidden", "true"); box.appendChild(cv); calc.insertBefore(box, calc.firstChild);
+    var notes = [[.3, .08, 7.6, 2.9, .1, 1], [.76, .42, 7.6, 3.1, .18, 0], [.5, .75, 7.6, 2.7, .28, 1], [.94, .0, 5.2, 2.3, .72, 1], [.08, .26, 5.2, 2.2, .86, 0], [.66, .5, 5.2, 2.1, 1, 1], [.24, .76, 5.2, 2.0, .95, 1],
+      [.48, .13, 3.8, 1.8, 1, 0, 1], [.86, .45, 3.8, 1.7, .9, 1, 1], [.14, .8, 3.8, 1.6, 1, 0, 1]];
+    function fit() { d = Math.min(2, window.devicePixelRatio || 1); w = calc.offsetWidth; h = calc.offsetHeight; cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+    function draw(s) {
+      if (!w || !h) return; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+      // the phone menu is wider, so the same shower is repeated across it
+      var r = Math.max(1, Math.round(w / 190)), wide = w / r;
+      for (var q = 0; q < r; q++) notes.forEach(function (n) {
+        var near = n[4], c = 34 + near * 30, turn = s / n[3] + n[1] * 3 + q * .37, a = turn * 6.2832, k = Math.floor((turn % 1) * 30) + n[5] * 30, fall = (s / n[2] + n[1] + q * .41) % 1, on = n[6] ? more : 1; if (on < .02) return;
+        // paper slides sideways while it lies flat and drops while it is on edge
+        var x = (q + n[0]) * wide + Math.sin(a + n[1] * 9) * (3 + near * 6), y = fall * (h + c * .9) - c * .45 - Math.sin(a * 2) * (1 + near * 2);
+        g.globalAlpha = on * (.34 + near * .66); g.drawImage(film, (k % 10) * 112, Math.floor(k / 10) * 112, 112, 112, x - c / 2, y - c / 2, c, c);
+      });
+    }
+    function run(ms) {
+      requestAnimationFrame(run); if (document.hidden || still.matches || ms - prev < 24 || !calc.offsetParent) return; prev = ms;
+      more += ((calc.matches(":hover") || calc.contains(document.activeElement) ? 1 : 0) - more) * .08; draw(ms / 1000 + 40);
+    }
+    film.onload = function () { fit(); draw(40); requestAnimationFrame(run); addEventListener("resize", function () { fit(); draw(40); }); if (window.ResizeObserver) new ResizeObserver(function () { fit(); draw((prev || 0) / 1000 + 40); }).observe(calc); };
+    film.src = dir + "notes.webp";
+  })();
+  // the Golden Ticket: a sheet of stamped gold foil held at its stub end. assets/nav/ticket-maps.webp holds four grey pictures of it, top to bottom:
+  // how high the metal is raised, where the ink is, the fine engraving, and the cut-out shape. The graphics chip lights them, so the shine travels
+  // over the raised letters as the foil bends. Where that isn't available, the flat printed ticket is used instead.
   (function () {
-    var gt = bar.querySelector(".sn-gt"), small2 = gt && gt.querySelector("small"); if (!gt || !small2 || !window.HTMLCanvasElement) return;
-    var cv = document.createElement("canvas"), g = cv.getContext("2d"), art = new Image(), flat = document.createElement("canvas"), f = flat.getContext("2d"), W, H, D, gust = 0, last = 0, still = matchMedia("(prefers-reduced-motion: reduce)");
-    if (!g || !f) return; cv.className = "sn-gt-cv"; cv.setAttribute("aria-hidden", "true");
-    // the ticket laid flat, with whatever its small line says right now
+    var gt = bar.querySelector(".sn-gt"), line = gt && gt.querySelector("small"); if (!gt || !line || !window.HTMLCanvasElement) return;
+    var cv = document.createElement("canvas"), g = null, flat = document.createElement("canvas"), f = flat.getContext("2d"), art = new Image(), gust = 0, last = 0, D = 2, W, H, n = 44, loc = {}, mx = 0, my = 0, px = 0, py = 0;
+    try { g = cv.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: "low-power" }); } catch (e) { g = null; }
+    if (!f) return; cv.className = "sn-gt-cv"; cv.setAttribute("aria-hidden", "true");
+    // the small line on the ticket changes with the visitor's route, so it is stamped in here: ink picture and height picture
+    function words(c, X, Y, w, h, col) {
+      var s = h * .192, t = line.textContent.trim().toUpperCase(), max = w * .565; c.fillStyle = col; c.textAlign = "center"; c.textBaseline = "middle";
+      do { c.font = "700 " + s + "px Barlow, sans-serif"; if ("letterSpacing" in c) c.letterSpacing = (s * .05).toFixed(1) + "px"; s *= .95; } while (c.measureText(t).width > max && s > 6);
+      c.fillText(t, X + w * .604, Y + h * .732);
+    }
+    var VS = "attribute vec2 p;uniform vec2 S,O;uniform float s,G,E;varying vec2 u;varying vec2 q;void main(){float x=p.x,a=x*8.4-s*2.3+p.y*.8,b=x*16.7-s*3.5-p.y*.9+1.;float m=(.16+.84*x)*G;" +
+      "float z=m*(sin(a)+.34*sin(b));q=vec2(m*(cos(a)*8.4+.34*cos(b)*16.7)*.052+.84*G*(sin(a)+.34*sin(b))*.05,m*(cos(a)*.8-.31*cos(b))*.16);u=p;" +
+      "vec2 c=vec2(O.x+x*(S.x-2.*O.x)-z*S.x*.0035,O.y+p.y*(S.y-2.*O.y)+z*S.y*.021)+E*vec2(.0,1.);c=(c-S*.5)*(1.+z*.012)+S*.5;gl_Position=vec4(c.x/S.x*2.-1.,1.-c.y/S.y*2.,0.,1.);}";
+    var FS = "precision highp float;varying vec2 u;varying vec2 q;uniform sampler2D T;uniform vec2 M;uniform float E;" +
+      "float m(vec2 c,float k){return texture2D(T,vec2(c.x,(clamp(c.y,.003,.997)+k)*.25)).r;}" +
+      // the room the metal reflects: a big soft lamp above, two narrow lamps either side, a dark horizon, a warm floor
+      "float room(vec2 r){float t=smoothstep(-.02,.34,r.y)*(1.-.45*smoothstep(.55,.95,r.y));float l=exp(-pow((r.x-.36)*5.5,2.))+.8*exp(-pow((r.x+.42)*6.5,2.));float w=smoothstep(-.12,-.7,r.y);return .17+.95*t+.85*l*(.45+.55*smoothstep(-.5,.3,r.y))+.3*w;}" +
+      "void main(){float A=m(u,3.);if(A<.03)discard;if(E>.5){gl_FragColor=vec4(vec3(.33,.2,.05)*A,A);return;}" +
+      "vec2 e=vec2(1./728.,1./208.)*1.15;float gx=m(u+vec2(e.x,0.),0.)-m(u-vec2(e.x,0.),0.),gy=m(u+vec2(0.,e.y),0.)-m(u-vec2(0.,e.y),0.);" +
+      "float ink=m(u,1.),pr=m(u,2.);vec2 n=vec2(-q.x,-q.y)-vec2(gx,gy)*1.25+vec2(0.,(.46-u.y)*-.42)+M*.16;vec3 N=normalize(vec3(n,1.));vec2 r=2.*N.z*N.xy;r.y=-r.y;" +
+      "float v=room(r),v2=.5*(room(r+vec2(.1,.07))+room(r-vec2(.1,.07)));float L=mix(v2,v,.55);vec3 gold=vec3(1.,.735,.3)*L+vec3(1.,.93,.72)*pow(max(L-.62,0.),1.6)*.85;" +
+      "if(u.y>.61&&u.y<.85&&u.x>.265&&u.x<.94)gold=max(gold,vec3(1.,.83,.46)*.92);" +
+      "gold*=1.-.3*pr;gold+=vec3(.16,.09,.015);vec3 dark=vec3(.085,.048,.012)+vec3(1.,.8,.45)*pow(max(v-.75,0.),2.)*.16;vec3 c=mix(gold,dark,smoothstep(.35,.65,ink));" +
+      "c=1.-exp(-c*1.42);c=pow(c,vec3(1.,1.04,1.12));gl_FragColor=vec4(c*A,A);}";
+    function sh(k, src) { var x = g.createShader(k); g.shaderSource(x, src); g.compileShader(x); return x; }
+    function build() {
+      var P = g.createProgram(), v = [], i; g.attachShader(P, sh(g.VERTEX_SHADER, VS)); g.attachShader(P, sh(g.FRAGMENT_SHADER, FS)); g.linkProgram(P); if (!g.getProgramParameter(P, g.LINK_STATUS)) return false; g.useProgram(P);
+      for (i = 0; i <= n; i++) v.push(i / n, 0, i / n, 1); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array(v), g.STATIC_DRAW);
+      i = g.getAttribLocation(P, "p"); g.enableVertexAttribArray(i); g.vertexAttribPointer(i, 2, g.FLOAT, false, 0, 0); ["S", "O", "s", "G", "E", "M"].forEach(function (k) { loc[k] = g.getUniformLocation(P, k); });
+      g.bindTexture(g.TEXTURE_2D, g.createTexture()); [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]].forEach(function (k) { g.texParameteri(g.TEXTURE_2D, k[0], k[1]); });
+      g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); return true;
+    }
     function print() {
-      D = Math.min(3, Math.max(2, window.devicePixelRatio || 1)); W = Math.round(gt.offsetWidth * D); H = Math.round(gt.offsetHeight * D); if (!W) return;
-      cv.width = W + 16 * D; cv.height = H + 24 * D; flat.width = W; flat.height = H; f.imageSmoothingQuality = "high"; f.drawImage(art, 0, 0, W, H);
-      var px = H * .192, t = small2.textContent.trim().toUpperCase(), max = W * .565; f.fillStyle = "#ffe9a8"; f.textAlign = "center"; f.textBaseline = "middle";
-      do { f.font = "700 " + px + "px Barlow, sans-serif"; if ("letterSpacing" in f) f.letterSpacing = (px * .05).toFixed(1) + "px"; px *= .95; } while (f.measureText(t).width > max && px > 6);
-      f.fillText(t, W * .604, H * .732);
+      D = Math.min(3, Math.max(2, window.devicePixelRatio || 1)); W = gt.offsetWidth; H = gt.offsetHeight; if (!W) return; cv.width = Math.round((W + 16) * D); cv.height = Math.round((H + 24) * D);
+      if (g) { flat.width = 728; flat.height = 832; f.drawImage(art, 0, 0, 728, 832); words(f, 0, 208, 728, 208, "#000"); words(f, 0, 0, 728, 208, "#666"); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, flat); g.viewport(0, 0, cv.width, cv.height); }
+      else { flat.width = W * D; flat.height = H * D; f.imageSmoothingQuality = "high"; f.drawImage(art, 0, 0, W * D, H * D); words(f, 0, 0, W * D, H * D, "#ffe9a8"); }
     }
     function wave(ms) {
-      var s = still.matches ? 1.9 : ms / 1000, x, n = 2, amp, y, slope, k = 5.4 / W, lift = (1 + gust * .8) * D, ox = 8 * D, oy = 12 * D;
-      g.clearRect(0, 0, cv.width, cv.height);
-      for (x = 0; x < W; x += n) {
-        amp = lift * (.35 + 2.15 * x / W); y = amp * (Math.sin(x * k * 1.55 - s * 2.5) + .34 * Math.sin(x * k * 3.1 - s * 3.7 + 1));
-        g.drawImage(flat, x, 0, n, H, ox + x, oy + y, n + .6, H);
+      if (!W) return; var s = still.matches ? 1.9 : ms / 1000;
+      if (g) {
+        g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); g.uniform2f(loc.S, cv.width, cv.height); g.uniform2f(loc.O, 8 * D, 12 * D); g.uniform1f(loc.s, s); g.uniform1f(loc.G, 1 + gust * .7); g.uniform2f(loc.M, px, py);
+        // the cut edge of the card first, a hair lower, then the face
+        g.uniform1f(loc.E, 1.1 * D); g.drawArrays(g.TRIANGLE_STRIP, 0, n * 2 + 2); g.uniform1f(loc.E, 0); g.drawArrays(g.TRIANGLE_STRIP, 0, n * 2 + 2); return;
       }
-      // light: slopes facing up catch it, slopes facing down lose it
-      g.globalCompositeOperation = "source-atop";
-      for (x = 0; x < W; x += n) {
-        slope = Math.cos(x * k * 1.55 - s * 2.5) + .7 * Math.cos(x * k * 3.1 - s * 3.7 + 1); amp = .35 + .65 * x / W;
-        g.fillStyle = slope < 0 ? "rgba(255,250,222," + (-slope * .3 * amp).toFixed(3) + ")" : "rgba(48,28,0," + (slope * .3 * amp).toFixed(3) + ")"; g.fillRect(ox + x, 0, n, cv.height);
-      }
-      g.globalCompositeOperation = "source-over";
+      var c = cv.getContext("2d"), x, w = W * D; c.clearRect(0, 0, cv.width, cv.height);
+      for (x = 0; x < w; x += 2) c.drawImage(flat, x, 0, 2, H * D, 8 * D + x, 12 * D + (1 + gust * .7) * D * (.35 + 2 * x / w) * Math.sin(x / w * 8.4 - s * 2.3), 2.6, H * D);
     }
     function run(ms) {
       requestAnimationFrame(run); if (still.matches || document.hidden || ms - last < 32) return;
-      last = ms; gust += ((gt.matches(":hover") ? 1 : 0) - gust) * .06; wave(ms);
+      last = ms; gust += ((gt.matches(":hover") ? 1 : 0) - gust) * .06; px += (mx - px) * .1; py += (my - py) * .1; wave(ms);
     }
+    gt.addEventListener("pointermove", function (e) { var r = gt.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width * 2 - 1; my = (e.clientY - r.top) / r.height * 2 - 1; });
+    gt.addEventListener("pointerleave", function () { mx = my = 0; });
+    function plain() { g = null; var c = document.createElement("canvas"); c.className = cv.className; c.setAttribute("aria-hidden", "true"); if (cv.parentNode) cv.parentNode.replaceChild(c, cv); cv = c; art.src = dir + "golden-ticket.webp"; }
+    cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); plain(); });
     art.onload = function () {
-      function go() { print(); wave(0); gt.appendChild(cv); gt.classList.add("art"); requestAnimationFrame(run); }
+      function go() { print(); wave(last); if (cv.parentNode) return; gt.appendChild(cv); gt.classList.add("art"); requestAnimationFrame(run); }
       if (document.fonts && document.fonts.load) document.fonts.load("700 12px Barlow").then(go, go); else go();
-      new MutationObserver(function () { print(); wave(last); }).observe(small2, { childList: true, characterData: true, subtree: true });
-      addEventListener("resize", function () { print(); wave(last); });
     };
-    var here = document.querySelector('script[src*="assets/nav.js"]'); art.src = (here ? here.src.replace(/nav\.js.*$/, "") : "assets/") + "nav/golden-ticket.webp";
+    new MutationObserver(function () { print(); wave(last); }).observe(line, { childList: true, characterData: true, subtree: true });
+    addEventListener("resize", function () { print(); wave(last); });
+    if (g && build()) art.src = dir + "ticket-maps.webp"; else plain();
   })();
   var was = null;
   function onScroll() { var s = window.scrollY > 8; if (s !== was) { was = s; bar.classList.toggle("scrolled", s); } }
