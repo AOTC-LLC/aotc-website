@@ -52,3 +52,24 @@
 /* the sections above run straight into the road */
 .hp-close,.pc{padding-bottom:0}
 #seo-foot{border-top:0}
+/* the photographed truck (assets/road/truck-right.webp and truck-left.webp), cut from our own Wrigley Field photo and squared up:
+   side screen and cab-over screen both carry the logo. road.js uses it on every page except the homepage. */
+.rt2{aspect-ratio:1789/800}
+.road .rt2 .rt-truck,.road .rt2.flip .rt-truck{filter:none;transform:none}
+.rt2 .rt-scr{left:3.69%;top:4.12%;width:50.7%;height:63.26%}
+.rt2.flip .rt-scr{left:45.61%}
+.rt-fs{position:absolute;left:58.5%;top:3.25%;width:13.85%;height:32.87%;overflow:hidden;background:var(--c);clip-path:polygon(0 0,99.2% 27%,100% 91.8%,0 100%)}
+.rt2.flip .rt-fs{left:27.65%;clip-path:polygon(100% 0,.8% 27%,0 91.8%,100% 100%)}
+.rt-fs img{position:absolute;left:10%;top:30%;width:80%;height:46%;object-fit:contain;transform:skewY(6deg)}
+.rt2.flip .rt-fs img{transform:skewY(-6deg)}
+.rt-fs::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,transparent 0 .5px,rgba(0,0,0,.3) .85px) 0 0/2.2px 2.2px,linear-gradient(90deg,rgba(0,0,0,.05),rgba(0,0,0,.28))}
+.rt2.flip .rt-fs::after{transform:scaleX(-1)}
+.road .rt2 .rt-wheel{filter:none;aspect-ratio:auto;animation-duration:1.7s}
+.rt2 .rt-wheel.f{left:81.61%;top:78.56%;width:6.65%;height:15.5%}.rt2 .rt-wheel.r{left:15.9%;top:79.12%;width:6.32%;height:14.75%}
+.rt2.flip .rt-wheel.f{left:11.74%}.rt2.flip .rt-wheel.r{left:77.78%}
+.rt2 .rt-wheel{animation-name:rtSpinF}.rt2.flip .rt-wheel{animation-name:rtSpin}
+.rt2 .rt-shade{left:4%;right:2%;bottom:-2.5%;height:8%}
+/* headlights on the road ahead */
+.rt2::after{content:"";position:absolute;z-index:-1;left:88%;bottom:1%;width:32%;height:27%;background:radial-gradient(ellipse at 24% 50%,rgba(255,232,180,.34),rgba(255,232,180,.08) 45%,transparent 72%);pointer-events:none}
+.rt2.flip::after{left:auto;right:88%;transform:scaleX(-1)}
+@media (prefers-reduced-motion:reduce){.road .rt2 .rt-wheel{animation:none}}
