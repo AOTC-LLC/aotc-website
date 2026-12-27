@@ -529,6 +529,7 @@ p,li,td,th,dd,dt,figcaption,blockquote,h1,h2,h3,h4,h5,h6{overflow-wrap:break-wor
 @media(max-width:768px){
   #aotc-cookie{padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
   #aotc-cookie .ck-wrap{flex-direction:column;align-items:stretch;gap:10px}
+  #aotc-cookie .ck-copy{flex:0 0 auto}
   #aotc-cookie .ck-btns{width:100%;justify-content:stretch}
   #aotc-cookie .ck-btns .ck-btn{flex:1 1 auto;text-align:center;justify-content:center}
 }
