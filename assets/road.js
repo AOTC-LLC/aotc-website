@@ -4,8 +4,8 @@
   "use strict";
   var road = document.querySelector("[data-road]"); if (!road) return;
   var ROOT = ((document.currentScript && document.currentScript.src) || "").replace(/assets\/[^\/]*$/, "");   // the site's root, wherever it is hosted
-  /* the photographed truck, everywhere but the homepage ([data-ghost] marks the other pages); it faces right, the older one left */
-  var PHOTO = document.body.hasAttribute("data-ghost"), DIR = ROOT + "assets/road/";
+  /* the photographed truck, on the homepage ([data-home]) and the content pages ([data-ghost]); it faces right, the older one left */
+  var PHOTO = document.body.hasAttribute("data-ghost") || document.body.hasAttribute("data-home"), DIR = ROOT + "assets/road/";
   function wheel(k, file) { return '<img class="rt-wheel ' + k + '" src="' + DIR + file + '" alt="" width="120" height="120" decoding="async">'; }
   function lane(cls, attr, flip, offset) {
     var logos = (road.getAttribute("data-" + attr) || "").split("|"), bgs = (road.getAttribute("data-" + attr + "-bgs") || "").split("|"), fits = (road.getAttribute("data-" + attr + "-fits") || "").split("|");
