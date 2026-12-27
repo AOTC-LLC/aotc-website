@@ -93,8 +93,7 @@
     if ("IntersectionObserver" in window) { var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); load(); } }, { rootMargin: "900px" }); io.observe(root); } else load();
   })();
 
-  /* ───────── proof panels and the photo beside the uses ───────── */
-  $$(".px li").forEach(function (li, i, all) { function open() { all.forEach(function (o) { o.classList.toggle("on", o === li); }); } li.addEventListener("mouseenter", open); li.addEventListener("focusin", open); });
+  /* ───────── the photo beside the uses ───────── */
   (function () {
     var fig = $(".sx-ph"), rows = $$(".sx-l a"); if (!fig || !rows.length) return; var im = $("img", fig), cap = $("figcaption", fig);
     function show(a) { if (a.classList.contains("on")) return; rows.forEach(function (r) { r.classList.toggle("on", r === a); }); im.classList.remove("sw"); void im.offsetWidth; im.src = "assets/gallery/" + a.getAttribute("data-ph") + "-760.jpg"; cap.textContent = a.getAttribute("data-cap"); im.classList.add("sw"); }
