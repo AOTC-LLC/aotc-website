@@ -76,8 +76,7 @@
     put(".rc-n", ev && market() ? (ev === n ? (n === 1 ? "That's an event day" : "All " + n + " are event days") : ev === 1 ? "One is an event day" : ev + " are event days") + ", when trucks are in demand and the price can be higher." : "A starting price, not a quote.");
     var send = $(".cp-send"); send.disabled = !n; send.setAttribute("data-book", "Cost planner: " + name); send.setAttribute("data-dates", chosen().map(function (d) { return nice(d).replace(",", ""); }).join(", ") + (n ? ", " + chosen()[n - 1].slice(0, 4) : ""));
     put(".vs-p", n ? "from " + money(t) : "$0"); put(".vs-w", n ? "for " + plural(n, "day") + " in " + town[0] : "Tap your days above"); put(".vs-q", money(board)); put(".vs-z", "for four weeks in " + town[0]);
-    var vd = $(".vs-days"); vd.textContent = "";
-    chosen().slice(0, 3).forEach(function (d) { var e = (by[d] || [])[0], r = mk("tr"), a = mk("td", "vs-a"), h = mk("th", "", nice(d)); h.scope = "row"; r.appendChild(h); if (e) { a.appendChild(mk("b", "", e.name)); a.appendChild(document.createTextNode(e.venue ? ", " + e.venue : "")); } else a.textContent = "The streets your customers use that day"; r.appendChild(a); r.appendChild(mk("td", "vs-b", "Same spot")); vd.appendChild(r); });
+    var xs = chosen("x").length, ss = chosen("s").length; $(".vs").classList.toggle("x", xs && !ss ? true : ss && !xs ? false : mode === "x"); put(".vs-fl", n ? plural(n, "day") + (n > 1 ? ", the ones you pick" : ", the one you pick") : "Only the days you want");
     var sd = Math.floor(board / RATE.s), xd = Math.floor(board / RATE.x);
     put(".bd-s", (sd > 2 ? "The price of that one board would start " + plural(sd, "slot day") + (xd ? " or " + plural(xd, "exclusive day") : "") + " on the truck, with three displays going where the people are." : "Boards cost less in " + town[0] + " because they stay on one road. Your truck days put three displays in front of the crowd you pick.") + (D.note[slug(town)] ? " " + D.note[slug(town)] : ""));
     $(".bd-u").href = "https://www.alluvitmedia.com/billboard-advertising/" + town[1].toLowerCase() + "/" + (town[5] || slug([town[0], ""]).replace(/-$/, "")) + ".php";
@@ -119,7 +118,7 @@
   });
   function go(n) { var m = mon[1] + n; mon = [mon[0] + Math.floor(m / 12), (m + 12) % 12]; if (example) { sample(); } all(); }
   $(".cp-prev").addEventListener("click", function () { go(-1); }); $(".cp-next").addEventListener("click", function () { go(1); });
-  $$(".cp-mode button").forEach(function (b) { b.addEventListener("click", function () { mode = b.dataset.m; $$(".cp-mode button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); step = 0; truck(); }); });
+  $$(".cp-mode button").forEach(function (b) { b.addEventListener("click", function () { mode = b.dataset.m; $$(".cp-mode button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); step = 0; if (example) Object.keys(plan).forEach(function (k) { plan[k] = mode; }); mark(); sum(); truck(); }); });
   $$(".cp-q button").forEach(function (b) { b.addEventListener("click", function () {
     var q = b.dataset.q, d = monthDays().filter(free), w = function (x) { return dt(x).getUTCDay(); }; example = false;
     if (q === "clear") plan = {}; else {
