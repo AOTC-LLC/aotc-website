@@ -122,15 +122,16 @@
 .sn-gt-glint{position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.8) 48%,transparent 60%);transform:translateX(-130%)}
 .sn-gt:hover{transform:translateY(-1px) rotate(-1.2deg);filter:drop-shadow(0 5px 10px rgba(0,0,0,.6)) drop-shadow(0 0 16px rgba(243,201,84,.45))}
 .sn-gt:hover .sn-gt-glint{transform:translateX(130%);transition:transform .7s ease-out}
-/* Book a campaign: flat signal red with a real edge, lit from behind */
-.sn-book{position:relative;display:flex;align-items:center;gap:10px;height:46px;padding:0 19px;border:0;border-radius:4px;cursor:pointer;color:#fff;background:linear-gradient(180deg,#ee0a18,#d4000d);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.3),0 0 16px rgba(255,35,48,.42),0 3px 8px rgba(0,0,0,.5);transition:background .18s,box-shadow .18s,transform .18s}
+/* Book a campaign: the same lit switch on every page */
+.sn-book{--a:#ff7a70;--b:#ee1420;--c:#a30009;--lamp:rgba(255,30,40,.42);position:relative;display:flex;align-items:center;gap:10px;height:46px;padding:0 19px;border:0;border-radius:7px;cursor:pointer;color:#fff;text-shadow:0 1px 1px rgba(90,0,0,.75);
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),radial-gradient(75% 85% at 50% 42%,var(--a),var(--b) 58%,var(--c));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 3px rgba(0,0,0,.3),inset 0 0 0 1px rgba(0,0,0,.28),0 0 0 3px #131315,0 0 0 4px #66666c,0 2px 0 4px #060607,0 7px 12px 3px rgba(0,0,0,.5),0 0 22px 3px var(--lamp);transition:box-shadow .09s,filter .15s,transform .09s}
 .sn-book span{font:800 18px/1 var(--sn-fh);letter-spacing:.035em;text-transform:uppercase}
 .sn-book em{font-style:normal}
 .sn-book i{font-style:normal;font-weight:700;transition:transform .2s}
-.sn-book:hover{background:linear-gradient(180deg,#ff1826,#e0000f);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.3),0 0 26px rgba(255,35,48,.7),0 3px 8px rgba(0,0,0,.5)}
+.sn-book:hover{filter:brightness(1.1)}
 .sn-book:hover i{transform:translateX(4px)}
-.sn-book:active{transform:translateY(1px)}
+.sn-book:active{transform:translateY(1px);filter:brightness(1.18);box-shadow:inset 0 3px 7px rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.45),0 0 0 3px #131315,0 0 0 4px #66666c,0 1px 0 4px #060607,0 3px 6px 3px rgba(0,0,0,.6),0 0 30px 5px var(--lamp)}
 .sn-burger{display:none}
 html.sn-lock{overflow:hidden}
 @media (max-width:1439px){

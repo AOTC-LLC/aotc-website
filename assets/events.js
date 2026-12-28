@@ -1,4 +1,4 @@
-/* AOTC — the event calendar, on the homepage (Chicago, the home base) and on every market page (that market).
+/* AOTC — the event calendar, on the homepage (nationwide.json: the biggest dates in the country, then any city) and on every market page (that market).
    Data: assets/events/<market>.json, built by build-site.ps1 from src\data\events.json (concerts, festivals, races, parades,
    holiday and political dates) and src\data\games.json (every pro home game). The page's HTML already lists the market's
    marquee events for search engines and for anyone without JavaScript; this replaces it with the full calendar:
@@ -49,7 +49,7 @@
     return cache[m];
   }
   function opt(m) { return sel.querySelector('option[value="' + m + '"]'); }
-  function cityName(m) { var o = opt(m); return o ? o.textContent.split(" · ")[0].replace(" (home base)", "") : m; }
+  function cityName(m) { if (m === "nationwide") return "the U.S."; var o = opt(m); return o ? o.textContent.split(" · ")[0].replace(" (home base)", "") : m; }
 
   var state = { city: BASE, group: "all", month: "", all: [], near: {}, own: 0, nearN: 0 };
   if (MODE === "home") { try { var saved = localStorage.getItem(KEY); if (saved && opt(saved)) state.city = saved; } catch (e) {} }
@@ -87,7 +87,7 @@
     });
     var keep = [].slice.call(list.querySelectorAll(".evx-mo, .evx-teams")); if (!keep.length) return;
     year = document.createElement("details"); year.className = "evx-year"; year.style.marginTop = "18px";
-    var s = document.createElement("summary"); s.textContent = "Big " + cityName(BASE) + " events, month by month";
+    var s = document.createElement("summary"); s.textContent = (BASE === "nationwide" ? "The biggest U.S." : "Big " + cityName(BASE)) + " events, month by month";
     s.style.cssText = "cursor:pointer;padding:14px 0;color:#fff;font:700 16px/1.3 var(--fb)";
     year.appendChild(s); keep.forEach(function (n) { year.appendChild(n); });
     root.parentNode.insertBefore(year, root.nextSibling);
@@ -110,7 +110,7 @@
     else if (nNear && !state.own) none.innerHTML = "No events listed in <b></b> yet, so here&rsquo;s what&rsquo;s coming up in nearby cities. You can also request any event in your city below.";
     else if (nNear) none.innerHTML = "Nearby cities are included, since only " + plural(state.own, "event") + " " + (state.own === 1 ? "is" : "are") + " listed in <b></b> so far.";
     if (!none.hidden) none.querySelector("b").textContent = name;
-    count.textContent = (nNear ? (state.own ? state.own + " in " + name + " + " + nNear + " nearby" : plural(nNear, "event") + " near " + name) : plural(state.all.length, "event") + " in " + name) + " in the next 12 months";
+    count.textContent = (nNear ? (state.own ? state.own + " in " + name + " + " + nNear + " nearby" : plural(nNear, "event") + " near " + name) : (c === "nationwide" ? state.all.length + " of the biggest events in " : plural(state.all.length, "event") + " in ") + name) + " in the next 12 months";
     req.setAttribute("data-book", "Rotational slot: An event in " + name + " (tell us which)");
     // months that have something of the chosen kind
     var months = {}; l.forEach(function (e) { var k = e.start < today ? today.slice(0, 7) : e.start.slice(0, 7); months[k] = (months[k] || 0) + 1; });

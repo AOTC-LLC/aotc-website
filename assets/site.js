@@ -192,8 +192,8 @@
     var G; try { G = JSON.parse(cv.getAttribute("data-grid")); } catch (e) { return; }
     var cols = G.cols, rows = G.rows, raw = atob(G.bits), land = [], dist = {}, maxD = 0, heat = {}, i;
     for (i = 0; i < cols * rows; i++) if ((raw.charCodeAt(i >> 3) >> (i & 7)) & 1) land.push(i);
-    var hc = G.hub[0], hr = G.hub[1];
-    function d(c, r) { return Math.sqrt((c - hc) * (c - hc) + (r - hr) * (r - hr)); }
+    var hub = G.hub, hc = hub ? hub[0] : 0, hr = hub ? hub[1] : 0;
+    function d(c, r) { return !hub ? c * .75 : Math.sqrt((c - hc) * (c - hc) + (r - hr) * (r - hr)); }
     land.forEach(function (k) { var v = d(k % cols, Math.floor(k / cols)); dist[k] = v; if (v > maxD) maxD = v; });
     function bump(c, r, v) { if (c >= 0 && r >= 0 && c < cols && r < rows) { var k = r * cols + c; if (v < 1 && !(k in dist)) return; heat[k] = Math.max(heat[k] || 0, v); } }
     G.markets.forEach(function (m) { bump(m[0], m[1], 1); bump(m[0] + 1, m[1], .3); bump(m[0] - 1, m[1], .3); bump(m[0], m[1] + 1, .3); bump(m[0], m[1] - 1, .3); });
@@ -219,11 +219,11 @@
       ctx.save(); ctx.shadowColor = "rgba(255,21,32,.9)"; ctx.shadowBlur = p * 1.4; ctx.fillStyle = "#ff1520"; dots(lit.filter(function (k) { return heat[k] >= 1; }), p * .4);
       ctx.fillStyle = "rgba(255,21,32,.45)"; dots(lit.filter(function (k) { return heat[k] < 1; }), p * .33); ctx.restore();
       var hx = (hc + .5) * p, hy = (hr + .5) * p;
-      if (!still) { var ph = ((now || 0) / 2400) % 1; ctx.strokeStyle = "rgba(255,21,32," + (.8 * (1 - ph)) + ")"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(hx, hy, p * (.8 + 3.6 * ph), 0, 6.2832); ctx.stroke(); }
-      ctx.save(); ctx.shadowColor = "#ff1520"; ctx.shadowBlur = p * 3; ctx.fillStyle = "#ff1520"; ctx.beginPath(); ctx.arc(hx, hy, p * .75, 0, 6.2832); ctx.fill(); ctx.restore();
-      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(hx, hy, p * .38, 0, 6.2832); ctx.fill();
+      if (hub && !still) { var ph = ((now || 0) / 2400) % 1; ctx.strokeStyle = "rgba(255,21,32," + (.8 * (1 - ph)) + ")"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(hx, hy, p * (.8 + 3.6 * ph), 0, 6.2832); ctx.stroke(); }
+      if (hub) { ctx.save(); ctx.shadowColor = "#ff1520"; ctx.shadowBlur = p * 3; ctx.fillStyle = "#ff1520"; ctx.beginPath(); ctx.arc(hx, hy, p * .75, 0, 6.2832); ctx.fill(); ctx.restore();
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(hx, hy, p * .38, 0, 6.2832); ctx.fill(); }
       G.labels.forEach(function (l) { if (front >= d(l[1], l[2])) label(l[0], l[1], l[2], false); });
-      label("CHICAGO", hc, hr, true);
+      if (hub) label("CHICAGO", hc, hr, true);
       if (visible && !still) raf = requestAnimationFrame(draw);
     }
     function kick() { if (!raf) raf = requestAnimationFrame(draw); }
