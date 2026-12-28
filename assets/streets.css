@@ -14,6 +14,8 @@
 .stm-sets button:hover{border-color:#fff}
 .stm-sets button[aria-pressed=true]{background:#fff;color:#080809;border-color:#fff}
 .stm-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.stm-h{margin:10px 0 2px;font:800 17px/1.1 var(--fh);color:#c9ccd3}
+.stm-h:first-child{margin-top:0}
 .stm-list button{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;width:100%;padding:7px 12px 9px;border:0;border-radius:7px;background:rgba(255,255,255,.05);color:#fff;text-align:left;cursor:pointer;overflow:hidden}
 .stm-list button::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--w);background:#e09a1a}
 .stm-list button:hover{background:rgba(255,255,255,.12)}

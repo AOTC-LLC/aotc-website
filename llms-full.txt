@@ -16,6 +16,7 @@ Updated: 2026-12-23
 - Delivery record: GPS-tracked routes and photos of the ad on the street after every run. Response is measured with QR codes, promo codes, vanity URLs or call tracking.
 - Free tool: the Display Studio (https://adsofthecentury.net/display.html) previews your design on the real truck before you book.
 - Free tool: the mobile billboard cost calculator (https://adsofthecentury.net/mobile-billboard-cost.html#planner) adds up starting prices by city and date, on a calendar of local events, for more than 550 cities and towns. A link can open it on a city, e.g. https://adsofthecentury.net/mobile-billboard-cost.html#plan=nashville-tn
+- Price match: show AOTC a written quote or invoice from another mobile LED billboard company, dated within the last 30 days, for a comparable campaign, and AOTC will beat the price or, at the very least, match it. AOTC confirms each match in writing before booking, subject to availability. Details: https://adsofthecentury.net/mobile-billboard-cost.html#price-match
 - Clients see their truck live in the Golden Ticket route room.
 - Cities where AOTC, LLC has run its own campaigns: Chicago (the Loop, Wrigleyville, River North, Chinatown, Fulton Market, Grant Park), Bedford Park, IL; Hammond, Whiting and East Chicago, IN; the I-94 corridor in Northwest Indiana; Michigan City, IN; and New Buffalo, MI.
 - As seen on: WGN-TV, NBC 5 Chicago, ABC7 Chicago, FOX 32 Chicago, Telemundo Chicago, The Times of Northwest Indiana (nwi.com).
@@ -179,13 +180,16 @@ You tell AOTC your goal, audience, city and dates. AOTC plans a route and schedu
 AOTC, LLC (Ads of the Century) plans and runs mobile digital billboard truck campaigns across the U.S. from its home base in Chicago, with market pages for more than 60 cities and metros and campaigns across the lower 48. Campaigns are rotational, with no competing brand in your rotation, every route is GPS-tracked, and you get photos after each run. See every market.
 
 ### How is mobile billboard advertising different from a fixed billboard?
-A fixed billboard waits in one spot and is usually sold by the month. A mobile billboard goes where your audience is, can change location and message by time of day, can run for a single day, and with AOTC is never shared with another advertiser on a standard booking. Compared with social video, it can't be skipped, blocked or scrolled past. More in mobile billboard vs. billboard.
+A fixed billboard waits in one spot and is usually sold by the month. A mobile billboard goes where your audience is, can change location and message by time of day, can run for a single day, and with AOTC is never shared with a competitor. Compared with social video, it can't be skipped, blocked or scrolled past. More in mobile billboard vs. billboard.
 
 ### What kinds of businesses and organizations use mobile billboards?
 Almost every kind: national restaurant brands, retailers, radio stations, real estate agents, industrial B2B companies, auto shops, nonprofits, labor unions, campaigns, entertainers and festivals. What they have in common is a moment they needed people to notice. See where the team has run campaigns.
 
 ### How much does a mobile billboard cost?
 It depends on how many hours and days you run, how much of the city the route covers, the market and the creative you need. Published industry rate guides put LED billboard trucks at roughly $1,200 to $3,600 per truck per day, usually with a minimum of about four hours. AOTC's own starting prices are on the mobile billboard cost page. AOTC quotes include route planning and creative, and AOTC campaigns benchmark at about a $4–7 CPM (cost per 1,000 impressions), compared with $10–30 for social video. Text (773) 708-1400 for your dates.
+
+### Does AOTC price match mobile billboard quotes?
+Yes. Show us a written quote or invoice from another mobile LED billboard company for a comparable campaign and AOTC will beat the price or, at the very least, match it. It needs to be from the last 30 days and cover the same market, dates, hours, screens and share of the loop. AOTC reviews each one and confirms the match in writing before you book, subject to availability.
 
 ### Do mobile billboards charge by the hour?
 Many do, usually with a minimum of about four hours. Ask whether driving to the start of the route counts as billable time, and whether route planning and creative are included.

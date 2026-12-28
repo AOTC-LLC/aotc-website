@@ -19,15 +19,16 @@
 <meta name="twitter:description" content="Upload your side, rear and front designs, then turn the AOTC LED billboard truck all the way around to see all four screens. Free, no account.">
 <meta name="twitter:image" content="https://adsofthecentury.net/assets/t360/share.jpg">
 <link rel="icon" type="image/gif" href="aotc_final.gif">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Big+Shoulders+Display:wght@600;700;800&amp;family=Barlow+Condensed:wght@600;700;800;900&amp;family=Barlow:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap">
 <link rel="stylesheet" href="assets/pages.css">
 <link rel="stylesheet" href="assets/ticket.css">
 <link rel="stylesheet" href="assets/nav.css">
 <link rel="stylesheet" href="assets/road.css">
 <link rel="stylesheet" href="assets/cursor.css">
 <link rel="stylesheet" href="assets/studio.css">
+<link rel="stylesheet" href="assets/studio-attract.css">
+<link rel="preload" href="assets/fonts/aotc-script.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/aotc-text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/look.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
  {"@type":["Organization","AdvertisingAgency"],"@id":"https://adsofthecentury.net/#business","name":"AOTC, LLC","alternateName":"Ads of the Century","url":"https://adsofthecentury.net/","logo":{"@type":"ImageObject","@id":"https://adsofthecentury.net/#logo","url":"https://adsofthecentury.net/aotc_final.gif","caption":"AOTC, LLC (Ads of the Century)"},"telephone":"+1-773-708-1400","address":{"@type":"PostalAddress","addressLocality":"Chicago","addressRegion":"IL","addressCountry":"US"}},
@@ -128,32 +129,29 @@
       </div>
 
       <div class="st-pane on" id="paneUpload" role="tabpanel" aria-labelledby="tabUpload">
+        <div class="sa-guide" aria-live="polite"><p class="sa-ask">Start with the sides.</p><p class="sa-say">One photo, video or logo fills the whole truck.</p></div>
         <div class="st-slot st-slot--main" data-slot="side">
           <div class="st-slot-h"><b>Side screens</b><small>Both sides &middot; 1920 &times; 1029</small></div>
-          <div class="st-upload" role="button" tabindex="0" data-drop aria-label="Upload your side screen design">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l5 5h-3v6h-4V8H7l5-5zm-8 13h2v3h12v-3h2v5H4v-5z"/></svg>
-            <b>Drop your design here</b>
-            <span>or <u>browse your files</u> &middot; image or video</span>
-          </div>
-          <div class="st-file" hidden></div>
+          <div class="st-upload sa-card" role="button" tabindex="0" data-drop><span class="sa-pic"><img src="assets/t360/card-side.jpg" alt="" width="570" height="362"></span><span class="sa-lb"><b><i aria-hidden="true">1</i>Sides</b><small>The biggest screens, on both sides.</small><span class="sa-key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span>Upload <i>side ad</i></span></span></span></div>
+            <div class="st-file" hidden></div>
           <p class="st-hint"></p>
           <input type="file" accept="image/*,video/*" hidden>
         </div>
-        <p class="st-cap">Optional &middot; until you add them, the back and front show your side design</p>
         <div class="st-opt">
           <div class="st-slot" data-slot="rear">
-            <div class="st-upload sm" role="button" tabindex="0" data-drop aria-label="Upload your back screen design"><b>+ Back screen</b><span>1080 &times; 1014</span></div>
+            <div class="st-upload sm sa-card" role="button" tabindex="0" data-drop><span class="sa-pic"><img src="assets/t360/card-rear.jpg" alt="" width="570" height="362"></span><span class="sa-lb"><b><i aria-hidden="true">2</i>Rear</b><small>Seen by every driver behind the truck.</small><span class="sa-key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span>Upload <i>rear ad</i></span></span></span></div>
             <div class="st-file" hidden></div>
             <p class="st-hint"></p>
             <input type="file" accept="image/*,video/*" hidden>
           </div>
           <div class="st-slot" data-slot="front">
-            <div class="st-upload sm" role="button" tabindex="0" data-drop aria-label="Upload your front screen design"><b>+ Front screen</b><span>1280 &times; 641</span></div>
+            <div class="st-upload sm sa-card" role="button" tabindex="0" data-drop><span class="sa-pic"><img src="assets/t360/card-front.jpg" alt="" width="570" height="362"></span><span class="sa-lb"><b><i aria-hidden="true">3</i>Front</b><small>Seen by oncoming traffic, above the cab.</small><span class="sa-key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span>Upload <i>front ad</i></span></span></span></div>
             <div class="st-file" hidden></div>
             <p class="st-hint"></p>
             <input type="file" accept="image/*,video/*" hidden>
           </div>
         </div>
+        <p class="st-cap">Sides 1920 &times; 1029 &middot; Rear 1080 &times; 1014 &middot; Front 1280 &times; 641</p>
       </div>
 
       <div class="st-pane" id="paneCreate" role="tabpanel" aria-labelledby="tabCreate">
@@ -313,6 +311,8 @@
 <script src="assets/cursor.js" defer></script>
 <script src="assets/studio-render.js" defer></script>
 <script src="assets/studio-scene.js" defer></script>
+<script src="assets/studio-attract.js" defer></script>
 <script src="assets/studio.js" defer></script>
+<script src="assets/look.js" defer></script>
 </body>
 </html>

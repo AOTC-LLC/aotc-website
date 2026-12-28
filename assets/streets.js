@@ -17,7 +17,7 @@
     }
     function draw() {
       base = document.createElement("canvas"); base.width = cv.width; base.height = cv.height; var c = base.getContext("2d"), phone = box.clientWidth < 520, z = phone ? 1.75 : 1.15; c.scale(k, k); c.lineJoin = c.lineCap = "round";
-      c.fillStyle = "#041326"; c.fillRect(0, 0, D.w, D.h); c.fillStyle = c.strokeStyle = "#1a1d25"; c.lineWidth = 2; D.land.forEach(function (p) { trace(c, p); c.fill(); c.stroke(); });
+      c.fillStyle = "#041326"; c.fillRect(0, 0, D.w, D.h); c.fillStyle = c.strokeStyle = "#1a1d25"; c.lineWidth = 2; D.land.forEach(function (p) { trace(c, p); c.fill(); c.stroke(); }); if (D.water) { c.fillStyle = "#0a2038"; D.water.forEach(function (p) { trace(c, p); c.fill(); }); }
       c.strokeStyle = "rgba(255,255,255,.09)"; c.lineWidth = z; D.base.forEach(function (p) { trace(c, p); c.stroke(); });
       c.globalAlpha = on.length ? .42 : 1; D.s.slice().reverse().forEach(function (s) { s.p.forEach(function (q) { trace(c, q[1]); c.strokeStyle = tone(q[0]); c.lineWidth = thick(q[0]) * z; c.stroke(); }); }); c.globalAlpha = 1;
       on.forEach(function (n) { var s = street(n); if (!s) return; [["rgba(255,21,32,.35)", 15], ["#ff1520", 7], ["#fff", 2]].forEach(function (g) { c.strokeStyle = g[0]; c.lineWidth = g[1] * z; s.p.forEach(function (q) { trace(c, q[1]); c.stroke(); }); }); });
