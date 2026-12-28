@@ -16,8 +16,8 @@
 .ldt li button:hover{background:rgba(255,255,255,.05)}
 .ldt li button[aria-pressed=true]{border-left-color:#ff2b3a;background:rgba(255,255,255,.08)}
 .ldt li button:focus-visible{outline:3px solid #7db4ff;outline-offset:-3px}
-#led-truck .src-n{margin-top:16px}#led-truck .src-n a{color:#ff7f88;text-decoration:underline;text-underline-offset:3px}
-main section#led-truck.blk{overflow:clip}
+.ldt~.src-n{margin-top:16px}.blk.dark .ldt~.src-n a{color:#ff7f88;text-decoration:underline;text-underline-offset:3px}
+main section:is(#led-truck,#display-truck).blk{overflow:clip}
 @media(max-width:1000px){.ldt{display:flex;flex-direction:column;overflow:visible}.ldt.js .ldt-l{display:contents}.ldt-s{order:-2;position:sticky;top:64px;z-index:2;background:#07080a}.ldt-f{order:-1;margin-top:0}.ldt ul{border-left:0;border-top:1px solid rgba(255,255,255,.14)}.ldt li button{scroll-margin-top:calc(80px + 62vw)}}
 @media(max-width:1000px) and (max-height:620px){.ldt-s{position:relative;top:0}}
 @media(max-width:600px){.ldt-s{aspect-ratio:13/9}.ldt-s canvas{width:131%;height:auto;margin:-1.5% 0 0 -23.5%}.ldt-f{padding:16px}.ldt-f .pc-btn{width:100%;justify-content:center}.ldt li button{padding:15px 16px}}
