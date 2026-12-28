@@ -38,7 +38,7 @@
     if (!still && "IntersectionObserver" in window) new IntersectionObserver(function (e) { a.classList.toggle("live", e[e.length - 1].isIntersecting); }).observe(a);
   }
 
-  /* ───────── Price Match: offered once, then left alone for two weeks; any [data-match] button opens it again ───────── */
+  /* ───────── Price Match: on the homepage it opens on every visit; on other pages it is offered once, then left alone for two weeks. Any [data-match] button opens it ───────── */
   var KEY = "aotc_price_match", REST = 14 * 864e5, box = null, back = null, shownAt = 0;
   function seen() { try { return Date.now() - (+localStorage.getItem(KEY) || 0) < REST; } catch (e) { return true; } }
   function remember() { try { localStorage.setItem(KEY, Date.now()); } catch (e) {} }
@@ -77,14 +77,21 @@
   doc.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest("[data-match]"); if (t) { e.preventDefault(); open(); } });
 
   /* when: after a real look at the page, never on top of something the visitor is doing */
-  if (!seen() && !/disclosures|404/.test(location.pathname) && location.hash !== "#book") {
+  var home = doc.body.hasAttribute("data-home");
+  if (home || (!seen() && !/disclosures|404/.test(location.pathname) && location.hash !== "#book")) {
     var born = Date.now(), last = 0, play = 0, top = 0, wait = null;
     ["pointerdown", "pointerup", "keydown"].forEach(function (n) { addEventListener(n, function (e) { last = Date.now(); if (e.target.closest && e.target.closest("#studio,.wall,.hx,.cw,.stm,.evx,.plw,.pw,#planner,form")) play = last; }, { passive: true, capture: true }); });
     addEventListener("scroll", function () { top = Math.max(top, scrollY / Math.max(1, doc.documentElement.scrollHeight - innerHeight)); }, { passive: true });
     var busy = function () {
       var c = $("#aotc-cookie"), n = doc.activeElement;
-      return (n && /input|textarea|select/i.test(n.tagName)) || doc.documentElement.style.overflow === "hidden" || doc.body.style.overflow === "hidden" || $(".bk.on,.dlg.on,.sn-open,.st-modal.on") || (c && c.classList.contains("show") && Date.now() - born < 45000) || Date.now() - last < 3500 || Date.now() - play < 20000 || doc.hidden;
+      return (n && /input|textarea|select/i.test(n.tagName)) || doc.documentElement.style.overflow === "hidden" || doc.body.style.overflow === "hidden" || $(".bk.on,.bk.sent,.dlg.on,.sn-open,.st-modal.on") || (!home && c && c.classList.contains("show") && Date.now() - born < 45000) || Date.now() - last < (home ? 900 : 3500) || Date.now() - play < 20000 || doc.hidden;
     };
-    wait = setInterval(function () { if (shownAt || seen()) return clearInterval(wait); var age = Date.now() - born; if ((age > 14000 || (age > 7000 && top > .22)) && !busy()) { clearInterval(wait); open(); } }, 700);
+    var watch = function () {
+      clearInterval(wait); born = Date.now(); shownAt = 0;
+      wait = setInterval(function () { if (shownAt || (!home && seen())) return clearInterval(wait); var age = Date.now() - born; if ((home ? age > 2500 : age > 14000 || (age > 7000 && top > .22)) && !busy()) { clearInterval(wait); open(); } }, home ? 300 : 700);
+    };
+    watch();
+    /* the Back button can bring the homepage back without loading it again: that is a visit too */
+    if (home) addEventListener("pageshow", function (e) { if (e.persisted) watch(); });
   }
 })();
