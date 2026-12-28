@@ -1,4 +1,4 @@
-/* Homepage: the TVs change channel, and the client fleet drives by.
+/* Homepage: the "As seen on" screens glide past, and the client fleet drives by.
    Drag, swipe, use the arrow keys or scroll the page: the trucks roll exactly as far as you move them, the wheels turn that
    far, and the exhaust smokes with the throttle. Left alone, the fleet cruises. Runs only while it is on screen. */
 (function () {
@@ -9,12 +9,39 @@
   w.classList.add("js");
 
   /* ---------- as seen on ---------- */
-  var tvs = all(".tv"), ch = -1, clock = 0;
-  function tune() { if (document.hidden) return; if (ch >= 0) tvs[ch].classList.remove("on"); ch = (ch + 1) % tvs.length; tvs[ch].classList.add("on"); }
-  new IntersectionObserver(function (e) { clearInterval(clock); if (!e[e.length - 1].isIntersecting) return; w.classList.add("lit"); if (ch < 0) setTimeout(tune, 1100); clock = setInterval(tune, 2700); }, { threshold: .3 }).observe($(".tvs"));
+  (function () {
+    var box = $(".seen"), list = $(".tvs"), stop = $(".seen-head .fl-stop"), one = all(".tv"), tvs = one.slice(), W = 0, P = 0, step = 0, x = 0, v = 0, parked = false, held = false, going = 0, last = 0, raf = 0, id = null, at = 0, lit = null;
+    function size() {
+      var f = step ? x / step : 0; W = box.clientWidth; P = one[0].offsetWidth; step = P * .87; x = f * step;
+      while (tvs.length * step < W + P * 2.2) one.forEach(function (t) { t = t.cloneNode(true); t.setAttribute("aria-hidden", "true"); t.classList.remove("on"); list.appendChild(t); tvs.push(t); });   // enough screens to fill a wide window
+    }
+    function place() {
+      var loop = tvs.length * step, near = 1e9, mid = null;
+      tvs.forEach(function (t, i) {
+        var d = ((i * step + x + loop / 2) % loop + loop) % loop - loop / 2, q = d / (step * .9), g = Math.exp(-q * q), e = Math.sqrt(1 - Math.exp(-q * q * (1.2732 + .147 * q * q) / (1 + .147 * q * q)));   // e keeps the gaps even while the middle one grows
+        t.style.transform = "translate3d(" + (d + P * .16 * (q < 0 ? -e : e)).toFixed(2) + "px,0,0) scale(" + (.8 + .2 * g).toFixed(4) + ")"; t.style.setProperty("--dim", (.1 * (1 - g)).toFixed(3));
+        if (Math.abs(d) < near) { near = Math.abs(d); mid = t; }
+      });
+      if (mid !== lit && near < step * .3) { if (lit) lit.classList.remove("on"); lit = mid; lit.classList.add("on"); }
+    }
+    function glide(now) {
+      raf = requestAnimationFrame(glide); var dt = Math.min(.05, (now - last) / 1000); last = now; if (dt <= 0) return;
+      if (held) { var d = going; going = 0; x += d; v += (d / dt - v) * Math.min(1, dt * 14); } else { v += ((parked ? 0 : P * .3) - v) * (1 - Math.exp(-dt / .8)); x += v * dt; }
+      place();
+    }
+    box.addEventListener("pointerdown", function (e) { if (e.button) return; id = e.pointerId; at = e.clientX; going = 0; held = true; box.classList.add("held"); try { box.setPointerCapture(id); } catch (x) {} });
+    box.addEventListener("pointermove", function (e) { if (e.pointerId !== id) return; going += (e.clientX - at) * .86; at = e.clientX; });
+    function drop(e) { if (e.pointerId !== id) return; id = null; held = false; box.classList.remove("held"); v = Math.max(-P * 7, Math.min(P * 7, v)); }
+    box.addEventListener("pointerup", drop); box.addEventListener("pointercancel", drop); box.addEventListener("dragstart", function (e) { e.preventDefault(); });
+    box.addEventListener("wheel", function (e) { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); v = Math.max(-P * 6, Math.min(P * 6, v - e.deltaX * 5)); }, { passive: false });
+    box.addEventListener("keydown", function (e) { var k = e.key === "ArrowRight" ? -1 : e.key === "ArrowLeft" ? 1 : 0; if (!k || e.target !== box) return; e.preventDefault(); v = k * step * 1.6; });
+    stop.addEventListener("click", function () { parked = !parked; stop.classList.toggle("off", parked); stop.setAttribute("aria-label", parked ? "Start the screens" : "Stop the screens"); });
+    size(); place(); addEventListener("resize", function () { size(); place(); });
+    new IntersectionObserver(function (e) { var on = e[e.length - 1].isIntersecting; cancelAnimationFrame(raf); raf = 0; if (!on) return; w.classList.add("lit"); size(); last = performance.now(); raf = requestAnimationFrame(glide); }, { threshold: .2 }).observe(box);
+  })();
 
   /* ---------- the fleet ---------- */
-  var box = $(".fleet"), stop = $(".fl-stop"), cv = $(".fl-smoke"), g = cv.getContext("2d"), rigs = all(".rig").map(function (el) { return { el: el, wh: all(".fl-w", el), on: false, x: 0 }; });
+  var box = $(".fleet"), stop = $(".fl-head .fl-stop"), cv = $(".fl-smoke"), g = cv.getContext("2d"), rigs = all(".rig").map(function (el) { return { el: el, wh: all(".fl-w", el), on: false, x: 0 }; });
   var W = 0, H = 0, T = 0, step = 0, lead = 0, dpr = 1, x = 0, v = 0, cruise = 0, parked = false, held = false, going = 0, last = 0, raf = 0, began = 0, puffs = [], was = 0;
   function size() {
     var f = step ? x / step : 0; W = box.clientWidth; H = box.clientHeight; T = parseFloat(getComputedStyle(rigs[0].el).width) || box.clientHeight / .735; if (!(T > 50)) T = H / .735;
