@@ -66,7 +66,12 @@
     var a = $(".cp-more"), more = m && l.length > 5, u = m && m[2] ? m[2] + "#events" : pg; a.hidden = !u; if (u) { a.href = u; a.textContent = more ? "See the rest on the " + m[1] + " calendar" : m ? "See the full " + m[1] + " calendar" : "See " + town[0] + "'s 2027 dates"; }
   }
 
-  /* the receipt, the board next to it, and the break-even */
+  /* the big billboards near this town: its own reading, or its market's */
+  var bk = "avg";
+  function bigs() { var b = D.big && (D.big[town[4]] || D.big[town[3]] || D.big[slug([town[0], ""]).replace(/-$/, "")]); return b ? { n: b[0], big: [b[1], b[2]], dig: b[3] ? [b[3], b[4]] : null } : null; }
+  function days(r, k, w) { var a = Math.floor(r[0] / RATE[k]), z = Math.floor(r[1] / RATE[k]); return z < 1 ? "" : (a === z ? z : a < 1 ? "up to " + z : a + " to " + z) + " " + w + (z === 1 ? "" : "s"); }
+
+  /* the receipt, the billboard next to it, and the break-even */
   function sum() {
     var t = total(), n = chosen().length, l = $(".rc-l"), ev = chosen().filter(count).length, name = town[0] + ", " + town[1], board = town[2];
     put(".rc-c", name); $(".rc-x").hidden = !example; l.textContent = "";
@@ -75,11 +80,16 @@
     put(".rc-t span", n ? plural(n, "day") : "Total"); put(".rc-t b", n ? "from " + money(t) : "$0");
     put(".rc-n", ev && market() ? (ev === n ? (n === 1 ? "That's an event day" : "All " + n + " are event days") : ev === 1 ? "One is an event day" : ev + " are event days") + ", when trucks are in demand and the price can be higher." : "A starting price, not a quote.");
     var send = $(".cp-send"); send.disabled = !n; send.setAttribute("data-book", "Cost planner: " + name); send.setAttribute("data-dates", chosen().map(function (d) { return nice(d).replace(",", ""); }).join(", ") + (n ? ", " + chosen()[n - 1].slice(0, 4) : ""));
-    put(".vs-p", n ? "from " + money(t) : "$0"); put(".vs-w", n ? "for " + plural(n, "day") + " in " + town[0] : "Tap your days above"); put(".vs-q", money(board)); put(".vs-z", "for four weeks in " + town[0]);
+    put(".vs-p", n ? "from " + money(t) : "$0"); put(".vs-w", n ? "for " + plural(n, "day") + " in " + town[0] : "Tap your days above"); 
+    var g = bigs(), r = g && g[bk], sel = $(".vs-sel"); sel.hidden = !g; $('.vs-sel [data-k="dig"]').hidden = !(g && g.dig);
+    $$(".vs-sel button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.k === (r ? bk : "avg") ? "true" : "false"); });
+    $(".vs").classList.toggle("bg", !!r); $(".vs").classList.toggle("dg", !!r && bk === "dig");
+    put(".vs-bn", !r ? "Average billboard" : bk === "dig" ? "Big digital billboard" : "Big highway billboard"); put(".vs-q", r ? money(r[0]) + " to " + money(r[1]) : money(board)); put(".vs-z", "for four weeks " + (r ? "near " + g.n : "in " + town[0]));
     var xs = chosen("x").length, ss = chosen("s").length; $(".vs").classList.toggle("x", xs && !ss ? true : ss && !xs ? false : mode === "x"); put(".vs-fl", n ? plural(n, "day") + (n > 1 ? ", the ones you pick" : ", the one you pick") : "Only the days you want");
     var sd = Math.floor(board / RATE.s), xd = Math.floor(board / RATE.x);
-    put(".bd-s", (sd > 2 ? "The price of that one board would start " + plural(sd, "slot day") + (xd ? " or " + plural(xd, "exclusive day") : "") + " on the truck, with three displays going where the people are." : "Boards cost less in " + town[0] + " because they stay on one road. Your truck days put three displays in front of the crowd you pick.") + (D.note[slug(town)] ? " " + D.note[slug(town)] : ""));
-    $(".bd-u").href = "https://www.alluvitmedia.com/billboard-advertising/" + town[1].toLowerCase() + "/" + (town[5] || slug([town[0], ""]).replace(/-$/, "")) + ".php";
+    put(".bd-s", r ? "Four weeks on one " + (bk === "dig" ? "big digital billboard" : "big highway billboard") + " near " + g.n + " costs as much as " + days(r, "s", "slot day") + (days(r, "x", "exclusive day") ? ", or " + days(r, "x", "exclusive day") : "") + ", at our starting prices." : (sd > 2 ? "The price of that one billboard would start " + plural(sd, "slot day") + (xd ? " or " + plural(xd, "exclusive day") : "") + " on the truck, with three displays going where the people are." : "Billboards cost less in " + town[0] + " because they stay on one road. Your truck days put three displays in front of the crowd you pick.") + (D.note[slug(town)] ? " " + D.note[slug(town)] : "") + (g ? " A big highway billboard near " + g.n + " typically runs " + money(g.big[0]) + " to " + money(g.big[1]) + "." : ""));
+    put(".bd-w", r ? "That's the typical range within 10 miles for the 14 × 48 ft class, from" : "The billboard price is the local average in"); put(".bd-u", r ? "Alluvit Media's calculator" : "Alluvit Media's index");
+    $(".bd-u").href = r ? "https://www.alluvitmedia.com/billboard-calculator.php" : "https://www.alluvitmedia.com/billboard-advertising/" + town[1].toLowerCase() + "/" + (town[5] || slug([town[0], ""]).replace(/-$/, "")) + ".php";
     var v = +$(".be-v").value || 0; if (v < 1) { put(".be-n", "?"); put(".be-t", "Type the price of one sale above"); put(".be-m", ""); $$(".be-x button").forEach(function (b) { b.setAttribute("aria-pressed", "false"); }); return; }
     var c = Math.ceil(t / v), pd = Math.ceil(c / (n || 1)); put(".be-n", n ? c.toLocaleString("en-US") : "0"); put(".be-t", (c === 1 && n ? "sale" : "sales") + " at " + money(v) + (c === 1 && n ? " covers" : " cover") + (n ? " your " + plural(n, "truck day") : " your truck days"));
     put(".be-m", !n ? "Pick your days first." : (n > 1 && c > n ? "That's about " + pd.toLocaleString("en-US") + " a day. " : "") + "It counts sales against the starting price of " + money(t) + ", before your own costs.");
@@ -118,6 +128,7 @@
   });
   function go(n) { var m = mon[1] + n; mon = [mon[0] + Math.floor(m / 12), (m + 12) % 12]; if (example) { sample(); } all(); }
   $(".cp-prev").addEventListener("click", function () { go(-1); }); $(".cp-next").addEventListener("click", function () { go(1); });
+  $$(".vs-sel button").forEach(function (b) { b.addEventListener("click", function () { bk = b.dataset.k; sum(); }); });
   $$(".cp-mode button").forEach(function (b) { b.addEventListener("click", function () { mode = b.dataset.m; $$(".cp-mode button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); step = 0; if (example) Object.keys(plan).forEach(function (k) { plan[k] = mode; }); mark(); sum(); truck(); }); });
   $$(".cp-q button").forEach(function (b) { b.addEventListener("click", function () {
     var q = b.dataset.q, d = monthDays().filter(free), w = function (x) { return dt(x).getUTCDay(); }; example = false;

@@ -97,3 +97,12 @@
 .bct.tbl th,.bct.tbl td{padding:11px 9px;font-size:14px}.bct thead th{font-size:12px!important;letter-spacing:0!important;text-transform:none!important}.bct tbody th{white-space:normal!important;font-size:16px!important}.bct .pb{display:none}.bct .pbr{flex-wrap:wrap;gap:0 8px}.bct td:nth-child(2){width:auto}}
 @media (max-width:350px){.cp-c u{font-size:12.5px;left:3px}}
 @media (prefers-reduced-motion:reduce){.cpw *{transition:none!important}}
+/* which billboard the truck stands next to */
+.vs-sel{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.vs-sel[hidden],.vs-sel [hidden]{display:none}.vs-sel button{min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.3);border-radius:4px;background:none;color:#fff;font:600 15px/1.1 var(--fb);cursor:pointer}.vs-sel button:hover{border-color:#fff}.vs-sel button[aria-pressed=true]{background:#fff;color:#0d0d0f;border-color:#fff}
+.vs.bg .vs-q{font-size:26px}.vs-bb{transition:transform .25s;transform-origin:100% 100%}.vs.bg .vs-bb{transform:scale(1.22)}
+.vs:not(.dg) .b-d,.vs.dg .b-p{display:none}
+.bct .bg{white-space:nowrap}.bct td:nth-child(2){width:26%}.bct thead th:nth-child(n+3){width:17%}
+@media (max-width:1060px){.vs.bg .vs-bb{transform:none}}
+@media (max-width:620px){.vs-sel{gap:5px}.vs-sel button{flex:1 1 0;padding:0 6px;font-size:14px}.vs.bg .vs-q{font-size:21px}.bct.tbl :is(th,td){padding:11px 6px}.bct .bg{white-space:normal}.bct .bg span{white-space:nowrap}.bct td:nth-child(2){width:auto}.bct thead th:nth-child(n+3){width:auto}}
+.cp-vs h3+.vs-sel{margin-top:10px}
+@media (max-width:620px){#big~.tbl-wrap .tbl:not(.bct){min-width:0}#big+p+.tbl-wrap .tbl :is(th,td){padding:10px 6px;font-size:13.5px;line-height:1.35;white-space:normal}#big+p+.tbl-wrap .tbl thead th{font-size:12px}}
