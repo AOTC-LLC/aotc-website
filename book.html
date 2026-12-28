@@ -322,11 +322,13 @@
 </style>
 <link rel="stylesheet" href="assets/crm.css" />
 <link rel="stylesheet" href="assets/crm-pro.css" />
+<link rel="stylesheet" href="assets/crm-more.css" />
 </head>
 <body data-mode="exclusive" data-view="signin">
 <div id="crm"></div>
 <header class="top">
   <a class="brand" href="index.html" aria-label="AOTC home" data-site-logo><img src="aotc_final.gif" alt="AOTC" /><div><b>Sales console</b><span>AOTC, Ads of the Century</span></div></a>
+  <div class="qb-t"><b>Quote builder</b><span id="qbFor"></span></div>
   <div class="top-r"><button type="button" class="ghost" id="crmHomeBtn" hidden>&#8249; My home</button><span class="pill staff">Staff only</span><button type="button" class="ghost dark" id="objBtn">If they say&hellip;</button><button type="button" class="ghost" id="reset">Start over</button></div>
 </header>
 
@@ -967,7 +969,7 @@
   }
 
   /* ================= the client's email ================= */
-  function signature() { return ["Best regards,", "", v("fRep") || "The AOTC team", "OOH-Vantage Strategist", "AOTC, LLC · 49 Markets Nationwide", "Direct / Text: (773) 708-1400 | adsofthecentury.net", "Real brands. Real streets."]; }
+  function signature() { return ["Best regards,", "", v("fRep") || "The AOTC team", "OOH-Vantage Strategist", "AOTC, LLC · 49 Markets Nationwide", "Direct / Text: " + (window.AOTCPro && window.AOTCPro.phone ? window.AOTCPro.phone() : "(773) 708-1400") + " | adsofthecentury.net", "Real brands. Real streets."]; }
   var SIG = [];
   function clientEmail(q) {
     SIG = signature();
@@ -1133,7 +1135,20 @@
     rep: function (name) { var r = $("#fRep"); r.value = name; r.readOnly = true; r.title = "Signed in as " + name; $("#snNew").textContent = "Done: back to my home"; save(); },
     reset: function () { reset(); },
     dirty: function () { return dirty(); },
-    sent: function () { return justSent; }
+    sent: function () { return justSent; },
+    /* the call panel (assets/crm-call.js) fills the quote in while the rep talks; a box being typed in is left alone */
+    fill: function (o) {
+      [["fName", "name"], ["fCo", "company"], ["fEmail", "email"], ["fPhone", "phone"], ["fNotes", "notes"]].forEach(function (f) { var el = doc.getElementById(f[0]); if (o[f[1]] != null && el !== doc.activeElement && el.value !== o[f[1]]) el.value = o[f[1]]; });
+      if (o.problem != null) S.goal.problem = o.problem; if (o.audience != null) S.goal.audience = o.audience;
+      if (o.mode && o.mode !== S.mode) setMode(o.mode, "now");
+      if (o.city && S.mode !== "rotational") { if (S.mode === "private") $("#pCity").value = o.city; else addCity(o.city); }
+      if (o.days && o.days.length) { if (S.mode === "private") o.days.forEach(function (k) { S.pv.days[k] = 1; }); else if (S.mode === "exclusive" && S.ex.cities[S.ex.active]) o.days.forEach(function (k) { S.ex.cities[S.ex.active].days[k] = 1; }); }
+      if (o.problem != null || o.audience != null) syncGoal();
+      if (o.mode || o.city || o.days) renderAll(); else renderSide();
+      save();
+    },
+    get: function () { return { name: v("fName"), company: v("fCo"), email: v("fEmail"), phone: v("fPhone"), notes: v("fNotes"), mode: S.mode, problem: S.goal.problem, audience: S.goal.audience, cities: S.ex.cities.map(function (c) { return c.name; }) }; },
+    cities: CITIES, chips: CHIPS
   };
 
   syncGoal(); renderAll(); setMode(S.mode, "now");
@@ -1146,6 +1161,8 @@ window.AOTCStaffGate = function () { location.href = "book.html"; };
 <script src="assets/crm-config.js"></script>
 <script src="assets/crm.js" defer></script>
 <script src="assets/crm-pro.js" defer></script>
+<script src="assets/crm-call.js" defer></script>
+<script src="assets/crm-more.js" defer></script>
 <script src="assets/logo.js" defer></script>
 </body>
 </html>

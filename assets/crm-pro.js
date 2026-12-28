@@ -11,13 +11,16 @@
   var STAGE = { new: "New", trying: "Trying to reach", talking: "Talking", quoted: "Quoted", client: "Client", nurture: "Nurture", lost: "Not a fit" };
   var DEAL = [["new", "Interested", 0.1], ["meeting", "Meeting set", 0.25], ["quote", "Quote sent", 0.5], ["verbal", "Verbal yes", 0.8], ["won", "Booked", 1], ["lost", "Lost", 0]];
   var OUT = { voicemail: "Voicemail", noaccess: "No access", convo: "Real conversation" };
-  function blank() { return { contacts: [], deals: [], tasks: [], notes: [], emails: [], events: [], templates: [], sequences: [], enrolls: [], reps: [], mySet: {}, org: {}, me: null }; }
+  function blank() { return { contacts: [], deals: [], tasks: [], notes: [], emails: [], events: [], templates: [], sequences: [], enrolls: [], reps: [], mySet: {}, org: {}, me: null, meetings: [], calls: [], tickets: [], rules: [], prefs: {}, pages: {}, sheet: "" }; }
+  /* assets/crm-more.js adds its pages, buttons and cards here: views[name](), acts[name](id, button, contact), aside/act(contact, facts) */
+  var X = { views: {}, acts: {}, aside: [], buttons: [], top: [], kinds: {}, find: [], after: [] };
   function $(s, r) { return (r || doc).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); }
   function by(l, id) { for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
   function first(n) { return String(n || "").trim().split(/\s+/)[0]; }
   function nm(c) { return c.name || c.company || c.email || "No name"; }
   function plural(n, w) { return n + " " + w + (n === 1 ? "" : /[^aeiou]y$/.test(w) ? "" : "s"); }
+  function long(s) { s = Math.round(s); return s < 60 ? s + " seconds" : Math.floor(s / 60) + " min" + (s % 60 && s < 600 ? " " + s % 60 + " s" : ""); }
   function pct(a, b) { return b ? Math.round(a / b * 100) + "%" : "–"; }
   function today0() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
   function ago(ms) { var s = (Date.now() - ms) / 1000; return s < 90 ? "just now" : s < 3600 ? Math.round(s / 60) + " min ago" : s < 86400 ? plural(Math.round(s / 3600), "hour") + " ago" : s < 86400 * 7 ? plural(Math.max(1, Math.round((today0() + DAY - ms) / DAY - 0.5)), "day") + " ago" : dy(ms); }
@@ -31,7 +34,7 @@
   function call(action, data) {
     var req = Object.assign({ action: action, token: K.state.token || "" }, data || {}), p;
     if (K.DEMO) {
-      boxReady = boxReady || K.loadScript(K.ROOT + "dev/sales-crm/box-mock.js").then(function () { return K.loadScript(K.ROOT + "dev/sales-crm/Box.js"); }).then(function () { window.BOX_SEED && window.BOX_SEED(); });
+      boxReady = boxReady || K.loadScript(K.ROOT + "dev/sales-crm/box-mock.js").then(function () { return K.loadScript(K.ROOT + "dev/sales-crm/Box.js"); }).then(function () { return K.loadScript(K.ROOT + "dev/sales-crm/Plus.js"); }).then(function () { window.BOX_SEED && window.BOX_SEED(); });
       p = boxReady.then(function () { return new Promise(function (ok) { setTimeout(function () { ok(JSON.parse(JSON.stringify(window.bxHandle_(req)))); }, 160); }); });
     } else p = fetch(URL_, { method: "POST", body: JSON.stringify(req) }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
     return p.then(function (j) { return j || { ok: false, error: "No answer." }; }, function () { return { ok: false, net: true, error: "Couldn’t reach the CRM. Check the connection and try again." }; });
@@ -43,7 +46,7 @@
       if (t && t.isConnected) { t.disabled = false; t.innerHTML = t.dataset.was; }
       if (!j.ok) { var er = $("#pErr"); if (er) er.textContent = j.error; else toast(j.error || "That didn’t save. Try again.", 7000); }
       put(D.contacts, j.contact); put(D.deals, j.deal); put(D.tasks, j.task); put(D.notes, j.note); put(D.emails, j.email); put(D.templates, j.tpl); put(D.sequences, j.seq); put(D.enrolls, j.enroll);
-      (j.enrolls || []).forEach(function (e) { put(D.enrolls, e); }); (j.contacts || []).forEach(function (c) { put(D.contacts, c); });
+      (j.enrolls || []).forEach(function (e) { put(D.enrolls, e); }); (j.contacts || []).forEach(function (c) { put(D.contacts, c); }); (j.tasks || []).forEach(function (r) { put(D.tasks, r); }); (j.emails || []).forEach(function (r) { put(D.emails, r); }); put(D.meetings, j.meeting); put(D.calls, j.call); put(D.tickets, j.ticket); put(D.rules, j.rule); if (j.prefs) D.prefs = j.prefs;
       if (j.mySet) D.mySet = j.mySet; if (j.org) D.org = j.org;
       if (j.client) { var c = by(D.contacts, j.client); if (c) c.stage = "client"; }
       index(); if (j.ok && done) done(j); if (j.ok || j.email) paintAll();
@@ -70,15 +73,18 @@
   /* ================= everything known about one contact ================= */
   function index() {
     IX = {}; var pid = {};
-    D.contacts.forEach(function (c) { IX[c.id] = { calls: [], quotes: [], emails: [], notes: [], tasks: [], deals: [], enrolls: [], events: [] }; String(c.pids || "").split(",").forEach(function (p) { if (p) pid[p] = c.id; }); });
+    D.contacts.forEach(function (c) { IX[c.id] = { calls: [], quotes: [], emails: [], notes: [], tasks: [], deals: [], enrolls: [], events: [], meetings: [], tickets: [] }; String(c.pids || "").split(",").forEach(function (p) { if (p) pid[p] = c.id; }); });
     pros().forEach(function (p) { var x = IX[pid[p.id]]; if (!x) return; x.pro = x.pro && x.pro.lastTs > p.lastTs ? x.pro : p; x.calls = x.calls.concat(p.calls); x.quotes = x.quotes.concat(p.quotes); });
-    ["emails", "notes", "tasks", "deals", "enrolls", "events"].forEach(function (k) { D[k].forEach(function (r) { if (!r.gone && IX[r.contactId]) IX[r.contactId][k].push(r); }); });
+    ["emails", "notes", "tasks", "deals", "enrolls", "events", "meetings", "tickets"].forEach(function (k) { D[k].forEach(function (r) { if (!r.gone && IX[r.contactId]) IX[r.contactId][k].push(r); }); });
+    /* calls made with the call panel: the length goes on the call-log entry; the ones the call log doesn't keep (calls to us, the admin's) count here */
+    D.calls.forEach(function (k) { var x = IX[k.contactId], m; if (k.gone || !x) return; m = k.ref && x.calls.filter(function (q) { return q.id === k.ref; })[0]; if (m) { m.secs = k.secs; m.via = k.via; m.full = k.text; } else if (k.outcome && k.outcome !== "none" && k.outcome !== "notmade") x.calls.push({ id: k.id, ts: k.ts, type: k.via === "in" ? "incoming" : "followup", outcome: k.outcome, notes: k.text, secs: k.secs, via: k.via }); });
     D.contacts.forEach(function (c) { facts(c); });
   }
   function facts(c) {
     var x = IX[c.id], now = Date.now(), sent = x.emails.filter(function (e) { return e.status === "sent"; }), last = function (l, k) { return l.reduce(function (m, r) { return Math.max(m, +r[k] || 0); }, 0); };
     x.sent = sent; x.convos = x.calls.filter(function (q) { return q.outcome === "convo"; }).length; x.lastCall = last(x.calls, "ts"); x.lastSent = last(sent, "sentAt"); x.lastOpen = last(sent, "lastOpen"); x.lastClick = last(sent, "lastClick");
     x.opens = sent.reduce(function (n, e) { return n + (e.opens || 0); }, 0); x.replies = x.notes.filter(function (n) { return n.kind === "reply"; }); x.lastReply = last(x.replies, "ts"); x.meet = last(x.notes.filter(function (n) { return n.kind === "meeting"; }), "ts");
+    x.came = x.notes.filter(function (n) { return CAME[n.kind]; }).sort(function (a, b) { return b.ts - a.ts; })[0] || null;
     x.open = x.deals.filter(function (d) { return d.stage !== "won" && d.stage !== "lost"; }); x.won = x.deals.filter(function (d) { return d.stage === "won"; }); x.active = x.enrolls.filter(function (e) { return e.status === "active"; })[0] || null;
     x.due = x.tasks.filter(function (t) { return !t.done; }).sort(function (a, b) { return a.due - b.due; }); x.follow = x.pro && x.pro.status === "followup" && !x.pro.quotes.length ? x.pro.followUpAt : 0;
     x.last = Math.max(x.lastCall, x.lastSent, x.lastOpen, x.lastReply, last(x.notes, "ts"), last(x.quotes, "ts"), 0) || c.ts;
@@ -90,9 +96,12 @@
     x.score = Math.max(0, Math.min(100, s)); x.why = why; x.heat = x.score >= 60 ? "hot" : x.score >= 30 ? "warm" : "cold"; x.next = nextFor(c, x);
     return x;
   }
+  /* things they did that need an answer from us: a form on the website, a yes on a quote, a call or text to Google Voice */
+  var CAME = { lead: "Filled in the form on the website", yes: "Said yes to the quote", voicemail: "Left you a voicemail", missed: "Called and you missed it", textin: "Texted you" };
   /* the one thing to do next with someone; the first rule that fits wins. p = how urgent (lower goes first) */
   function nextFor(c, x) {
     var now = Date.now(), f = esc(first(c.name) || c.company), id = c.id, touched = Math.max(x.lastCall, x.lastSent), q = x.open.filter(function (d) { return d.stage === "quote"; })[0], t = x.due[0];
+    if (x.came && x.came.ts > touched) return { p: 1, k: x.came.kind === "yes" ? "deal" : x.came.kind === "lead" ? "note" : "call", t: ({ lead: "New website lead: call ", yes: "They said yes: call " }[x.came.kind] || "Call back ") + f, w: CAME[x.came.kind] + " " + ago(x.came.ts), b: c.phone ? btn("call:" + id, "Call", "p", "call") : btn("mail:" + id, "Email", "p", "mail") };
     if (c.stage === "lost") return null;
     if (x.lastReply && x.lastReply > touched) return { p: 1, k: "reply", t: "Answer " + f, w: "Replied " + ago(x.lastReply), b: btn("answer:" + id, "Reply", "p", "reply") };
     if (x.lastOpen > now - DAY && x.lastOpen > x.lastCall && c.phone) return { p: 2, k: "eye", t: "Call " + f + " while it’s fresh", w: (x.lastClick > now - DAY ? "Clicked your link " + ago(x.lastClick) : "Opened your email " + ago(x.lastOpen)), b: btn("call:" + id, "Call", "p", "call") };
@@ -122,25 +131,41 @@
   function mineOf(l) { return l.filter(function (r) { return !r.gone && (!V.rep || r.ownerId === V.rep); }); }
 
   /* ================= the frame: menu, search, bell ================= */
-  var MENU = [["today", "Today", 0], ["contacts", "Contacts", 0], ["deals", "Deals", 1], ["emails", "Emails", 1], ["sequences", "Sequences", 1], ["templates", "Templates", 1], ["tasks", "Tasks", 1], ["reports", "Reports", 0], ["settings", "Settings", 1]];
+  var MENU = [["today", "Today", 0], ["contacts", "Contacts", 0], ["companies", "Companies", 0], ["deals", "Deals", 1], ["quote", "Quote builder", 0], ["emails", "Emails", 1], ["sequences", "Sequences", 1], ["tasks", "Tasks", 1], ["reports", "Reports", 0]];
+  var MORE = [["meetings", "Meetings", 1, "meet", "Booked, held and missed, and your booking page"], ["templates", "Library", 1, "note", "Emails, snippets, texts, playbooks and tracked links"], ["rules", "Automations", 1, "seq", "When this happens, do that by itself"], ["care", "Client care", 1, "reply", "Issues, ratings and who’s ready to rebook"], ["tidy", "Clean up", 1, "task", "Duplicates and removed records"], ["settings", "Settings", 1, "bell", "Your number, alerts, signature and booking page"]];
+  function menuOn(m) { return (ON || !m[2]) && (m[0] === "quote" || X.views[m[0]] || own(m[0])); }
+  function own(k) { return { today: 1, contacts: 1, deals: 1, emails: 1, sequences: 1, templates: 1, tasks: 1, reports: 1, settings: 1 }[k]; }
+  function here(k) { return V.name === k || (k === "contacts" && V.name === "contact") || (k === "companies" && V.name === "company"); }
   function frame() {
-    var h = $("#proNav"); if (!h) return;
-    var waiting = queue().filter(function (r) { return r.n.p <= 4; }).length;
-    h.innerHTML = '<div class="pn-tabs" role="navigation" aria-label="Sales CRM">' + MENU.filter(function (m) { return ON || !m[2]; }).map(function (m) { return '<button type="button" data-go="' + m[0] + '"' + (V.name === m[0] || (m[0] === "contacts" && V.name === "contact") ? ' class="on" aria-current="page"' : "") + ">" + (m[0] === "today" && K.state.admin ? "Team today" : m[1]) + (m[0] === "today" && waiting ? "<em>" + waiting + "</em>" : "") + "</button>"; }).join("") + "</div>" +
-      '<div class="pn-r"><div class="pn-find"><input type="search" id="pFind" placeholder="Find a person, company or deal" aria-label="Find a person, company or deal" autocomplete="off"><div class="pn-hits" id="pHits" hidden></div></div>' +
-      (ON ? '<button type="button" class="pn-bell' + (unread ? " new" : "") + '" data-p="bell" aria-label="Alerts' + (unread ? ": " + unread + " new" : "") + '">' + ic("bell") + (unread ? "<em>" + unread + "</em>" : "") + '</button><button type="button" class="crm-btn sm" data-p="add">+ Add</button>' : "") + "</div>";
-    var b = $("#proBar"); if (b) b.innerHTML = [["today", "Today", "task"], ["contacts", "Contacts", "note"]].concat(ON ? [["+", "Log or add", ""], ["emails", "Emails", "mail"], ["more", "More", "seq"]] : [["+", "Log a call", ""], ["reports", "Reports", "deal"]]).map(function (m) { return m[0] === "+" ? '<button type="button" class="plus" data-p="add" aria-label="' + m[1] + '"><b>+</b></button>' : '<button type="button" ' + (m[0] === "more" ? 'data-p="more"' : 'data-go="' + m[0] + '"') + (V.name === m[0] ? ' class="on"' : "") + ">" + ic(m[2]) + m[1] + "</button>"; }).join("");
+    var h = $("#proNav"); if (!h) return; body.classList.add("has-pn");
+    var waiting = queue().filter(function (r) { return r.n.p <= 4; }).length, busy = window.AOTCConsole.dirty(), more = MORE.filter(menuOn);
+    h.innerHTML = '<div class="pn-tabs" role="navigation" aria-label="Sales console">' + MENU.filter(menuOn).map(function (m) { return '<button type="button" data-go="' + m[0] + '"' + (here(m[0]) ? ' class="on" aria-current="page"' : "") + ">" + (m[0] === "today" && K.state.admin ? "Team today" : m[1]) + (m[0] === "today" && waiting ? "<em>" + waiting + "</em>" : "") + (m[0] === "quote" && busy ? '<i class="pn-dot" title="A quote is in progress"></i>' : "") + "</button>"; }).join("") + "</div>" + (more.length ? '<button type="button" class="pn-more' + (more.some(function (m) { return here(m[0]); }) ? " on" : "") + '" data-p="menu" aria-haspopup="true">More</button>' : "") +
+      '<div class="pn-r"><div class="pn-find"><input type="search" id="pFind" placeholder="Find anything" aria-label="Find a person, company or deal, or something to do" autocomplete="off"><div class="pn-hits" id="pHits" hidden></div></div>' +
+      (ON ? '<button type="button" class="pn-bell' + (unread ? " new" : "") + '" data-p="bell" aria-label="Alerts' + (unread ? ": " + unread + " new" : "") + '">' + ic("bell") + (unread ? "<em>" + unread + "</em>" : "") + '</button><button type="button" class="crm-btn sm" data-p="add">+ Add</button>' : "") + '<button type="button" class="crm-btn sm p" data-p="addcall">' + ic("call") + "Call</button></div>";
+    var b = $("#proBar"); if (b) b.innerHTML = [["today", "Today", "task"], ["contacts", "Contacts", "note"], ["+", "Call or add", ""], ["quote", "Quote", "deal"], ON ? ["more", "More", "seq"] : ["reports", "Reports", "eye"]].map(function (m) { return m[0] === "+" ? '<button type="button" class="plus" data-p="add" aria-label="' + m[1] + '"><b>+</b></button>' : '<button type="button" ' + (m[0] === "more" ? 'data-p="more"' : 'data-go="' + m[0] + '"') + (V.name === m[0] ? ' class="on"' : "") + ">" + ic(m[2]) + m[1] + "</button>"; }).join("");
+    fit();
+  }
+  /* tabs that don't fit the screen move into More, so nothing is ever cut off */
+  function fit() { var r = $(".pn-tabs"), m = $(".pn-more"); if (r && innerWidth <= 760) { var on = $(".on", r); if (on) r.scrollLeft = on.offsetLeft - 60; return; } if (!r || !m) return; var l = $$("button", r), i = l.length; l.forEach(function (x) { x.hidden = false; }); while (r.scrollWidth > r.clientWidth + 1 && --i > 1) if (!l[i].classList.contains("on") && l[i].getAttribute("data-go") !== "quote") l[i].hidden = true; }
+  addEventListener("resize", fit);
+  function menuBox() {
+    var o = $("#pMenu"); if (o) { o.remove(); return; } var hid = $$(".pn-tabs button").filter(function (x) { return x.hidden; }).map(function (x) { return x.getAttribute("data-go"); }), l = MENU.filter(function (m) { return hid.indexOf(m[0]) >= 0; }).map(function (m) { return [m[0], m[1], 0, { companies: "note", deals: "deal", emails: "mail", sequences: "seq", tasks: "task", reports: "eye" }[m[0]], ""]; }).concat(MORE.filter(menuOn));
+    var d = doc.createElement("div"); d.id = "pMenu"; d.className = "pmenu"; d.innerHTML = l.map(function (m) { return '<button type="button" data-go="' + m[0] + '"' + (here(m[0]) ? ' class="on"' : "") + '><span class="qi">' + ic(m[3]) + "</span><span><b>" + m[1] + "</b>" + (m[4] ? "<small>" + m[4] + "</small>" : "") + "</span></button>"; }).join(""); var b = $(".pn-more"); d.style.left = Math.max(8, Math.min(b.offsetLeft, $("#proNav").clientWidth - 380)) + "px"; $("#proNav").appendChild(d);
   }
   function go(name, id) {
-    closeRep(); V.name = name; V.id = id || ""; V.sel = {}; try { sessionStorage.setItem("aotc_crm_tab", name === "contact" ? "contact:" + id : name); } catch (e) {} paintAll(); window.scrollTo(0, 0);
+    closeRep(); var was = body.getAttribute("data-view") === "console"; if (was && name !== "quote") QY = window.scrollY; V.name = name; V.id = id || ""; V.sel = {}; V.more = 0; try { sessionStorage.setItem("aotc_crm_tab", id ? name + ":" + id : name); } catch (e) {}
+    if (name === "quote") { if (window.AOTCCall) window.AOTCCall.entering(); if (!was) { K.setView("console"); window.scrollTo(0, window.AOTCConsole.dirty() ? QY : 0); } else paintAll(); return; }
+    if (was) K.setView(K.state.admin ? "admin" : "home"); else { paintAll(); window.scrollTo(0, 0); }
   }
-  function closeRep() { var h = $("#pHits"); if (h) h.hidden = true; var b = $("#pBellBox"); if (b) b.remove(); }
+  var QY = 0;
+  window.addEventListener("aotc:view", function (e) { if (K.EMBED || e.detail === "signin") return; if (e.detail === "console") V.name = "quote"; else if (V.name === "quote") V.name = "today"; paintAll(); });
+  function closeRep() { var h = $("#pHits"); if (h) h.hidden = true; ["#pBellBox", "#pMenu"].forEach(function (i) { var b = $(i); if (b) b.remove(); }); }
   function paintAll() {
     var v = $("#proView"), t = $("#crmToday"); if (!v) return; frame();
     var tod = V.name === "today", at = $("#admTools"); if (at) at.hidden = !tod; if (t) t.hidden = !tod || !!K.state.admin; var top = $("#proToday"); if (top) top.innerHTML = tod && !K.state.admin ? todayTop() : "";
-    var F = { today: K.state.admin ? teamToday : null, contacts: contactsView, contact: contactView, deals: dealsView, emails: emailsView, sequences: seqView, templates: tplView, tasks: tasksView, reports: reportsView, settings: settingsView }[V.name];
+    var F = { today: K.state.admin ? teamToday : null, contacts: contactsView, contact: contactView, deals: dealsView, emails: emailsView, sequences: seqView, templates: tplView, tasks: tasksView, reports: reportsView, settings: settingsView }; F = X.views[V.name] || F[V.name];
     var keep = doc.activeElement && doc.activeElement.id === "pQ" ? doc.activeElement.selectionStart : null;
-    v.innerHTML = F ? (ON && !loaded ? '<p class="crm-sub pwait">Loading your CRM&hellip;</p>' : F()) : "";
+    v.innerHTML = F ? (ON && !loaded ? '<p class="crm-sub pwait">Loading your CRM&hellip;</p>' : F(V.id)) : ""; X.after.forEach(function (f) { f(V.name); });
     if (keep != null) { var q = $("#pQ"); if (q) { q.focus(); q.setSelectionRange(keep, keep); } }
   }
   /* new opens, clicks and replies while the console is on screen */
@@ -157,7 +182,7 @@
       });
     }, 60000);
   }
-  function did(e) { return { open: "opened your email", click: "clicked your link", reply: "replied", unsub: "unsubscribed", bounce: "didn’t get your email", autoreply: "sent an automatic reply", auto: "had the email checked by a scanner" }[e.kind] || e.kind; }
+  function did(e) { return { lead: "filled in the form on the website", yes: "said yes to the quote", rate: "rated us", meeting: "booked a meeting", voicemail: "left you a voicemail", missed: "called and you missed it", text: "texted you", open: "opened your email", click: "clicked your link", reply: "replied", unsub: "unsubscribed", bounce: "didn’t get your email", autoreply: "sent an automatic reply", auto: "had the email checked by a scanner" }[e.kind] || e.kind; }
 
   /* ================= Today ================= */
   function queue() {
@@ -219,19 +244,21 @@
   function contactView() {
     var c = by(D.contacts, V.id); if (!c || !IX[c.id]) return head("That contact isn’t here any more", "", btn("back", "‹ All contacts")); var x = IX[c.id], n = x.next, tel = String(c.phone || "").replace(/[^\d+]/g, "");
     return '<button type="button" class="crm-back" data-go="contacts">‹ All contacts</button><div class="pcon"><section class="crm-card pc-top"><div class="pc-id"><span class="pav">' + esc((first(c.name).charAt(0) || c.company.charAt(0) || "?").toUpperCase() + (c.name.split(/\s+/)[1] || "").charAt(0).toUpperCase()) + "</span><div><h2>" + esc(nm(c)) + '</h2><p class="crm-sub">' + esc([c.title, c.name ? c.company : "", c.city].filter(String).join(" · ")) + "</p></div>" + heat(x) + "</div>" +
-      '<div class="pc-act">' + btn("call:" + c.id, "Call", "p", "call") + (ON ? (c.unsub ? "" : btn("mail:" + c.id, "Email", "", "mail")) + btn("note:" + c.id, "Note", "", "note") + btn("task:" + c.id, "Task", "", "task") + btn("meet:" + c.id, "Meeting", "", "meet") + (x.active ? "" : btn("enroll:" + c.id, "Sequence", "", "seq")) : "") + btn("quote:" + c.id, "Quote", "", "deal") + "</div></section>" +
+      '<div class="pc-act">' + btn("call:" + c.id, "Call", "p", "call") + (ON ? (c.unsub ? "" : btn("mail:" + c.id, "Email", "", "mail")) + btn("note:" + c.id, "Note", "", "note") + btn("task:" + c.id, "Task", "", "task") + btn("meet:" + c.id, "Meeting", "", "meet") + (x.active ? "" : btn("enroll:" + c.id, "Sequence", "", "seq")) : "") + btn("quote:" + c.id, "Build a quote", "", "deal") + X.buttons.map(function (f) { return f(c, x); }).join("") + "</div></section>" +
       '<div class="pc-l"><section class="crm-card psum"><h3>Summary</h3><p>' + summary(c) + "</p>" + (n ? '<div class="pnext"><span class="qi k' + n.p + '">' + ic(n.k) + "</span><div><small>Next step</small><b>" + n.t + "</b><small>" + n.w + '</small></div><span class="qb">' + n.b + "</span></div>" : "") + (x.why.length ? '<details class="pwhy"><summary>Why the score is ' + x.score + "</summary><p>Starts at 10. " + esc(x.why.join(", ")) + ".</p></details>" : "") + "</section>" +
-      '<section class="crm-card"><h3>Everything so far</h3>' + (ON ? '<div class="pquick"><textarea id="pNote" rows="2" placeholder="Write a note and press Save" aria-label="Write a note"></textarea>' + btn("notesave:" + c.id, "Save") + "</div>" : "") + timeline(c, x) + "</section></div>" +
+      '<section class="crm-card"><div class="ph2"><h3>Everything so far</h3>' + tlFilter(x) + '</div>' + (ON ? '<div class="pquick"><textarea id="pNote" rows="2" placeholder="Write a note and press Save" aria-label="Write a note"></textarea>' + btn("notesave:" + c.id, "Save") + "</div>" : "") + timeline(c, x) + "</section></div>" +
       '<aside class="pc-r"><section class="crm-card"><div class="ph2"><h3>Details</h3>' + (ON ? btn("editc:" + c.id, "Edit") : "") + "</div><dl class=\"pdl\">" + [["Phone", tel ? '<a href="tel:' + esc(tel) + '">' + esc(c.phone) + "</a>" : ""], ["Email", esc(c.email) + (c.unsub ? ' <span class="crm-badge late">Unsubscribed</span>' : c.bounced ? ' <span class="crm-badge late">Bounced</span>' : "")], ["Website", c.website ? esc(c.website) : ""], ["Tags", esc(c.tags)], ["Source", esc(c.source)], ["Rep", K.state.admin ? esc(c.owner) : ""], ["About", esc(c.about).replace(/\n/g, "<br>")]].map(function (r) { return r[1] ? "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>" : ""; }).join("") + "</dl>" + (ON ? '<label class="crm-l" for="pStage">Stage</label><select id="pStage" data-stage="' + esc(c.id) + '">' + Object.keys(STAGE).map(function (k) { return '<option value="' + k + '"' + (c.stage === k ? " selected" : "") + ">" + STAGE[k] + "</option>"; }).join("") + "</select>" : "") + "</section>" +
-      (ON ? '<section class="crm-card"><div class="ph2"><h3>Deals</h3>' + btn("newd:" + c.id, "+ Deal") + "</div>" + (x.deals.length ? x.deals.map(dealCard).join("") : '<p class="crm-sub">None yet. A quote you send from the console shows up here by itself.</p>') + '</section><section class="crm-card"><div class="ph2"><h3>Tasks</h3>' + btn("task:" + c.id, "+ Task") + "</div>" + (x.due.length ? '<ul class="ptl">' + x.due.map(taskRow).join("") + "</ul>" : '<p class="crm-sub">Nothing to do.</p>') + "</section>" + (x.enrolls.length ? '<section class="crm-card"><h3>Sequences</h3>' + x.enrolls.slice().reverse().map(enRow).join("") + "</section>" : "") : "") + (function () { var co = c.company.trim().toLowerCase(), o = co ? D.contacts.filter(function (r) { return r.id !== c.id && !r.gone && r.company.trim().toLowerCase() === co; }) : []; return o.length ? '<section class="crm-card"><h3>Also at ' + esc(c.company) + "</h3>" + o.map(function (r) { return '<button type="button" class="plink pblk" data-go="contact" data-id="' + esc(r.id) + '">' + esc(nm(r)) + (r.title ? " <small>" + esc(r.title) + "</small>" : "") + "</button>"; }).join("") + "</section>" : ""; })() + "</aside></div>";
+      (ON ? '<section class="crm-card"><div class="ph2"><h3>Deals</h3>' + btn("newd:" + c.id, "+ Deal") + "</div>" + (x.deals.length ? x.deals.map(dealCard).join("") : '<p class="crm-sub">None yet. A quote you send from the console shows up here by itself.</p>') + '</section><section class="crm-card"><div class="ph2"><h3>Tasks</h3>' + btn("task:" + c.id, "+ Task") + "</div>" + (x.due.length ? '<ul class="ptl">' + x.due.map(taskRow).join("") + "</ul>" : '<p class="crm-sub">Nothing to do.</p>') + "</section>" + (x.enrolls.length ? '<section class="crm-card"><h3>Sequences</h3>' + x.enrolls.slice().reverse().map(enRow).join("") + "</section>" : "") : "") + (function () { var co = c.company.trim().toLowerCase(), o = co ? D.contacts.filter(function (r) { return r.id !== c.id && !r.gone && r.company.trim().toLowerCase() === co; }) : []; return o.length ? '<section class="crm-card"><h3>Also at ' + esc(c.company) + "</h3>" + o.map(function (r) { return '<button type="button" class="plink pblk" data-go="contact" data-id="' + esc(r.id) + '">' + esc(nm(r)) + (r.title ? " <small>" + esc(r.title) + "</small>" : "") + "</button>"; }).join("") + "</section>" : ""; })() + X.aside.map(function (f) { return f(c, x); }).join("") + "</aside></div>";
   }
   function enRow(e) { var c = by(D.contacts, e.contactId); return '<div class="pen"><b>' + (V.name === "contact" ? esc(e.seqName) : '<button type="button" class="plink" data-go="contact" data-id="' + esc(e.contactId) + '">' + esc(c ? nm(c) : "Removed") + "</button>") + "</b><small>" + (e.status === "active" ? "Step " + (e.step + 1) + " of " + e.steps.length + ", " + when(e.nextAt) : esc(e.why || e.status) + ", " + dy(e.updated)) + '</small><i class="pbarl"><u style="width:' + Math.round(e.step / Math.max(1, e.steps.length) * 100) + '%"></u></i>' + (e.status === "active" ? btn("stopen:" + e.id, "Stop") : "") + "</div>"; }
+  function tlFilter() { return '<select id="pTl" aria-label="Show only">' + [["", "Everything"], ["call", "Calls"], ["mail,reply", "Emails and replies"], ["note", "Notes"], ["quote", "Quotes"], ["meet", "Meetings"], ["task", "Tasks and changes"]].map(function (o) { return '<option value="' + o[0] + '">' + o[1] + "</option>"; }).join("") + "</select>"; }
+  var NK = { reply: ["reply", ""], autoreply: ["reply", "Automatic reply"], meeting: ["meet", "Meeting booked"], met: ["meet", "After the meeting"], bounce: ["bad", "Email bounced"], text: ["note", "Text you sent"], textin: ["reply", "Text from them"], call: ["call", "Call notes"], voicemail: ["call", "They left a voicemail"], missed: ["call", "Missed call from them"], lead: ["note", "Filled in the form on the website"], yes: ["quote", "Said yes to the quote"], rate: ["note", "Rated us"], ticket: ["bad", "Client care"], change: ["task", "Changed"], sent: ["mail", "Email sent from Gmail"] };
   function timeline(c, x) {
-    var l = [], a = function (ts, k, t, b, extra) { l.push({ ts: ts, h: '<li><span class="qi t-' + k + '">' + ic(k === "open" ? "eye" : k === "quote" ? "deal" : k) + "</span><div><b>" + t + "</b><small>" + when(ts) + "</small>" + (b ? "<p>" + esc(b) + "</p>" : "") + (extra || "") + "</div></li>" }); };
-    x.calls.forEach(function (k) { a(k.ts, "call", (k.type === "initial" ? "First call" : "Follow-up call") + ": " + (OUT[k.outcome] || "") + (k.reason ? " (" + esc(k.reason) + ")" : ""), k.notes); });
+    var l = [], a = function (ts, k, t, b, extra) { l.push({ ts: ts, k: k, h: '<li data-k="' + k + '"><span class="qi t-' + k + '">' + ic(k === "open" ? "eye" : k === "quote" ? "deal" : k) + "</span><div><b>" + t + "</b><small>" + when(ts) + "</small>" + (b ? "<p>" + esc(b) + "</p>" : "") + (extra || "") + "</div></li>" }); };
+    x.calls.forEach(function (k) { a(k.ts, "call", (k.type === "initial" ? "First call" : k.type === "incoming" ? "They called us" : "Follow-up call") + ": " + (OUT[k.outcome] || "") + (k.reason ? " (" + esc(k.reason) + ")" : "") + (k.secs ? ', ' + long(k.secs) : ""), k.full && k.full.length > String(k.notes || "").length ? k.full : k.notes); });
     x.quotes.forEach(function (q) { a(q.ts, "quote", "Quote sent: " + esc(q.mode) + ", " + money(q.total)); });
     x.emails.forEach(function (e) { var t = e.status === "scheduled" ? "Email goes out " + when(e.sendAt) : e.status === "failed" ? "Email didn’t send" : e.status === "cancelled" ? "Email cancelled" : e.kind === "seq" ? "Sequence email" : e.kind === "quote" ? "Quote email" : "Email"; a(e.sentAt || e.sendAt || e.ts, "mail", t + ": " + esc(e.subject), "", '<div class="pem">' + mailBadge(e) + btn("read:" + e.id, "Read") + (e.status === "scheduled" ? btn("cancel:" + e.id, "Cancel") : "") + "</div>"); });
-    x.notes.forEach(function (n) { a(n.ts, n.kind === "reply" || n.kind === "autoreply" ? "reply" : n.kind === "meeting" ? "meet" : n.kind === "bounce" ? "bad" : "note", { reply: esc(first(c.name) || "They") + " replied", autoreply: "Automatic reply", meeting: "Meeting booked", bounce: "Email bounced", text: "Text message", call: "Call note" }[n.kind] || "Note", n.text, n.kind === "reply" ? btn("answer:" + c.id, "Reply", "", "reply") : ""); });
+    x.notes.forEach(function (n) { a(n.ts, NK[n.kind] ? NK[n.kind][0] : "note", n.kind === "reply" ? esc(first(c.name) || "They") + " replied" : NK[n.kind] ? NK[n.kind][1] : "Note", n.text, n.kind === "reply" ? btn("answer:" + c.id, "Reply", "", "reply") : ""); });
     x.tasks.forEach(function (t) { if (t.done) a(t.done, "task", "Done: " + esc(t.title)); });
     l.sort(function (p, q) { return q.ts - p.ts; }); return l.length ? '<ol class="ptime">' + l.map(function (r) { return r.h; }).join("") + "</ol>" : '<p class="crm-sub">Nothing yet. Your calls, emails and notes with ' + esc(first(c.name) || "them") + " will show here.</p>";
   }
@@ -263,7 +290,8 @@
   }
   function local16(ms) { var d = new Date(ms); return new Date(ms - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); }
   function tomorrow9() { var d = new Date(Date.now() + DAY); while (d.getDay() % 6 === 0) d.setDate(d.getDate() + 1); d.setHours(9, 15, 0, 0); return d.getTime(); }
-  function merge(s, c) { var v = { first: first(c.name) || "there", name: c.name, company: c.company || "your company", city: c.city || "your area", title: c.title, rep: meName(), repfirst: first(meName()), phone: D.mySet.phone || K.PHONE, meeting: D.mySet.book || undefined }; return String(s || "").replace(/\{\{\s*([a-z]+)\s*\}\}/gi, function (m, k) { return v[k.toLowerCase()] == null ? m : v[k.toLowerCase()]; }); }
+  function merge(s, c) { var v = { first: first(c.name) || "there", name: c.name, company: c.company || "your company", city: c.city || "your area", title: c.title, rep: meName(), repfirst: first(meName()), phone: myPhone(), meeting: D.mySet.bk && D.mySet.bk.on ? "https://adsofthecentury.net/meet/" + (K.state.rep ? K.state.rep.id : "admin") : D.mySet.book || undefined }; return String(s || "").replace(/\{\{\s*([a-z]+)\s*\}\}/gi, function (m, k) { return v[k.toLowerCase()] == null ? m : v[k.toLowerCase()]; }); }
+  function myPhone() { var m = D.mySet.phone, l = ""; try { l = localStorage.getItem("aotc_voice_" + (K.state.rep ? K.state.rep.id : "admin")) || ""; } catch (e) {} return m && m !== K.PHONE ? m : l || m || K.PHONE; }
   function meName() { return K.state.rep ? K.state.rep.name : "The AOTC team"; }
   var CM = null;
   function compose(cid, o) {
@@ -276,7 +304,7 @@
       '<p class="crm-err" id="pErr" role="alert"></p><div class="crm-row wrap psend">' + btn("send", "Send now", "p", "mail") + '<span class="plater"><label class="crm-l" for="cAt">or send it later</label><input type="datetime-local" id="cAt" value="' + local16(tomorrow9()) + '">' + btn("later", "Schedule") + "</span></div>" + '<p class="crm-fine">You get an alert each time it’s opened, and when they reply.</p>');
     CM.text = o.text || "";
   }
-  function mineTpl() { return D.templates.filter(function (t) { return !t.gone; }).sort(function (a, b) { return b.uses - a.uses; }); }
+  function mineTpl() { return D.templates.filter(function (t) { return !t.gone && !t.kind; }).sort(function (a, b) { return b.uses - a.uses; }); }
   function sendMail(at, t) {
     if (!CM.cid && !CM.contact) { CM.cid = pickId("cTo"); if (!CM.cid) { $("#pErr").textContent = "Pick who it’s for."; return; } }
     var b = $("#cBody"), bt = b ? b.value.trim() : CM.text || "Your AOTC overview is in this email."; if (!$("#cSub").value.trim()) { $("#pErr").textContent = "Add a subject."; $("#cSub").focus(); return; } if (!bt) { $("#pErr").textContent = "Write the message first."; b.focus(); return; }
@@ -371,7 +399,9 @@
   var DIAL = null;
   function act(a, id, t) {
     var c = by(D.contacts, id), v = function (i) { var e = $("#" + i); return e ? e.value : ""; };
+    if (X.acts[a]) { closePop(); X.acts[a](id, t, c); return; }
     switch (a) {
+      case "menu": menuBox(); return;
       case "call": K.callContact(c, c && IX[c.id] ? IX[c.id].pro : null); return;
       case "mail": compose(id); return;
       case "answer": var x = IX[id], le = x.sent.slice().sort(function (p, q) { return q.sentAt - p.sentAt; }), re = le.filter(function (e) { return e.repliedAt; })[0] || le[0]; compose(id, { subject: re ? "Re: " + re.subject.replace(/^Re:\s*/i, "") : "", replyTo: re ? re.id : "" }); return;
@@ -424,19 +454,20 @@
       case "saveo": save("settingsSave", { org: { address: v("oAddr"), alertsTo: v("oTo"), from: v("oFrom"), to: v("oUntil"), cap: v("oCap"), repCap: v("oRep"), goal: v("oGoal") } }, function () { toast("Saved for the team."); }, t); return;
       case "desk": var on = localStorage.getItem("aotc_crm_desk") === "1" && Notification.permission === "granted"; if (on) { localStorage.setItem("aotc_crm_desk", "0"); paintAll(); return; } Notification.requestPermission().then(function (p) { if (p === "granted") { localStorage.setItem("aotc_crm_desk", "1"); toast("Pop-up alerts are on while the console is open."); } else toast("The browser blocked pop-up alerts. Allow notifications for this site in its settings."); paintAll(); }); return;
       case "bell": bell(); return;
-      case "add": var A = (K.state.admin ? [] : [["addcall", "Log a call", "call"]]).concat(ON ? [["newc", "New contact", "note"], ["mail:", "Email", "mail"], ["task:", "Task", "task"], ["newd", "Deal", "deal"], ["enrollq:", "Start a sequence", "seq"]] : []); if (A.length === 1) { K.logCall(); return; } K.openModal('<h2>What would you like to add?</h2><div class="padd">' + A.map(function (m) { return '<button type="button" data-p="' + m[0] + '">' + ic(m[2]) + "<b>" + m[1] + "</b></button>"; }).join("") + "</div>"); return;
-      case "addcall": K.logCall(); return;
-      case "more": K.openModal('<h2>More</h2><div class="padd">' + [["deals", "Deals", "deal"], ["tasks", "Tasks", "task"], ["sequences", "Sequences", "seq"], ["templates", "Templates", "note"], ["reports", "Reports", "eye"], ["settings", "Settings", "bell"]].map(function (m) { return '<button type="button" data-go="' + m[0] + '">' + ic(m[2]) + "<b>" + m[1] + "</b></button>"; }).join("") + "</div>"); return;
+      case "add": var A = [["addcall", "Start a call", "call"], ["callin", "Someone called us", "reply"]].concat(K.state.rep ? [["logpast", "Log a past call", "task"]] : [], [["goquote", "Build a quote", "deal"]], ON ? [["newc", "New contact", "note"], ["mail:", "Email", "mail"], ["task:", "Task", "task"], ["newd", "Deal", "deal"], ["enrollq:", "Start a sequence", "seq"]] : []); K.openModal('<h2>What would you like to add?</h2><div class="padd">' + A.map(function (m) { return '<button type="button" data-p="' + m[0] + '">' + ic(m[2]) + "<b>" + m[1] + "</b></button>"; }).join("") + "</div>"); return;
+      case "addcall": window.AOTCCall.open(null, null); return; case "callin": window.AOTCCall.incoming(); return; case "logpast": K.logCall(); return; case "goquote": K.closeModal(); go("quote"); return;
+      case "more": K.openModal('<h2>More</h2><div class="padd">' + [["companies", "Companies", 0, "note"], ["deals", "Deals", 0, "deal"], ["emails", "Emails", 0, "mail"], ["sequences", "Sequences", 0, "seq"], ["tasks", "Tasks", 0, "task"], ["reports", "Reports", 0, "eye"]].concat(MORE).filter(menuOn).map(function (m) { return [m[0], m[1], m[3]]; }).map(function (m) { return '<button type="button" data-go="' + m[0] + '">' + ic(m[2]) + "<b>" + m[1] + "</b></button>"; }).join("") + "</div>"); return;
       case "dial": DIAL = queue().filter(function (r) { return r.c && r.c.phone && r.n.p <= 5; }).map(function (r) { return r.c.id; }); nextDial(); return;
-      case "dialskip": nextDial(); return; case "dialgo": K.callContact(by(D.contacts, id), IX[id].pro); return;
+      case "dialskip": nextDial(); return;
     }
   }
+  function closePop() { var m = $("#pMenu"); if (m) m.remove(); }
   function sure(t, fn) { if (t.dataset.sure) { fn(); return; } t.dataset.sure = "1"; t.textContent = "Press again to remove"; setTimeout(function () { if (t.isConnected) { delete t.dataset.sure; t.textContent = "Remove"; } }, 4000); }
   function openNote(c) { K.openModal("<h2>Note on " + esc(nm(c)) + '</h2><div class="crm-f"><label class="crm-l" for="ntK">Kind</label><select id="ntK"><option value="note">Note</option><option value="text">Text message</option><option value="call">Something from a call</option></select></div>' + area("ntT", "What happened", "", 5) + '<p class="crm-err" id="pErr" role="alert"></p><div class="crm-row">' + btn("nsave:" + c.id, "Save", "p") + "</div>"); }
   /* call down the list: one person at a time, with their summary, until it's empty */
   function nextDial() {
-    if (!DIAL || !DIAL.length) { DIAL = null; K.closeModal(); toast("That’s everyone on the list."); return; } var id = DIAL.shift(), c = by(D.contacts, id), x = c && IX[id]; if (!x) { nextDial(); return; } var tel = String(c.phone).replace(/[^\d+]/g, "");
-    K.openModal('<span class="crm-pill">' + (DIAL.length ? DIAL.length + " more after this" : "Last one") + "</span><h2>" + esc(nm(c)) + '</h2><p class="crm-sub">' + esc(c.name ? c.company : "") + '</p><a class="crm-btn p big wide" href="tel:' + esc(tel) + '">' + ic("call") + esc(c.phone) + '</a><div class="psum pd-s"><p>' + summary(c) + '</p></div><div class="crm-row wrap">' + btn("dialgo:" + id, "Log this call", "p") + btn("dialskip", "Skip") + "</div>");
+    if (!DIAL || !DIAL.length) { DIAL = null; K.closeModal(); toast("That’s everyone on the list."); return; } var id = DIAL.shift(), c = by(D.contacts, id), x = c && IX[id]; if (!x) { nextDial(); return; }
+    DIAL.now = id; window.AOTCCall.open(c, x.pro, { left: DIAL.length });
   }
   function bell() {
     var o = $("#pBellBox"); if (o) { o.remove(); return; } unread = 0; frame(); var l = D.events.filter(function (e) { return e.kind !== "auto"; }).slice(-25).reverse(), d = doc.createElement("div"); d.id = "pBellBox"; d.className = "pbell";
@@ -446,7 +477,7 @@
   /* ================= clicks and typing ================= */
   doc.addEventListener("click", function (e) {
     var t = e.target.closest("[data-p],[data-go]"), sel = e.target.closest("[data-sel],[data-all]"); if (sel) { e.stopPropagation(); return; }
-    if (!t) { if (!e.target.closest(".pn-find")) { var h = $("#pHits"); if (h) h.hidden = true; } if (!e.target.closest("#pBellBox")) { var b = $("#pBellBox"); if (b) b.remove(); } return; }
+    if (!t) { if (!e.target.closest(".pn-find")) { var h = $("#pHits"); if (h) h.hidden = true; } if (!e.target.closest("#pBellBox,#pMenu")) ["#pBellBox", "#pMenu"].forEach(function (i) { var b = $(i); if (b) b.remove(); }); return; }
     if (t.hasAttribute("data-go")) { if (e.target.closest("a,select,input")) return; var inner = e.target.closest("[data-p]"); if (inner && inner !== t && t.contains(inner)) t = inner; else { if (K.modalOpen()) K.closeModal(); var ch = t.getAttribute("data-chip"), g = t.getAttribute("data-go"); if (ch) { if (g === "emails") V.mail = ch; else V.chip = ch; } go(g, t.getAttribute("data-id")); return; } }
     var p = t.getAttribute("data-p"), i = p.indexOf(":"); act(i < 0 ? p : p.slice(0, i), i < 0 ? "" : p.slice(i + 1), t);
   });
@@ -455,6 +486,7 @@
     if (t.hasAttribute("data-all")) { V.sel = {}; if (t.checked) shown().slice(0, V.more || 60).forEach(function (c) { V.sel[c.id] = 1; }); paintAll(); var a = $("[data-all]"); if (a) a.checked = t.checked; return; }
     if (t.hasAttribute("data-stage")) { save("contactSave", { contact: { id: t.getAttribute("data-stage"), stage: t.value } }, function () { toast("Stage changed."); }); return; }
     if (t.hasAttribute("data-move")) { moveDeal(t.getAttribute("data-move"), t.value); return; }
+    if (t.id === "pTl") { var ks = t.value ? t.value.split(",") : null; $$(".ptime > li").forEach(function (l) { l.hidden = !!ks && ks.indexOf(l.getAttribute("data-k")) < 0; }); return; }
     if (t.id === "pRep") { V.rep = t.value; paintAll(); return; }
     if (t.id === "iFile" && t.files[0]) { readImport(t.files[0]); return; }
     if (t.id === "cTpl") { var tp = by(D.templates, t.value), c = by(D.contacts, CM.cid || pickId("cTo")) || CM.contact || {}; CM.tplId = t.value; if (tp) { if (!CM.replyTo) $("#cSub").value = merge(tp.subject, c); $("#cBody").value = merge(tp.body, c); } return; }
@@ -464,11 +496,18 @@
   var typeT; doc.addEventListener("input", function (e) {
     var t = e.target; if (t.id === "pQ") { V.q = t.value; clearTimeout(typeT); typeT = setTimeout(paintAll, 160); return; }
     if (t.id === "enF") { var f = t.value.trim().toLowerCase(); $$("#enP label").forEach(function (l) { l.hidden = f && l.getAttribute("data-find").indexOf(f) < 0; }); return; }
-    if (t.id !== "pFind") return; var q = t.value.trim().toLowerCase(), h = $("#pHits"); if (q.length < 2) { h.hidden = true; return; }
-    var cs = live().filter(function (c) { return (c.name + " " + c.company + " " + c.email + " " + c.phone.replace(/\D/g, "")).toLowerCase().indexOf(q) >= 0; }).slice(0, 7), ds = mineOf(D.deals).filter(function (d) { return d.name.toLowerCase().indexOf(q) >= 0; }).slice(0, 4);
-    h.innerHTML = cs.map(function (c) { return '<button type="button" data-go="contact" data-id="' + esc(c.id) + '"><b>' + esc(nm(c)) + "</b><small>" + esc(c.name ? c.company : c.email) + "</small></button>"; }).join("") + ds.map(function (d) { return '<button type="button" data-p="editd:' + esc(d.id) + '"><b>' + esc(d.name) + "</b><small>Deal, " + money(d.amount) + "</small></button>"; }).join("") || '<p class="crm-sub">No match.</p>'; h.hidden = false;
+    if (t.id === "pFind") hits(t.value);
   });
-  doc.addEventListener("keydown", function (e) { if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(doc.activeElement.tagName) && $("#pFind") && body.getAttribute("data-view") !== "console") { e.preventDefault(); $("#pFind").focus(); } if (e.key === "Enter" && e.target.id === "pFind") { var b = $("#pHits button"); if (b) b.click(); } if (e.key === "Escape") closeRep(); });
+  /* the search box finds people, companies and deals, and does things: "call maria", "email reed", "quote" */
+  function hits(val) {
+    var q = val.trim().toLowerCase(), h = $("#pHits"), verb = (/^(call|email|mail|text|quote|task|note)\b\s*(.*)$/.exec(q) || []), w = verb[1] ? verb[2] : q, has = function (s) { return String(s || "").toLowerCase().indexOf(w) >= 0; };
+    var DO = [["addcall", "Start a call", "call"], ["callin", "Someone called us", "reply"], ["goquote", "Build a quote", "deal"]].concat(ON ? [["mail:", "Write an email", "mail"], ["newc", "Add a contact", "note"], ["task:", "Add a task", "task"], ["newd", "Add a deal", "deal"], ["enrollq:", "Start a sequence", "seq"], ["import", "Import a list", "note"]] : []).concat(X.find).filter(function (a) { return !q || a[1].toLowerCase().indexOf(q) >= 0; });
+    var cs = w.length < 2 && !verb[1] ? [] : live().filter(function (c) { return has(c.name + " " + c.company + " " + c.email + " " + String(c.phone).replace(/\D/g, "") + " " + c.phone); }).sort(function (a, b) { return IX[b.id].score - IX[a.id].score; }).slice(0, 7), ds = w.length < 2 || verb[1] ? [] : mineOf(D.deals).filter(function (d) { return has(d.name); }).slice(0, 4), pg = q.length < 2 ? [] : MENU.concat(MORE).filter(function (m) { return menuOn(m) && m[1].toLowerCase().indexOf(q) >= 0; });
+    var act1 = { call: "call", email: "mail", mail: "mail", text: "text", quote: "quote", task: "task", note: "note" }[verb[1]];
+    h.innerHTML = cs.map(function (c) { return '<div class="ph1"><button type="button" ' + (act1 ? 'data-p="' + act1 + ":" + esc(c.id) + '"' : 'data-go="contact" data-id="' + esc(c.id) + '"') + "><b>" + (act1 ? esc(verb[1].charAt(0).toUpperCase() + verb[1].slice(1)) + " " : "") + esc(nm(c)) + "</b><small>" + esc(c.name ? c.company : c.email) + "</small></button>" + (act1 ? "" : (c.phone ? '<button type="button" class="ph1i" data-p="call:' + esc(c.id) + '" aria-label="Call ' + esc(nm(c)) + '">' + ic("call") + "</button>" : "") + (ON && c.email && !c.unsub ? '<button type="button" class="ph1i" data-p="mail:' + esc(c.id) + '" aria-label="Email ' + esc(nm(c)) + '">' + ic("mail") + "</button>" : "")) + "</div>"; }).join("") + ds.map(function (d) { return '<button type="button" data-p="editd:' + esc(d.id) + '"><b>' + esc(d.name) + "</b><small>Deal, " + money(d.amount) + "</small></button>"; }).join("") + pg.map(function (m) { return '<button type="button" data-go="' + m[0] + '"><b>Go to ' + m[1] + "</b></button>"; }).join("") + (DO.length ? "<h4>Do something</h4>" + DO.slice(0, q ? 6 : 9).map(function (a) { return '<button type="button" class="ph1d" data-p="' + a[0] + '">' + ic(a[2]) + "<b>" + a[1] + "</b></button>"; }).join("") : "") || '<p class="crm-sub">No match.</p>'; h.hidden = false;
+  }
+  doc.addEventListener("focusin", function (e) { if (e.target.id === "pFind") hits(e.target.value); });
+  doc.addEventListener("keydown", function (e) { if ($("#pFind") && ((e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(doc.activeElement.tagName)) || (e.key.toLowerCase() === "k" && (e.ctrlKey || e.metaKey)))) { e.preventDefault(); $("#pFind").focus(); } if (e.key === "Enter" && e.target.id === "pFind") { var b = $("#pHits button"); if (b) b.click(); } if (e.key === "Escape") closeRep(); });
   var drag = ""; doc.addEventListener("dragstart", function (e) { var d = e.target.closest && e.target.closest("[data-deal]"); if (d) { drag = d.getAttribute("data-deal"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", drag); } });
   doc.addEventListener("dragover", function (e) { var c = drag && e.target.closest && e.target.closest("[data-col]"); $$(".pkan .over").forEach(function (o) { if (o !== c) o.classList.remove("over"); }); if (c) { e.preventDefault(); c.classList.add("over"); } });
   doc.addEventListener("drop", function (e) { var c = drag && e.target.closest && e.target.closest("[data-col]"); if (c) { e.preventDefault(); moveDeal(drag, c.getAttribute("data-col")); } drag = ""; }); doc.addEventListener("dragend", function () { drag = ""; $$(".pkan .over").forEach(function (o) { o.classList.remove("over"); }); });
@@ -476,12 +515,12 @@
   /* ================= hand-offs with the call log and the quote console ================= */
   window.addEventListener("aotc:home", function () { if (K.EMBED) return; if (!ON) local(); else if (!loaded || needFresh) load(); else { index(); paintAll(); } });
   window.addEventListener("aotc:call", function (e) {   // a call was logged: the person joins (or updates) the contacts
-    if (DIAL && DIAL.length) DIAL.wait = true;
+    if (DIAL) DIAL.wait = true;
     if (!ON || !K.state.rep) return; var d = e.detail, f = d.form, kc = by(D.contacts, d.contactId) || window.AOTCPro.contactFor(d.prospectId, ""), known = kc ? kc.id : "", early = !kc || ["new", "trying", "nurture"].indexOf(kc.stage) >= 0;
-    save("contactSave", { contact: { id: known || "", pid: d.prospectId, name: f.name, company: f.company, phone: f.phone, email: f.email, stage: !early ? undefined : d.outcome === "convo" ? "talking" : d.handedOff ? "nurture" : "trying", source: known ? undefined : "Call log" } });
+    save("contactSave", { contact: { id: known || "", pid: d.prospectId, name: f.name, company: f.company, phone: f.phone, email: f.email, stage: !early ? undefined : d.outcome === "convo" ? "talking" : d.handedOff ? "nurture" : "trying", source: known ? undefined : "Call log" } }).then(function (j) { if (j && j.contact && window.AOTCCall) window.AOTCCall.linked(j.contact); });
   });
-  window.addEventListener("aotc:closed", function () { DIAL = null; });
-  window.addEventListener("aotc:calldone", function () { if (DIAL && DIAL.wait) { DIAL.wait = false; setTimeout(nextDial, 500); } });
+  window.addEventListener("aotc:closed", function () { if (DIAL && DIAL.wait) K.tell("calldone"); else DIAL = null; });
+  window.addEventListener("aotc:calldone", function () { if (DIAL && DIAL.wait && !(window.AOTCCall && window.AOTCCall.live())) { DIAL.wait = false; setTimeout(nextDial, 500); } });
   /* the quote's "now email the client" window: send it from here, tracked */
   window.addEventListener("aotc:quote", function (e) {
     if (!ON || !K.state.token) return; needFresh = true; var g = $("#snGmail"), row = g && g.parentNode; if (!row) return; var old = $("#pSnd"); if (old) old.remove();
@@ -494,12 +533,13 @@
 
   window.AOTCPro = {
     on: function () { return ON; }, ready: function () { return loaded; },
-    start: function () { if (K.EMBED) return; if (K.state.home || K.state.admin) load(); var s = ""; try { s = sessionStorage.getItem("aotc_crm_tab") || ""; } catch (e) {} if (s && s !== "today") { var m = s.split(":"); V.name = m[0]; V.id = m[1] || ""; if (!ON && ["contacts", "contact", "reports"].indexOf(V.name) < 0) V.name = "today"; } else V.name = "today"; frame(); paintAll(); },
+    start: function () { if (K.EMBED) return; if (K.state.home || K.state.admin) load(); var s = ""; if (body.getAttribute("data-view") === "console") { V.name = "quote"; paintAll(); return; } try { s = sessionStorage.getItem("aotc_crm_tab") || ""; } catch (e) {} if (s && s !== "today") { var m = s.split(":"); V.name = m[0]; V.id = m[1] || ""; if (V.name === "quote" || (!ON && ["contacts", "contact", "companies", "company", "reports"].indexOf(V.name) < 0)) V.name = "today"; } else V.name = "today"; frame(); paintAll(); },
     stop: function () { D = blank(); IX = {}; loaded = false; loading = null; adminPros = null; adminReps = []; unread = 0; DIAL = null; V = { name: "today", id: "", q: "", chip: "all", sel: {}, range: 30, rep: "", mail: "all" }; clearInterval(timer); timer = null; try { sessionStorage.removeItem("aotc_crm_tab"); } catch (e) {} },
     /* the email after a call: send now, send later, or start a sequence */
     contactFor: function (pid, mail) { return D.contacts.filter(function (r) { return (pid && String(r.pids).split(",").indexOf(pid) >= 0) || (mail && String(r.email).toLowerCase() === String(mail).toLowerCase()); })[0] || null; },
     send: function (m, form, pid, at) { var c = this.contactFor(pid, m.to); return save("emailSend", { email: { contactId: c ? c.id : "", contact: c ? null : { pid: pid, name: form.name, company: form.company, phone: form.phone, email: form.email, stage: "trying", source: "Call log" }, subject: m.subject, body: m.body, kind: "call", sendAt: at || 0 } }); },
-    enroll: function (pid, mail) { var c = this.contactFor(pid, mail); if (c) enrollForm([c.id]); else toast("One moment, the contact is still saving."); }, later: tomorrow9, go: go
+    enroll: function (pid, mail) { var c = this.contactFor(pid, mail); if (c) enrollForm([c.id]); else toast("One moment, the contact is still saving."); }, later: tomorrow9, go: go, phone: myPhone,
+    kit: { d: function () { return D; }, v: function () { return V; }, ix: function () { return IX; }, X: X, on: ON, STAGE: STAGE, DEAL: DEAL, OUT: OUT, DAY: DAY, $: $, $$: $$, by: by, first: first, nm: nm, plural: plural, pct: pct, long: long, today0: today0, month0: month0, ago: ago, put: put, ic: ic, btn: btn, call: call, save: save, load: load, index: index, summary: summary, clip: clip, page: page, dealName: dealName, heat: heat, live: live, mineOf: mineOf, paintAll: paintAll, tiles: tiles, head: head, chips: chips, repPick: repPick, dealCard: dealCard, local16: local16, tomorrow9: tomorrow9, merge: merge, meName: meName, compose: compose, mineTpl: mineTpl, taskRow: taskRow, bars: bars, inp: inp, area: area, pick: pick, pickId: pickId, label2: label2, contactForm: contactForm, dealForm: dealForm, canEdit: canEdit, sure: sure, repStats: repStats, did: did, frame: frame, qrow: qrow, queue: queue, timeline: timeline, mailBadge: mailBadge, enrollForm: enrollForm, taskForm: taskForm, unread: function (n) { unread += n; }, loaded: function () { return loaded; } }
   };
-  if (/^(home|admin)$/.test(body.getAttribute("data-view"))) window.AOTCPro.start();
+  if (/^(home|admin|console)$/.test(body.getAttribute("data-view"))) window.AOTCPro.start();
 })();
