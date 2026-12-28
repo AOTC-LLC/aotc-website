@@ -1,0 +1,60 @@
+/* Orlando, "Which show is full of your buyers?" (shows.js) */
+.shw{margin-top:26px}
+.shw-ui{display:grid;grid-template-columns:minmax(0,43fr) minmax(0,57fr);border-radius:4px;background:#101216;color:#dcdee3;overflow:hidden}
+.shw button,.shw select{font-family:var(--fb)}
+.shw-pick{padding:24px clamp(16px,2vw,26px) 26px;border-right:1px solid rgba(255,255,255,.13)}
+.shw-q{margin:0 0 14px;color:#fff;font:700 21px/1.25 var(--fb)}
+.shw-sel{display:none}
+.shw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.13)}
+.shw-grid button{min-height:46px;padding:8px 13px;border:0;background:#101216;color:#c9ccd3;font-weight:600;font-size:16px;line-height:1.2;text-align:left;cursor:pointer;transition:background .18s,color .18s}
+.shw-grid button:last-child:nth-child(odd){grid-column:1/-1}
+.shw-grid button:hover{background:#1d2129;color:#fff}
+.shw-grid button[aria-pressed=true]{background:#fff;color:#0e1013}
+.shw-grid button:disabled{color:#7d828d;text-decoration:line-through;cursor:default}
+.shw-stage{min-width:0}
+.shw-sc{position:relative;height:clamp(218px,22vw,286px);background:linear-gradient(#14171d,#232935 74%,#0c0d10 74.2%);overflow:hidden}
+.shw-sc::after{content:"";position:absolute;left:0;right:0;bottom:15px;height:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.34) 0 26px,transparent 26px 54px)}
+.shw-truck{--tw:clamp(330px,37vw,500px);position:absolute;left:50%;bottom:30px;z-index:1;width:var(--tw);height:calc(var(--tw)*.45);margin-left:calc(var(--tw)*-.5)}
+.shw-truck b{position:absolute;inset:0;background:url(fleet/truck-r-760.webp) 0 0/100% 100%}
+.shw-scr{position:absolute;left:6.6%;top:8.2%;display:grid;place-items:center;width:50.2%;height:60.2%;padding:0 5%;box-sizing:border-box;background:var(--brand,#e00518);color:#fff;font:italic 800 calc(var(--tw)*.062)/1.08 var(--fb);letter-spacing:-.01em;text-align:center;text-wrap:balance}
+.shw-truck i{position:absolute;width:calc(var(--tw)*.1112);height:calc(var(--tw)*.1112);margin:calc(var(--tw)*-.0556);background:url(fleet/wheel-front.webp) 50%/100% 100%}
+.shw-truck .f{left:86.111%;top:86.3%}.shw-truck .r{left:23.333%;top:86.385%;background-image:url(fleet/wheel-rear.webp)}
+@media(prefers-reduced-motion:no-preference){.shw-truck.in{animation:shwIn .55s cubic-bezier(.2,.8,.3,1)}.shw-truck.in i{animation:shwRoll .55s cubic-bezier(.2,.8,.3,1)}@keyframes shwIn{from{transform:translateX(-46px);opacity:.35}}@keyframes shwRoll{from{transform:rotate(-100deg)}}}
+.shw-yr{position:relative;height:56px;margin:18px clamp(16px,2.2vw,28px) 0;background:linear-gradient(#343a45,#343a45) 0 9px/100% 12px no-repeat}
+.shw-yr button{position:absolute;top:3px;height:24px;min-width:7px;padding:0;border:0;border-radius:1px;background:#a9afba;cursor:pointer}
+.shw-yr button:hover{background:#fff}.shw-yr button.on{top:0;height:30px;min-width:9px;background:#f0182c;z-index:1}
+.shw-yr span{position:absolute;top:33px;color:#b9bdc6;font:500 14px/20px var(--fb)}
+.shw-card{padding:6px clamp(16px,2.2vw,28px) 26px}
+.shw-card h3{margin:0;color:#fff;font:700 27px/1.2 var(--fb);letter-spacing:-.01em;text-transform:none}
+.shw-when{margin:6px 0 0;color:#b9bdc6;font:500 17px/1.4 var(--fb)}.shw-when b{color:#fff}
+.shw-card ul{margin:14px 0 0;padding:0;list-style:none;border-top:1px solid rgba(255,255,255,.13)}
+.shw-card li{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:14px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.13);font:450 16.5px/1.45 var(--fb)}
+.shw-card li b{color:#fff;font-weight:650}
+.shw-go{margin-top:18px;cursor:pointer}
+.shw-o{display:inline-block;margin:18px 0 0 22px;padding:10px 0;color:#ff7f88;font:600 16px/1.3 var(--fb)}
+.shw button:focus-visible,.shw select:focus-visible,.shw summary:focus-visible{outline:3px solid #e00518;outline-offset:2px;z-index:2;position:relative}
+.shw-yr button:focus-visible{position:absolute}
+.shw details{margin-top:14px;border:1px solid #d6d9df;border-radius:4px;background:#fff}
+.shw summary{padding:15px 18px;color:#0e1013;font:650 17px/1.3 var(--fb);cursor:pointer}
+.shw details .tbl-wrap{margin:0;border-width:1px 0 0;border-radius:0}
+.shw-nm{white-space:nowrap}
+@media(max-width:900px){
+  .shw-ui{grid-template-columns:minmax(0,1fr)}.shw-pick{padding:18px 16px;border-right:0;border-bottom:1px solid rgba(255,255,255,.13)}
+  .shw-q,.shw-grid{display:none}
+  .shw-sel{display:grid;gap:8px;color:#fff;font:700 18px/1.2 var(--fb)}
+  .shw-sel select{width:100%;height:52px;padding:0 14px;border:1px solid rgba(255,255,255,.35);border-radius:4px;background:#fff;color:#0e1013;font-weight:650;font-size:18px}
+  .shw-sc{height:clamp(176px,50vw,330px)}.shw-truck{--tw:clamp(270px,78vw,560px);bottom:22px}
+}
+@media(max-width:560px){
+  .shw-yr span:nth-of-type(even){visibility:hidden}.shw-card h3{font-size:23px}
+  .shw-card li{grid-template-columns:minmax(0,1fr);gap:1px}
+  .shw-go{width:100%;justify-content:center}.shw-o{display:block;margin:8px 0 0;text-align:center}
+}
+@media(max-width:700px){
+  .shw details .tbl-wrap{overflow:visible}.shw details table,.shw details tbody{display:block;width:100%;min-width:0}
+  .shw details thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .shw details tr{display:block;padding:14px 16px;border-top:1px solid #e3e5ea}.shw details tr:first-child{border-top:0}
+  .shw details th,.shw details td{display:block;width:auto!important;min-width:0;padding:0!important;border:0!important;white-space:normal}
+  .shw details td{margin-top:3px}.shw details .shw-no{display:none}
+  .shw details td:nth-child(2),.shw details td:nth-child(3){display:inline;margin-right:9px}
+}
