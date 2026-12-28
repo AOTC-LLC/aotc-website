@@ -48,3 +48,4 @@
 .stm-note .lead{margin-top:10px}
 .stm-note .h3{margin-top:10px}
 @media(min-width:901px){.stm-3{grid-template-rows:auto auto 1fr}.stm-3 .stm-side{grid-row:1/4}.stm-3 .stm-note{grid-column:1;grid-row:3}}
+.blk.dark .stm .stm-note .lead a{color:#ff7f88}
