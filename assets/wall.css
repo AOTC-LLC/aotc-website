@@ -1,25 +1,25 @@
-/* Homepage: "As seen on" (six lit TV screens) and "Trusted by" (tap a brand, it plays on the truck). Script: wall.js */
+/* Homepage: "As seen on" (a row of lit screens gliding by) and "Trusted by" (the client fleet). Script: wall.js */
 .wall{position:relative;overflow:hidden;padding:clamp(56px,6vw,96px) 0 clamp(60px,6vw,96px);background:#0b0c0f;color:#fff;isolation:isolate}
 .wall-in{width:min(1320px,100% - clamp(36px,8vw,120px));margin:0 auto}
 .wall .wall-h{margin:0;color:#fff;font:700 clamp(46px,5vw,76px)/1 var(--head)}
 .wall .wall-h em{font-style:normal;color:inherit}
 
-/* the TVs */
-.wall-press{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(28px,4vw,64px)}
-.tvs,.tbs{list-style:none;margin:0;padding:0}
-.tvs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(10px,1.1vw,16px)}
-.tv{position:relative;padding:5px;border-radius:5px;background:#1f2228;box-shadow:0 0 0 1px rgba(255,255,255,.1);transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
-.tv-s{position:relative;display:grid;place-items:center;overflow:hidden;aspect-ratio:1.42;border-radius:2px;background:#fff}
-.tv-s img{position:absolute;left:11%;top:11%;width:78%;height:78%;object-fit:contain}
-.tv-s::before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.95) 50%,transparent 60%);transform:translateX(-120%)}
-.tv.on{transform:scale(1.07);box-shadow:0 0 0 2px #fff;z-index:2}
-.tv.on .tv-s::before{transform:translateX(120%);transition:transform .8s ease-out}
-.tv.on .tv-s img{animation:tv-tune .42s steps(5)}
+/* the screens: they glide past, the one in the middle grows and lights up. Drag, swipe, arrow keys (wall.js) */
+.seen-head{display:flex;align-items:center;gap:18px 28px}
+.seen{--pw:clamp(230px,21vw,380px);position:relative;height:calc(var(--pw)*.72);margin-top:clamp(20px,2.2vw,34px);overflow:hidden;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.seen.held{cursor:grabbing}
+.wall.js .seen{-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.tvs{list-style:none;margin:0;padding:0}
+.tv{position:absolute;left:50%;top:50%;width:var(--pw);margin:calc(var(--pw)*-.33) 0 0 calc(var(--pw)*-.5);padding:6px;border-radius:5px;background:#1f2228;box-shadow:0 0 0 1px rgba(255,255,255,.12);will-change:transform}
+.tv-s{position:relative;display:block;overflow:hidden;height:calc(var(--pw)*.66 - 12px);border-radius:2px;background:#fff}
+.tv-s img{position:absolute;left:12%;top:13%;width:76%;height:74%;object-fit:contain;pointer-events:none}
+.tv-s::before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(105deg,transparent 38%,rgba(205,214,228,.75) 50%,transparent 62%);transform:translateX(-120%)}
+.tv-s::after{content:"";position:absolute;inset:0;z-index:1;background:#0b0c0f;opacity:var(--dim,0)}
+.tv.on .tv-s::before{transform:translateX(120%);transition:transform 1s ease-out}
 .wall.js:not(.lit) .tv-s img{opacity:0}
 .wall.js:not(.lit) .tv-s{background:#05070d}
 .wall.lit .tv-s{animation:tv-on .55s calc(var(--d)*.13s) both cubic-bezier(.2,.8,.2,1)}
 @keyframes tv-on{0%{background:#05070d;clip-path:inset(49% 46% 49% 46%)}35%{background:#fff;clip-path:inset(48.5% 0 48.5% 0)}100%{background:#fff;clip-path:inset(0)}}
-@keyframes tv-tune{0%{transform:translateX(-7px) skewX(9deg);filter:hue-rotate(90deg) saturate(3)}40%{transform:translateX(6px) skewX(-7deg);filter:hue-rotate(-70deg) saturate(3)}100%{transform:none;filter:none}}
 
 /* the fleet: one truck per client, side on. Drag it, swipe it or scroll the page and the trucks drive (wall.js) */
 .fl-head{position:relative;z-index:3;display:flex;align-items:center;gap:18px 28px;margin-top:clamp(48px,5vw,80px)}
@@ -50,25 +50,26 @@
 .wall.js .fl-stop{display:grid;place-items:center}
 .fl-stop i{width:11px;height:13px;border:solid #fff;border-width:0 3.5px}
 .fl-stop.off i{width:0;height:0;margin-left:3px;border:solid transparent;border-width:8px 0 8px 13px;border-left-color:#fff}
-.fleet:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+.seen:focus-visible,.fleet:focus-visible{outline:3px solid #fff;outline-offset:-5px}
 :is(.wall .wt-you,.fl-stop):focus-visible{outline:3px solid #fff;outline-offset:3px}
-/* no script, or less motion asked for: a plain row to swipe through */
+/* no script, or less motion asked for: plain rows to swipe through */
+.wall:not(.js) .seen{height:auto;overflow-x:auto}
+.wall:not(.js) .tvs{display:flex;gap:18px;width:max-content;padding:2px max(18px,50vw - 660px)}
+.wall:not(.js) .tv{position:relative;left:auto;top:auto;flex:none;margin:0;--pw:clamp(190px,15vw,250px)}
 .wall:not(.js) .fleet{overflow-x:auto}
 .wall:not(.js) .fl-lane{position:static;display:flex;gap:calc(var(--tw)*.1);width:max-content;height:100%;align-items:flex-end;padding:0 5vw calc(var(--tw)*.062)}
 .wall:not(.js) .rig{position:relative;bottom:auto;flex:none}
 .wall:not(.js) :is(.fl-smoke,.fl-hint){display:none}
 .wall:not(.js) .wt-you{margin-left:auto}
 
-@media(max-width:1100px){.wall-press{grid-template-columns:1fr;gap:26px}}
 @media(max-width:760px){.fl-b{background-image:url(fleet/truck-760.webp)}}
 @media(max-width:600px){
   .wall{padding:38px 0 30px}
   .wall-in{width:calc(100% - 36px)}
   .wall .wall-h{font-size:42px;white-space:nowrap}
-  .wall-press{gap:18px}
-  .tvs{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 9px}
-  .tv{padding:4px}.tv-s{aspect-ratio:1.7}
-  .tv.on{transform:scale(1.05)}
+  .seen-head{justify-content:space-between}
+  .seen{--pw:min(58vw,250px);margin-top:14px}
+  .tv{padding:5px}.tv-s{height:calc(var(--pw)*.66 - 10px)}
   .fl-head{gap:12px;margin-top:38px}
   .fl-hint{margin:0 0 0 auto;font-size:15px}.fl-hint svg{display:none}.fl-stop{margin:0}
   .wall .wt-you{display:none}
