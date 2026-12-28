@@ -79,7 +79,7 @@
   /* when: after a real look at the page, never on top of something the visitor is doing */
   if (!seen() && !/disclosures|404/.test(location.pathname) && location.hash !== "#book") {
     var born = Date.now(), last = 0, play = 0, top = 0, wait = null;
-    ["pointerdown", "pointerup", "keydown"].forEach(function (n) { addEventListener(n, function (e) { last = Date.now(); if (e.target.closest && e.target.closest("#studio,.wall,.hx,.stm,.evx,.plw,.pw,#planner,form")) play = last; }, { passive: true, capture: true }); });
+    ["pointerdown", "pointerup", "keydown"].forEach(function (n) { addEventListener(n, function (e) { last = Date.now(); if (e.target.closest && e.target.closest("#studio,.wall,.hx,.cw,.stm,.evx,.plw,.pw,#planner,form")) play = last; }, { passive: true, capture: true }); });
     addEventListener("scroll", function () { top = Math.max(top, scrollY / Math.max(1, doc.documentElement.scrollHeight - innerHeight)); }, { passive: true });
     var busy = function () {
       var c = $("#aotc-cookie"), n = doc.activeElement;
