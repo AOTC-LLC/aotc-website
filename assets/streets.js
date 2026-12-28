@@ -59,11 +59,13 @@
     cv.addEventListener("pointermove", function (e) { if (!D || e.pointerType === "touch") return; var b = at(e); hot = b && b.s; cv.style.cursor = b && !b.s.h ? "pointer" : "default"; if (still) paint(); show(b, e); });
     cv.addEventListener("pointerleave", function () { hot = null; tip.hidden = true; if (still) paint(); });
     cv.addEventListener("click", function (e) { if (!D) return; var b = at(e); if (!b) return; if (!b.s.h) flip(b.s.n); show(b, e); });
-    function show(b, e) { if (!b) { tip.hidden = true; return; } var r = box.getBoundingClientRect(); tip.innerHTML = "<b></b><span></span>"; tip.firstChild.textContent = b.s.n; tip.lastChild.textContent = num(b.a) + " vehicles a day " + (D.at || "here"); tip.hidden = false; var w = tip.offsetWidth; tip.style.left = Math.max(6, Math.min(r.width - w - 6, e.clientX - r.left - w / 2)) + "px"; tip.style.top = Math.max(6, e.clientY - r.top - tip.offsetHeight - 16) + "px"; }
+    function show(b, e) { if (!b) { tip.hidden = true; return; } var r = box.getBoundingClientRect(); tip.innerHTML = "<b></b><span></span>"; tip.firstChild.textContent = b.s.n; tip.lastChild.textContent = b.a ? num(b.a) + " vehicles a day " + (D.at || "here") : "No count on this block"; tip.hidden = false; var w = tip.offsetWidth; tip.style.left = Math.max(6, Math.min(r.width - w - 6, e.clientX - r.left - w / 2)) + "px"; tip.style.top = Math.max(6, e.clientY - r.top - tip.offsetHeight - 16) + "px"; }
 
     function load() { if (D) return; fetch("assets/streets/" + root.getAttribute("data-streets") + ".json").then(function (r) { return r.json(); }).then(function (j) { D = j; box.style.aspectRatio = j.w + "/" + j.h; root.classList.add("live"); fill(); size(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw); requestAnimationFrame(tick); }); }
     if ("IntersectionObserver" in window) { new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) load(); }, { rootMargin: "600px" }).observe(box); new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; }).observe(box); } else { seen = true; load(); }
     if ("ResizeObserver" in window) new ResizeObserver(size).observe(box); else addEventListener("resize", size);
+    /* laps of a loop: hours on the road, at 12 to 18 miles an hour with the lights */
+    var lap = $(".stm-lap"); if (lap) { var hr = lap.querySelector("input"), mi = +lap.getAttribute("data-mi"), turn = function () { var h = +hr.value; lap.querySelector("output").textContent = "In " + h + " hours: about " + Math.floor(h * 12 / mi) + " to " + Math.floor(h * 18 / mi) + " passes"; }; hr.addEventListener("input", turn); turn(); }
     sync();
   });
 })();
