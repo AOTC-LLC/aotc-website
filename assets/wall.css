@@ -1,0 +1,78 @@
+/* Homepage: "As seen on" (six lit TV screens) and "Trusted by" (tap a brand, it plays on the truck). Script: wall.js */
+.wall{position:relative;overflow:hidden;padding:clamp(56px,6vw,96px) 0 clamp(60px,6vw,96px);background:#0b0c0f;color:#fff;isolation:isolate}
+.wall-in{width:min(1320px,100% - clamp(36px,8vw,120px));margin:0 auto}
+.wall .wall-h{margin:0;color:#fff;font:700 clamp(46px,5vw,76px)/1 var(--head)}
+.wall .wall-h em{font-style:normal;color:inherit}
+
+/* the TVs */
+.wall-press{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(28px,4vw,64px)}
+.tvs,.tbs{list-style:none;margin:0;padding:0}
+.tvs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(10px,1.1vw,16px)}
+.tv{position:relative;padding:5px;border-radius:5px;background:#1f2228;box-shadow:0 0 0 1px rgba(255,255,255,.1);transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.tv-s{position:relative;display:grid;place-items:center;overflow:hidden;aspect-ratio:1.42;border-radius:2px;background:#fff}
+.tv-s img{position:absolute;left:11%;top:11%;width:78%;height:78%;object-fit:contain}
+.tv-s::before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.95) 50%,transparent 60%);transform:translateX(-120%)}
+.tv.on{transform:scale(1.07);box-shadow:0 0 0 2px #fff;z-index:2}
+.tv.on .tv-s::before{transform:translateX(120%);transition:transform .8s ease-out}
+.tv.on .tv-s img{animation:tv-tune .42s steps(5)}
+.wall.js:not(.lit) .tv-s img{opacity:0}
+.wall.js:not(.lit) .tv-s{background:#05070d}
+.wall.lit .tv-s{animation:tv-on .55s calc(var(--d)*.13s) both cubic-bezier(.2,.8,.2,1)}
+@keyframes tv-on{0%{background:#05070d;clip-path:inset(49% 46% 49% 46%)}35%{background:#fff;clip-path:inset(48.5% 0 48.5% 0)}100%{background:#fff;clip-path:inset(0)}}
+@keyframes tv-tune{0%{transform:translateX(-7px) skewX(9deg);filter:hue-rotate(90deg) saturate(3)}40%{transform:translateX(6px) skewX(-7deg);filter:hue-rotate(-70deg) saturate(3)}100%{transform:none;filter:none}}
+
+/* the fleet: one truck per client, side on. Drag it, swipe it or scroll the page and the trucks drive (wall.js) */
+.fl-head{position:relative;z-index:3;display:flex;align-items:center;gap:18px 28px;margin-top:clamp(48px,5vw,80px)}
+.fl-hint{display:flex;align-items:center;gap:11px;margin:0;white-space:nowrap;color:#b9bdc6;font:550 16px/1 var(--fb)}
+.wall .wt-you{padding:18px 24px;border:0;border-radius:4px;background:var(--brand);color:#fff;font:650 17px/1 var(--fb);cursor:pointer;transition:background .2s}
+.wall .wt-you:hover{background:var(--deep)}
+.fleet{--tw:clamp(330px,38vw,700px);position:relative;height:calc(var(--tw)*.735);margin-top:calc(var(--tw)*-.03);overflow:hidden;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.fleet.held{cursor:grabbing}
+.fleet.near,.wall:not(.js) .fleet{background:#0b0c0f url(fleet/road.webp) 50% 100%/100% 100% no-repeat}
+.fl-lane{position:absolute;inset:0;margin:0;padding:0;list-style:none}
+.rig{position:absolute;left:0;bottom:calc(var(--tw)*.062);width:var(--tw);height:calc(var(--tw)*.45);will-change:transform}
+.wall.js .rig{display:none}.wall.js .rig.in{display:block}
+.rig::before{content:"";position:absolute;left:3%;right:1%;bottom:-3.4%;height:11%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.92),rgba(0,0,0,.6) 55%,transparent)}
+.rig::after{content:"";position:absolute;left:38%;right:-2%;bottom:-13%;height:17%;border-radius:50%;background:var(--c);opacity:.2;filter:blur(14px)}
+.fl-scr{position:absolute;left:43.2%;top:8.2%;width:50.2%;height:60.2%;display:grid;place-items:center;padding:3.4% 4.4%;overflow:hidden;background:var(--c)}
+.fl-scr img{width:100%;height:100%;min-height:0;object-fit:contain;pointer-events:none}
+.fl-scr.fill{padding:0}
+.fl-scr::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,transparent 45%,rgba(0,0,0,.085) 70%) 0 0/3px 3px}
+.fl-w{position:absolute;width:calc(var(--tw)*.1112);height:calc(var(--tw)*.1112);margin:calc(var(--tw)*-.0556);background:url(fleet/wheel-front.webp) 50%/100% 100%;will-change:transform}
+.fl-w.f{left:13.889%;top:86.3%}
+.fl-w.r{left:76.667%;top:86.385%;background-image:url(fleet/wheel-rear.webp)}
+.fl-b{position:absolute;inset:0;background:url(fleet/truck-1280.webp) 0 0/100% 100%}
+.fl-b::before{content:"";position:absolute;left:-7%;bottom:13%;width:13%;height:20%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,246,226,.5),transparent)}
+.wall.js .fleet:not(.near) :is(.fl-w,.fl-b){background-image:none}
+.fl-smoke{position:absolute;inset:0;z-index:2;width:100%;height:100%;max-width:none;pointer-events:none}
+.fl-stop{display:none;width:40px;height:40px;margin:0 auto 0 0;padding:0;border:1px solid rgba(255,255,255,.28);border-radius:4px;background:none;color:#fff;cursor:pointer}
+.fl-stop:hover{border-color:#fff}
+.wall.js .fl-stop{display:grid;place-items:center}
+.fl-stop i{width:11px;height:13px;border:solid #fff;border-width:0 3.5px}
+.fl-stop.off i{width:0;height:0;margin-left:3px;border:solid transparent;border-width:8px 0 8px 13px;border-left-color:#fff}
+.fleet:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+:is(.wall .wt-you,.fl-stop):focus-visible{outline:3px solid #fff;outline-offset:3px}
+/* no script, or less motion asked for: a plain row to swipe through */
+.wall:not(.js) .fleet{overflow-x:auto}
+.wall:not(.js) .fl-lane{position:static;display:flex;gap:calc(var(--tw)*.1);width:max-content;height:100%;align-items:flex-end;padding:0 5vw calc(var(--tw)*.062)}
+.wall:not(.js) .rig{position:relative;bottom:auto;flex:none}
+.wall:not(.js) :is(.fl-smoke,.fl-hint){display:none}
+.wall:not(.js) .wt-you{margin-left:auto}
+
+@media(max-width:1100px){.wall-press{grid-template-columns:1fr;gap:26px}}
+@media(max-width:760px){.fl-b{background-image:url(fleet/truck-760.webp)}}
+@media(max-width:600px){
+  .wall{padding:38px 0 30px}
+  .wall-in{width:calc(100% - 36px)}
+  .wall .wall-h{font-size:42px;white-space:nowrap}
+  .wall-press{gap:18px}
+  .tvs{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 9px}
+  .tv{padding:4px}.tv-s{aspect-ratio:1.7}
+  .tv.on{transform:scale(1.05)}
+  .fl-head{gap:12px;margin-top:38px}
+  .fl-hint{margin:0 0 0 auto;font-size:15px}.fl-hint svg{display:none}.fl-stop{margin:0}
+  .wall .wt-you{display:none}
+  .fleet{--tw:min(87vw,360px);height:calc(var(--tw)*.8);margin-top:-6px}
+}
+@media(prefers-reduced-motion:reduce){.wall *,.wall *::before{animation:none!important;transition:none!important}}
+@media(max-width:350px){.fl-hint{display:none}.wall .fl-stop{margin-left:auto}}

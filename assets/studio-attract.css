@@ -1,5 +1,5 @@
 /* AOTC Display Studio: the opening act (studio-attract.js). .sa-idle = no design yet, .sa-has = a design is on the truck. */
-#studio{--sun:#ffd400}
+#studio{--sun:#fff}
 
 /* the headline */
 .hp-studio--first .sa-head{display:grid;gap:12px;margin:0 0 20px}
