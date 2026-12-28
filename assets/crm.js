@@ -73,7 +73,7 @@
     body.setAttribute("data-view", v); if (!EMBED) ss(SK.view, v);   // a panel never changes what the admin home itself shows
     $("#crmHomeBtn") && ($("#crmHomeBtn").hidden = !(v === "console" && (state.rep || state.admin)));
     if (v === "console") { setTimeout(function () { dispatchEvent(new Event("resize")); }, 30); }
-    window.scrollTo(0, 0);
+    window.scrollTo(0, 0); tell("view", v);
   }
 
   /* ================= sign in ================= */
@@ -192,7 +192,7 @@
   }
   function fullConsole() {   // the console on its own, full screen (its Home button comes back here)
     state.call = { prospectId: "", callId: "", inbound: true }; ss(SK.call, JSON.stringify(state.call));
-    window.AOTCConsole.start({ inbound: true }); setView("console");
+    if (!window.AOTCConsole.dirty()) window.AOTCConsole.start({ inbound: true }); setView("console");
   }
 
   /* ================= home ================= */
@@ -215,8 +215,8 @@
       '<div id="proNav" class="pn"></div><div id="crmToday">' +
       '<section class="crm-hero">' +
       '<div class="crm-card crm-goal" id="crmGoal"></div>' +
-      '<div class="crm-acts"><button type="button" class="crm-btn p big" id="crmLog"><span>+</span> Log a call</button>' +
-      '<button type="button" class="crm-btn" id="crmInbound">Someone called us? Open the console</button></div></section><div id="proToday"></div>' +
+      '<div class="crm-acts"><button type="button" class="crm-btn p big" data-p="addcall">Start a call</button>' +
+      '<div class="crm-row"><button type="button" class="crm-btn" id="crmInbound">Someone called us</button><button type="button" class="crm-btn" id="crmLog">Log a past call</button></div></div></section><div id="proToday"></div>' +
       '<section class="crm-card crm-week"><div class="crm-week-h"><div><h2>Your week</h2><p class="crm-sub">Your calls, follow-ups and quotes. They&rsquo;re on the AOTC Google Calendar too.</p></div>' +
       '<div class="crm-nav"><button type="button" class="crm-btn ghost sm" data-wk="-1" aria-label="Last week">&#8249;</button><b id="crmWkLbl"></b><button type="button" class="crm-btn ghost sm" data-wk="1" aria-label="Next week">&#8250;</button><button type="button" class="crm-btn ghost sm" data-wk="0">Today</button></div></div>' +
       '<div class="crm-days" id="crmDays"><p class="crm-sub">Loading your week&hellip;</p></div>' +
@@ -311,7 +311,6 @@
       '<div class="crm-goal mini">' + meterHtml(h.today, h.goal, init) + '<p class="crm-sub">' + (init ? "Logging this makes it <b>" + (h.today + 1) + " of " + h.goal + "</b> today." : "Follow-ups don&rsquo;t count toward your " + h.goal + ".") + "</p></div>" +
       (p ? '<p class="crm-tip"><b>Last time</b> ' + esc(when(p.calls[p.calls.length - 1].ts)) + ": " + esc(OUT[p.lastOutcome] || "") + (p.calls[p.calls.length - 1].notes ? ". " + esc(p.calls[p.calls.length - 1].notes) : "") + "</p>" :
         '<p class="crm-tip"><b>Gatekeeper?</b> Ask for the manager or the marketing director, and keep the reason short. Get their name, direct number and email. If you can&rsquo;t, fill in who you&rsquo;re trying to reach and say so in the notes.</p>') +
-      (telOf(v.phone) ? '<a class="crm-btn crm-dial" href="tel:' + telOf(v.phone) + '">Call ' + esc(v.phone) + "</a>" : "") +
       '<div class="crm-grid">' +
       field("name", "Name", "First and last name", v.name, "text", "Who you called or are trying to reach") +
       field("company", "Company", "The business or brand", v.company, "text") +
@@ -343,12 +342,17 @@
     return f;
   }
 
+  /* the rep's own number (their Google Voice number) once they've added it; AOTC's until then */
+  function mine() { return window.AOTCPro && window.AOTCPro.phone && window.AOTCPro.phone() || PHONE; }
+  /* the call panel (assets/crm-call.js) logs through here, so its calls land exactly where "Log a past call" puts them */
+  function logNow(o) { state.flow = { type: o.type, prospect: o.prospect || null, contactId: o.contactId || "", form: o.form, reason: o.reason || "" }; return submitCall(o.outcome, { reason: o.reason || "" }); }
+
   /* ---------- the voicemail ---------- */
   function lastCallDay() { var p = state.flow.prospect; return p ? dyLong(p.calls[p.calls.length - 1].ts) : ""; }
   function vmText(reason) {
     var f = state.flow.form, n = first(f.name), r = state.rep.name;
-    if (state.flow.type === "followup") return "Hi " + n + ", it’s " + r + " with AOTC, following up on my call from " + lastCallDay() + ". I’d still like a few minutes to see whether AOTC fits what " + f.company + " has planned. My number is " + PHONE + ". That’s " + PHONE + ". Talk soon.";
-    return "Hi " + n + ", this is " + r + " with AOTC. I’m calling about " + reason + ", and I’d love a few minutes with you. You can reach me at " + PHONE + ". Again, that’s " + PHONE + ". Thanks, " + n + ".";
+    if (state.flow.type === "followup") return "Hi " + n + ", it’s " + r + " with AOTC, following up on my call from " + lastCallDay() + ". I’d still like a few minutes to see whether AOTC fits what " + f.company + " has planned. My number is " + mine() + ". That’s " + mine() + ". Talk soon.";
+    return "Hi " + n + ", this is " + r + " with AOTC. I’m calling about " + reason + ", and I’d love a few minutes with you. You can reach me at " + mine() + ". Again, that’s " + mine() + ". Thanks, " + n + ".";
   }
   function vmStep() {
     var f = state.flow.form, init = state.flow.type === "initial", reason = state.flow.reasonVm || f.company + "’s marketing plans this year";
@@ -374,7 +378,7 @@
   }
 
   /* ---------- the email ---------- */
-  function signature() { return "Best regards,\n\n" + state.rep.name + "\nOOH-Vantage Strategist\nAOTC, LLC · 49 Markets Nationwide\nDirect / Text: " + PHONE + " | adsofthecentury.net\nReal brands. Real streets."; }
+  function signature() { return "Best regards,\n\n" + state.rep.name + "\nOOH-Vantage Strategist\nAOTC, LLC · 49 Markets Nationwide\nDirect / Text: " + mine() + " | adsofthecentury.net\nReal brands. Real streets."; }
   function buildMail(outcome) {
     var f = state.flow.form, n = first(f.name), co = f.company, r = first(state.rep.name), fu = state.flow.type === "followup", subj, txt;
     if (!fu && outcome === "voicemail") { subj = "Quick question for " + co; txt = "I just left you a voicemail. I’m " + r + " with AOTC, and I’d like a few minutes to see whether there’s room to add something effective to " + co + "’s upcoming marketing plans: your brand, out in the real world where your audience lives, works and gathers.\n\nWhen is a good time this week for a quick call?"; }
@@ -422,7 +426,7 @@
       (pro ? '<div class="crm-row wrap psend"><button type="button" class="crm-btn p" id="crmSendNow">Send it now</button><span class="plater"><label class="crm-l" for="crmAt">or send it later</label><input type="datetime-local" id="crmAt"><button type="button" class="crm-btn sm" id="crmSendAt">Schedule</button></span></div>' +
         '<p class="crm-fine">It goes out from ' + INFO + '. You get an alert each time it&rsquo;s opened, and when they reply. <button type="button" class="plink" id="crmSeq">Start a sequence instead</button></p><details class="pwhy"><summary>Send it from my own email (no open alerts)</summary>' + gmailRow + "</details>"
         : gmailRow + '<p class="crm-fine">Everything is filled in: To, CC and the message. Read it, then press Send.</p>') +
-      '<div class="crm-row end"><button type="button" class="crm-btn ghost" id="crmDone">Done: back to my home</button></div>');
+      '<div class="crm-row end"><button type="button" class="crm-btn ghost" id="crmDone">' + (pro ? "Skip the email" : "Done") + '</button></div>');
     $("#crmBody").addEventListener("input", function () { m.body = this.value; var l = mailLinks(m); $("#crmGmail").href = l.gmail; $("#crmMailto").href = l.mailto; });
     if (pro) { var d = new Date(pro.later()); $("#crmAt").value = new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); }
   }
@@ -441,11 +445,11 @@
     state.call = { prospectId: j ? j.prospectId : "", callId: j && j.call ? j.call.id : "", name: f.name, company: f.company, phone: f.phone, email: f.email, notes: f.notes };
     ss(SK.call, JSON.stringify(state.call));
     closeModal();
-    window.AOTCConsole.start({ name: f.name, company: f.company, email: f.email, phone: f.phone, notes: f.notes ? "From the call log: " + f.notes : "" });
-    setView("console");
-    toast("Logged. Work down the console as you talk with " + first(f.name) + ".");
+    var go = function (fresh) { if (fresh !== false) window.AOTCConsole.start({ name: f.name, company: f.company, email: f.email, phone: f.phone, notes: f.notes ? "From the call log: " + f.notes : "" }); setView("console"); toast("Saved. Now build the quote for " + first(f.name) + "."); };
+    if (window.AOTCCall) window.AOTCCall.guard(f, go); else go();
   }
   function inbound() {
+    if (window.AOTCCall) { window.AOTCCall.incoming(); return; }
     state.call = { prospectId: "", callId: "", inbound: true }; ss(SK.call, JSON.stringify(state.call));
     window.AOTCConsole.start({ inbound: true }); setView("console");
   }
@@ -469,9 +473,12 @@
       return;
     }
     if (!state.rep) return;
-    var d = e.detail || {}, c = state.call || {}, line = $("#snCal");
+    var d = e.detail || {}, line = $("#snCal");
     if (line) { line.hidden = false; line.textContent = "Adding the quote and a 24-hour reminder to your calendar…"; }
-    api("quote", { quote: Object.assign({}, d, { prospectId: c.prospectId || "", callId: c.callId || "" }) }).then(function (j) {
+    /* on a live call the call is logged first, so the quote lands on the same person */
+    Promise.resolve(window.AOTCCall ? window.AOTCCall.beforeQuote(d) : null).then(function () {
+      var c = state.call || {}; return api("quote", { quote: Object.assign({}, d, { prospectId: c.prospectId || "", callId: c.callId || "" }) });
+    }).then(function (j) {
       if (!line) return;
       line.innerHTML = j.ok ? "&#10003; On your calendar: this quote, and a reminder on <b>" + esc(when(j.confirmAt)) + "</b> to confirm with the AOTC admins so you can close it." + (j.calendar !== "added" ? " (The calendar had a problem: " + esc(j.calendar) + ". The quote is still saved.)" : "")
         : "The quote went to info@, but it didn’t reach your call log: " + esc(j.error || "") + " Tell leadership.";
@@ -482,6 +489,7 @@
   /* call a contact: a follow-up when the call log already knows them, otherwise an initial call with their details filled in */
   function callContact(c, pro) {
     if (!c) return;
+    if (window.AOTCCall) { window.AOTCCall.open(c, pro); return; }
     if (!state.rep) { openModal("<h2>Call " + esc(c.name || c.company) + '</h2><p class="crm-sub">Reps log calls from their own sign-in.</p>' + (telOf(c.phone) ? '<a class="crm-btn p big wide" href="tel:' + telOf(c.phone) + '">' + esc(c.phone) + "</a>" : "")); return; }
     if (pro && pro.calls.length && prospectById(pro.id)) { startFollow(pro.id); state.flow.contactId = c.id; return; }
     state.flow = { type: "initial", prospect: null, contactId: c.id, form: { name: c.name, company: c.company, phone: c.phone, email: c.email, notes: "" } };
@@ -489,10 +497,13 @@
   }
   function quoteFor(c, pro) {
     state.call = { prospectId: pro ? pro.id : "", callId: "", name: c.name, company: c.company, phone: c.phone, email: c.email, inbound: !pro }; ss(SK.call, JSON.stringify(state.call));
-    closeModal(); window.AOTCConsole.start({ name: c.name, company: c.company, email: c.email, phone: c.phone, notes: "" }); setView("console");
+    var go = function (fresh) { closeModal(); if (fresh !== false) window.AOTCConsole.start({ name: c.name, company: c.company, email: c.email, phone: c.phone, notes: "" }); setView("console"); };
+    if (window.AOTCCall) window.AOTCCall.guard(c, go); else go();   // asks first when another quote is in progress
   }
   window.AOTCCrmKit = { state: state, api: api, esc: esc, money: money, when: when, dy: dy, tm: tm, toast: toast, DEMO: DEMO, EMBED: EMBED, ROOT: ROOT, PHONE: PHONE, loadScript: loadScript,
-    openModal: openModal, closeModal: closeModal, modalOpen: function () { return !!modal; }, logCall: logCall, callContact: callContact, quoteFor: quoteFor };
+    openModal: openModal, closeModal: closeModal, modalOpen: function () { return !!modal; }, logCall: logCall, callContact: callContact, quoteFor: quoteFor,
+    setView: setView, tell: tell, logNow: logNow, mailStep: mailStep, vmText: vmText, NA: NA, OUT: OUT, telOf: telOf, prospectById: prospectById, copyText: copyText, refresh: refresh, meter: meterHtml,
+    setCall: function (c) { state.call = c; ss(SK.call, c ? JSON.stringify(c) : null); }, docket: function (pid, notes) { return api("docket", { prospectId: pid, notes: notes }); } };
   window.AOTCCrmHome = function () { if (state.rep) goHome(); };
 
   /* ================= clicks ================= */
@@ -508,14 +519,14 @@
     if (t.hasAttribute("data-follow")) { e.preventDefault(); startFollow(t.getAttribute("data-follow")); return; }
     if (t.hasAttribute("data-cev")) { showEvent(t.getAttribute("data-cev")); return; }   /* not data-ev: the console's own click handler uses data-ev for its event cards */
   });
-  function startFollow(pid) { var p = prospectById(pid); if (!p) return; state.flow = { type: "followup", prospect: p, form: {} }; openModal(""); formStep(); }
+  function startFollow(pid) { var p = prospectById(pid); if (!p) return; if (window.AOTCCall) { window.AOTCCall.open(null, p); return; } state.flow = { type: "followup", prospect: p, form: {} }; openModal(""); formStep(); }
   function showEvent(id) {
     var e = (state.home.events || []).filter(function (x) { return x.id === id; })[0]; if (!e) return;
     var p = prospectById(e.prospectId), can = p && (p.status === "followup" || p.status === "conversation");
     openModal('<span class="crm-pill k-' + esc(kindOf(e)) + '">' + esc({ call: "Call logged", followup: "Follow-up due", quote: "Quote submitted", confirm: "Confirm with AOTC admins" }[e.kind] || "Event") + "</span>" +
       "<h2>" + esc(e.title) + '</h2><p class="crm-sub">' + esc(when(e.start)) + "</p>" +
       (p ? '<div class="crm-card flat"><b>' + esc(p.company) + "</b><p>" + esc(p.name) + " &middot; " + esc(p.phone) + " &middot; " + esc(p.email) + "</p>" + historyHtml(p) + "</div>" : "") +
-      (can ? '<div class="crm-row"><button type="button" class="crm-btn p" data-follow="' + esc(p.id) + '">Log the follow-up call</button></div>' : ""));
+      (can ? '<div class="crm-row"><button type="button" class="crm-btn p" data-follow="' + esc(p.id) + '">Call them now</button></div>' : ""));
   }
   doc.addEventListener("click", function (e) {
     if (!modal || !modal.contains(e.target)) return;
