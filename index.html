@@ -21,7 +21,7 @@
 <meta name="twitter:description" content="Mobile digital billboards on LED trucks nationwide, for events, trade shows and grand openings. See your ad on the truck, free, with AOTC, LLC.">
 <meta name="twitter:image" content="https://adsofthecentury.net/assets/clients/wendys.jpg">
 <link rel="icon" type="image/gif" href="aotc_final.gif">
-<link rel="preload" as="image" href="assets/studio/truck-1112.webp" imagesrcset="assets/studio/truck-640.webp 640w, assets/studio/truck-1112.webp 1112w" imagesizes="(max-width:600px) 320px, (max-width:900px) 100vw, 920px" fetchpriority="high">
+<link rel="preload" as="image" href="assets/t360/poster-1280.webp" imagesrcset="assets/t360/poster-720.webp 720w, assets/t360/poster-1280.webp 1280w" imagesizes="(max-width:600px) 320px, (max-width:900px) 100vw, 920px" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-900.woff2" crossorigin>
 <link rel="stylesheet" href="assets/home.css">
 <link rel="stylesheet" href="assets/home-plus.css">
@@ -107,12 +107,13 @@
   <section class="st-work" aria-label="Display Studio: see your ad on the AOTC truck">
     <div class="st-left"><div class="st-stick">
       <div class="sc-stage" id="stStage">
-        <img class="sa-post" src="assets/studio/truck-1112.webp" srcset="assets/studio/truck-640.webp 640w, assets/studio/truck-1112.webp 1112w" sizes="(max-width:600px) 320px, (max-width:900px) 100vw, 920px" width="1112" height="695" alt="AOTC mobile billboard truck in downtown Chicago, its LED side and rear screens reading Your Ad Here" fetchpriority="high">
-        <button class="st-arrow prev" type="button" id="scPrev" aria-label="Previous location">&lsaquo;</button>
-        <button class="st-arrow next" type="button" id="scNext" aria-label="Next location">&rsaquo;</button>
+        <img class="sa-post" src="assets/t360/poster-1280.webp" srcset="assets/t360/poster-720.webp 720w, assets/t360/poster-1280.webp 1280w" sizes="(max-width:600px) 320px, (max-width:900px) 100vw, 920px" width="1280" height="768" alt="AOTC mobile billboard truck at night, its LED side and rear screens reading Your Ad Here" fetchpriority="high">
+        <button class="st-arrow prev" type="button" id="scPrev" aria-label="Turn the truck left">&lsaquo;</button>
+        <button class="st-arrow next" type="button" id="scNext" aria-label="Turn the truck right">&rsaquo;</button>
+        <div class="sc-turn" aria-hidden="true"><svg viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 1 7l5 5M20 2l5 5-5 5M1 7h24"/></svg>Drag to turn</div>
         <div class="sc-caption"><b id="scName"></b><span id="scSub"></span><span class="sc-shows" id="scShows"></span></div>
       </div>
-      <div class="sc-strip" id="scStrip" role="group" aria-label="Choose a location"></div>
+      <div class="sc-strip" id="scStrip" role="group" aria-label="Choose a view"></div>
     </div></div>
 
     <div class="st-right">
@@ -125,20 +126,20 @@
         <div class="sa-guide" aria-live="polite"><p class="sa-ask">Start with the sides.</p><p class="sa-say">One photo, video or logo fills the whole truck.</p></div>
         <div class="st-slot st-slot--main" data-slot="side">
           <div class="st-slot-h"><b>Side screens</b><small>Both sides &middot; 1920 &times; 1029</small></div>
-          <div class="st-upload sa-card" role="button" tabindex="0" data-drop><span class="sa-pic"><img src="assets/studio/side.jpg" alt="" width="570" height="362"></span><span class="sa-lb"><b><i aria-hidden="true">1</i>Sides</b><small>The biggest screens, on both sides.</small><span class="sa-key">Upload side ad</span></span></div>
+          <div class="st-upload sa-card" role="button" tabindex="0" data-drop><span class="sa-pic"><img src="assets/t360/card-side.jpg" alt="" width="570" height="362"></span><span class="sa-lb"><b><i aria-hidden="true">1</i>Sides</b><small>The biggest screens, on both sides.</small><span class="sa-key">Upload side ad</span></span></div>
             <div class="st-file" hidden></div>
           <p class="st-hint"></p>
           <input type="file" accept="image/*,video/*" hidden>
         </div>
         <div class="st-opt">
           <div class="st-slot" data-slot="rear">
-            <div class="st-upload sm sa-card" role="button" tabindex="0" data-drop><span class="sa-pic"><img src="assets/studio/rear.jpg" alt="" width="570" height="362"></span><span class="sa-lb"><b><i aria-hidden="true">2</i>Rear</b><small>Seen by every driver behind the truck.</small><span class="sa-key">Upload rear ad</span></span></div>
+            <div class="st-upload sm sa-card" role="button" tabindex="0" data-drop><span class="sa-pic"><img src="assets/t360/card-rear.jpg" alt="" width="570" height="362"></span><span class="sa-lb"><b><i aria-hidden="true">2</i>Rear</b><small>Seen by every driver behind the truck.</small><span class="sa-key">Upload rear ad</span></span></div>
             <div class="st-file" hidden></div>
             <p class="st-hint"></p>
             <input type="file" accept="image/*,video/*" hidden>
           </div>
           <div class="st-slot" data-slot="front">
-            <div class="st-upload sm sa-card" role="button" tabindex="0" data-drop><span class="sa-pic"><img src="assets/studio/front.jpg" alt="" width="570" height="362"></span><span class="sa-lb"><b><i aria-hidden="true">3</i>Front</b><small>Seen by oncoming traffic, above the cab.</small><span class="sa-key">Upload front ad</span></span></div>
+            <div class="st-upload sm sa-card" role="button" tabindex="0" data-drop><span class="sa-pic"><img src="assets/t360/card-front.jpg" alt="" width="570" height="362"></span><span class="sa-lb"><b><i aria-hidden="true">3</i>Front</b><small>Seen by oncoming traffic, above the cab.</small><span class="sa-key">Upload front ad</span></span></div>
             <div class="st-file" hidden></div>
             <p class="st-hint"></p>
             <input type="file" accept="image/*,video/*" hidden>
@@ -161,7 +162,7 @@
 
       <div class="st-actions">
         <button class="st-primary" type="button" id="exSend">Send to AOTC <span aria-hidden="true">&gt;</span></button>
-        <button class="st-secondary" type="button" id="exPhoto">Download photo</button>
+        <button class="st-secondary" type="button" id="exPhoto">Download picture</button>
       </div>
       <p class="st-note">Free &middot; No account &middot; Photos or videos &middot; Your files stay on this device until you send</p>
     </div>
@@ -182,7 +183,7 @@
         <div class="st-f"><label for="sdMore">More photos or videos <i>optional</i></label>
           <label class="st-upload sm st-more" for="sdMore"><b>+ Add photos or videos</b><span id="sdMoreList">Logos, product shots, other versions of your ad</span></label>
           <input type="file" id="sdMore" name="more" multiple accept="image/*,video/*,.pdf" hidden></div>
-        <p class="st-sends" id="sdSends">We&rsquo;ll send AOTC your design files, your design on the truck in every location, and any photos or videos you add.</p>
+        <p class="st-sends" id="sdSends">We&rsquo;ll send AOTC your design files, your design on the truck from every side, and any photos or videos you add.</p>
         <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
         <button class="st-primary" type="submit">Send to AOTC &rarr;</button>
         <p class="st-note" id="sendNote">No payment. Same-day follow-up.</p>

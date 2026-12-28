@@ -2,11 +2,16 @@
 /* ───────── Photoreal scene ───────── */
 .sc-stage{position:relative;overflow:hidden;background:#000;border:1px solid var(--line2);aspect-ratio:16/9;max-height:74vh;width:100%;user-select:none;-webkit-user-select:none}
 .sc-view{position:absolute;inset:0}
-.sc-world{position:absolute;left:0;top:0;transform-origin:0 0;transition:opacity .6s ease}
-.sc-photo,.sc-occlude{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
-.sc-gl{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
-.sc-glow{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;box-shadow:0 0 90px 22px color-mix(in srgb,var(--glow,#ffffff) calc(var(--glowA,.4) * 70%),transparent)}
-.sc-stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 120% 90% at 50% 50%,transparent 62%,rgba(0,0,0,.32))}
+.sc-view{cursor:grab;touch-action:pan-y}
+.sc-stage.held .sc-view{cursor:grabbing}
+.sc-cv{position:absolute;display:block;max-width:none;max-height:none;opacity:0;transition:opacity .5s ease;outline-offset:-5px}
+.sc-stage.ready .sc-cv{opacity:1}
+.sc-stage.tall .sc-cv{-webkit-mask-image:linear-gradient(#000 84%,transparent);mask-image:linear-gradient(#000 84%,transparent)}
+.sc-cv:focus-visible{outline:3px solid #fff}
+.sc-turn{position:absolute;left:50%;top:14px;z-index:5;transform:translateX(-50%);display:flex;align-items:center;gap:9px;padding:8px 14px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font:700 14px/1 var(--fh);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+.sc-turn svg{width:26px;height:14px;flex:none}
+.sc-stage.turned .sc-turn{opacity:0}
+.sc-stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 88% 92% at 50% 52%,transparent 58%,rgba(0,0,0,.62))}
 .sc-caption{position:absolute;left:14px;bottom:14px;z-index:5;pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,.85)}
 .sc-caption b{display:block;font:800 clamp(20px,2.4vw,32px)/.9 var(--fh);text-transform:uppercase;color:#fff}
 .sc-caption span{display:block;margin-top:5px;font:500 9.5px var(--fm);letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.82)}
@@ -108,7 +113,7 @@
 .st-slot-h small{font:500 9px var(--fm);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .st-slot-h .tag{margin-left:auto;font:600 8.5px var(--fm);letter-spacing:.14em;text-transform:uppercase;font-style:normal;color:#fff;background:var(--red);padding:4px 6px;border-radius:3px}
 .st-slot .st-hint{margin:7px 0 0;font-size:12.5px}
-.st-slot.unseen .st-slot-h::after{content:"Not in this photo";flex-basis:100%;font:500 8.5px var(--fm);letter-spacing:.12em;text-transform:uppercase;color:#8b8276}
+.st-slot.unseen .st-slot-h::after{content:"On the other side";flex-basis:100%;font:500 8.5px var(--fm);letter-spacing:.12em;text-transform:uppercase;color:#8b8276}
 .st-slot.unseen{opacity:.72}
 .st-slot .st-upload{min-height:150px}
 .st-slot .st-upload.sm{min-height:0}
@@ -174,7 +179,7 @@
 .st-opt .st-hint{margin:4px 0 0;font-size:11.5px}
 .st-opt .st-hint:empty,.st-slot .st-hint:empty{display:none}
 .st-slot.unseen{opacity:.6}
-.st-opt .st-slot.unseen .st-upload.sm span::after{content:" \00b7 not in this photo"}
+.st-opt .st-slot.unseen .st-upload.sm span::after{content:" \00b7 on the other side"}
 .st-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .st-fields .st-f{margin:0}
 .st-fields .st-f input[type=text]{min-height:38px;padding:7px 10px;font-size:14px}
@@ -222,3 +227,4 @@
 .sc-thumb b{align-self:end;padding:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sc-thumb small{align-self:start;padding:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sc-thumb:hover{transform:none}
+@media(max-width:600px){.sc-turn{top:5px;padding:5px 10px;gap:6px;font-size:11px}.sc-turn svg{width:18px;height:10px}}

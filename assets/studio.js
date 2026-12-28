@@ -51,10 +51,8 @@
   var current = PLACEHOLDER;
   function rebuild() { current = state.tab === "upload" ? mediaSlide() : createSlide(); }
 
-  /* ───────── The truck, in real locations ───────── */
-  var SKEY = "aotc_studio_scene", startScene = "downtown-day";   // The Loop (a saved "wrigley" falls back to the first scene)
-  try { startScene = localStorage.getItem(SKEY) || startScene; } catch (e) {}
-  var m = /[?&]scene=([\w-]+)/.exec(location.search); if (m) startScene = m[1];
+  /* ───────── The truck, all the way round ───────── */
+  var startScene = "corner", m = /[?&]scene=([\w-]+)/.exec(location.search); if (m) startScene = m[1];
   var strip = $("#scStrip");
   var stage = A.mountScene($("#stStage"), {
     getSlides: function () { return [current]; },
@@ -71,16 +69,15 @@
   });
   function syncScene(s) {
     $("#scName").textContent = s.name; $("#scSub").textContent = s.sub;
-    var vis = Object.keys(s.screens), names = { side: "Side", rear: "Back", front: "Front" };
-    $("#scShows").textContent = "Screens in this photo: " + ["side", "rear", "front"].filter(function (k) { return vis.indexOf(k) > -1; }).map(function (k) { return names[k]; }).join(" + ");
+    var vis = Object.keys(s.screens), names = { side: "Side", rear: "Rear", front: "Front" };
+    $("#scShows").textContent = "In view: " + ["side", "rear", "front"].filter(function (k) { return vis.indexOf(k) > -1; }).map(function (k) { return names[k]; }).join(" + ");
     $$(".st-slot").forEach(function (el) { el.classList.toggle("unseen", vis.indexOf(el.dataset.slot) < 0); });
     $$(".sc-thumb").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.scene === s.id); });
     var on = $('.sc-thumb[data-scene="' + s.id + '"]');
     if (on && strip && strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: on.offsetLeft - strip.clientWidth / 2 + on.clientWidth / 2, behavior: "smooth" });
-    try { localStorage.setItem(SKEY, s.id); } catch (e) {}
   }
   syncScene(stage.scene);
-  function step(d) { var i = A.SCENES.indexOf(stage.scene); stage.setScene(A.SCENES[(i + d + A.SCENES.length) % A.SCENES.length].id); }
+  function step(d) { stage.turn(d); }
   $("#scPrev").addEventListener("click", function () { step(-1); });
   $("#scNext").addEventListener("click", function () { step(1); });
   document.addEventListener("keydown", function (e) {
@@ -117,8 +114,8 @@
     function done(note) {
       var old = state.slots[slot]; if (old) URL.revokeObjectURL(old.src);
       state.slots[slot] = rec; changed();
-      var seen = Object.keys(stage.scene.screens).indexOf(slot) > -1;
-      toast(note || (seen ? "Your " + LABEL[slot] + " design is on the truck" : "Added. The " + LABEL[slot] + " isn't in this photo. Try another location."));
+      stage.show(slot);   // turn the truck to the screen that just changed
+      toast(note || "Your " + LABEL[slot] + " design is on the truck");
     }
     if (isVideo) {
       /* iPhones won't load a video's picture until it plays, so play it (muted) and take the size from its metadata.
@@ -164,7 +161,7 @@
       if (b.dataset.act === "fit" && r) { r.fit = "fit"; changed(); }
     });
   });
-  // dropping a file on the truck photo sets the side design
+  // dropping a file on the truck sets the side design
   var st = $("#stStage");
   ["dragover", "dragenter"].forEach(function (ev) { st.addEventListener(ev, function (e) { e.preventDefault(); st.classList.add("over"); }); });
   ["dragleave", "drop"].forEach(function (ev) { st.addEventListener(ev, function () { st.classList.remove("over"); }); });
@@ -265,19 +262,19 @@
   }
   $("#exPhoto").addEventListener("click", function () {
     if (!ready()) return;
-    var b = this; b.disabled = true; b.textContent = "Rendering photo…";
+    var b = this; b.disabled = true; b.textContent = "Making the picture…";
     stage.export().then(function (c) {
-      var a = document.createElement("a"); a.download = slug() + "-" + stage.scene.id + ".jpg"; a.href = c.toDataURL("image/jpeg", 0.92);
-      document.body.appendChild(a); a.click(); a.remove(); toast("Photo saved");
-    }).catch(function () { toast("Couldn't render the photo. Please try again."); })
-      .then(function () { b.disabled = false; b.textContent = "Download the photo"; });
+      var a = document.createElement("a"); a.download = slug() + "-truck-" + Math.round(stage.angle()) + ".jpg"; a.href = c.toDataURL("image/jpeg", 0.92);
+      document.body.appendChild(a); a.click(); a.remove(); toast("Picture saved");
+    }).catch(function () { toast("Couldn't make the picture. Please try again."); })
+      .then(function () { b.disabled = false; b.textContent = "Download picture"; });
   });
 
   /* Send: the client's files (their design for each screen and any extra photos or videos) go to AOTC's Google Drive first
      (assets/upload.js, through window.AOTC in assets/site.js). Then the AOTC web app emails info@ with everything IN the
-     email: the design on the truck in every location, each screen's design (for one made here), the client's photos shown
+     email: the design on the truck from every side, each screen's design (for one made here), the client's photos shown
      and their files attached (a still and the Drive link for a video too big for email). If that email can't go, the
-     FormSubmit email goes instead, with Drive links to the files and this location's photo. */
+     FormSubmit email goes instead, with Drive links to the files and the view on screen. */
   var MAX_SEND = 300 * 1048576;
   var more = $("#sdMore"), moreBox = $(".st-more"), moreList = $("#sdMoreList");
   if (more) more.addEventListener("change", function () {
@@ -285,11 +282,11 @@
     moreBox.classList.toggle("has", !!l.length);
     moreList.textContent = l.length ? l.length + " file" + (l.length > 1 ? "s" : "") + ": " + l.map(function (x) { return x.name + " (" + fmtSize(x.size) + ")"; }).join(", ") : "Logos, product shots, other versions of your ad";
   });
-  /* the design on the truck in every location (this one first), and for a design made here each screen at its real size */
+  /* the design on the truck from every side (the view on screen first), and for a design made here each screen at its real size */
   function examples() {
     var t = stage.time(), src = {}, out = [];
     SLOTS.forEach(function (k) { var d = A.SCREENS[k].exp, c = document.createElement("canvas"); c.width = d[0]; c.height = d[1]; A.render(c, k, [current], t, { slideIndex: 0, freezeAt: 99 }); src[k] = c; });
-    var scenes = [stage.scene].concat(A.SCENES.filter(function (s) { return s !== stage.scene; }));
+    var scenes = [stage.scene].concat(A.SCENES.filter(function (s) { return s !== stage.scene && s.id !== "far-side"; }));
     return scenes.reduce(function (chain, s) {
       return chain.then(function () { return A.exportScene(s, src); }).then(function (c) {
         var k = Math.min(1, 1600 / c.width), o = c;
@@ -325,7 +322,7 @@
     fd.append("_subject", "[AOTC] Display Studio design — " + who);
     fd.append("_template", "table"); fd.append("_captcha", "false");
     fd.append("Submission Type", kind);
-    fd.append("Location previewed", stage.scene.name);
+    fd.append("View on screen", stage.scene.name + " (" + stage.scene.sub + ")");
     fd.append("Page URL", location.href);
     var files = [], sent = [], pics = [], missed = 0;   // files: { label, blob, name } for Drive; sent: what reached Drive
     if (state.tab === "upload") {
