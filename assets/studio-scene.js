@@ -72,10 +72,10 @@
       "varying vec2 uv;uniform sampler2D t;uniform float face;void main(){vec3 c=texture2D(t,uv,-.4).rgb;float e=min(min(uv.x,1.-uv.x)*1.8,min(uv.y,1.-uv.y));c*=mix(.9,1.,smoothstep(0.,.05,e));c*=mix(.72,1.05,smoothstep(0.,.55,face));float g=clamp(1.-uv.x*.6-uv.y*1.1,0.,1.);gl_FragColor=vec4(1.-(1.-c)*(1.-.05*g),1.);}");
     // the picture over it, plus the light the screens throw
     var pic = prog("attribute vec2 p;varying vec2 uv;void main(){uv=p;gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0.,1.);}",
-      "varying vec2 uv;uniform sampler2D f,l,a,b,c;uniform vec2 cell;uniform float flip,lit,door;uniform mat3 D,E;vec3 lin(vec3 x){return x*x*(.3*x+.7);}" +
-      "vec3 tone(sampler2D s,float x){return lin(texture2D(s,vec2(mix(.25,.75,x),.5),13.).rgb);}" +
+      "varying vec2 uv;uniform sampler2D f,l,g;uniform vec2 cell;uniform float flip,lit,door;uniform mat3 D,E;vec3 lin(vec3 x){return x*x*(.3*x+.7);}" +
+      "vec3 tone(float n,float x){return lin(texture2D(g,vec2(mix(.25,.75,x),(n+.5)/3.)).rgb);}" +   // the average colour of each screen, left to right
       "void main(){vec2 q=vec2(mix(uv.x,1.-uv.x,flip),uv.y);vec2 r=q;if(flip*door>.5){vec3 d=D*vec3(q,1.);d/=d.z;if(d.x>0.&&d.x<1.&&d.y>0.&&d.y<1.){d=E*vec3(1.-d.x,d.y,1.);r=d.xy/d.z;}}vec4 k=texture2D(f,r);vec3 h=texture2D(l,(cell+clamp(q,.014,.986))/vec2(" + COLS + ".," + ROWS + ".)).rgb;h*=h;" +
-      "vec3 s=h.r*tone(a,uv.x)+h.g*tone(b,uv.x)+h.b*tone(c,uv.x);vec3 o=k.a>.003?k.rgb/k.a:vec3(0.);o=pow(lin(o)+s*1.5*lit,vec3(.4762));gl_FragColor=vec4(o*k.a,k.a);}");
+      "vec3 s=h.r*tone(0.,uv.x)+h.g*tone(1.,uv.x)+h.b*tone(2.,uv.x);vec3 o=k.a>.003?k.rgb/k.a:vec3(0.);o=pow(lin(o)+s*1.5*lit,vec3(.4762));gl_FragColor=vec4(o*k.a,k.a);}");
     if (!ad || !pic) return null;
     var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -85,7 +85,7 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); if (mip && an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255])); return t;
     }
-    var T = { f: tex(), l: tex(), side: tex(true), rear: tex(true), front: tex(true) }, stage = {}, had = null, lit = false;
+    var T = { f: tex(), l: tex(), glow: tex(), side: tex(true), rear: tex(true), front: tex(true) }, stage = {}, had = null, lit = false, glow = D.createElement("canvas"), mid = D.createElement("canvas"); glow.width = 2; glow.height = 3; mid.width = mid.height = 32;
     return {
       gl: gl,
       light: function (im) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, T.l); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); lit = true; },
@@ -96,13 +96,14 @@
           var s = TEX[k], c = stage[k]; if (!c) { c = stage[k] = D.createElement("canvas"); c.width = s[0]; c.height = s[1]; }
           var x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(src[k], 0, 0, s[0], s[1]);
           gl.activeTexture(gl.TEXTURE2 + n); gl.bindTexture(gl.TEXTURE_2D, T[k]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
+          var m = mid.getContext("2d"), z = glow.getContext("2d"); m.imageSmoothingQuality = z.imageSmoothingQuality = "high"; m.drawImage(c, 0, 0, 32, 32); z.drawImage(mid, 0, n, 2, 1);
           var p = corners(q, k, flip); if (!p) return;
           var H = homography([[0, 0], [1, 0], [1, 1], [0, 1]], p); gl.uniformMatrix3fv(ad.u.H, false, [H[0], H[3], H[6], H[1], H[4], H[7], H[2], H[5], 1]); gl.uniform1i(ad.u.t, 2 + n); gl.uniform1f(ad.u.face, q[EDGE[k]]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         });
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.f);
         if (had !== im) { had = im; gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); }
         gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, T.l);
-        gl.useProgram(pic.p); gl.uniform1i(pic.u.f, 0); gl.uniform1i(pic.u.l, 1); gl.uniform1i(pic.u.a, 2); gl.uniform1i(pic.u.b, 3); gl.uniform1i(pic.u.c, 4);
+        gl.useProgram(pic.p); gl.uniform1i(pic.u.f, 0); gl.uniform1i(pic.u.l, 1); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, T.glow); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, glow); gl.uniform1i(pic.u.g, 5);
         gl.uniform2f(pic.u.cell, i % COLS, Math.floor(i / COLS)); gl.uniform1f(pic.u.flip, flip ? 1 : 0); gl.uniform1f(pic.u.lit, lit ? 1 : 0); var on = flip && q.door && q.fs > .12; gl.uniform1f(pic.u.door, on ? 1 : 0);
         if (on) { var U = [[0, 0], [1, 0], [1, 1], [0, 1]], a = homography(q.door, U), z = homography(U, q.door), m3 = function (h) { return [h[0], h[3], h[6], h[1], h[4], h[7], h[2], h[5], h[8]]; }; gl.uniformMatrix3fv(pic.u.D, false, m3(a)); gl.uniformMatrix3fv(pic.u.E, false, m3(z)); } gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       },

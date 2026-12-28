@@ -17,9 +17,9 @@
       var a1 = x1 - x2, a2 = x3 - x2, sx = x0 - x1 + x2 - x3, b1 = y1 - y2, b2 = y3 - y2, sy = y0 - y1 + y2 - y3, d = a1 * b2 - a2 * b1, a = (sx * b2 - a2 * sy) / d, b = (a1 * sy - sx * b1) / d;
       return "matrix3d(" + [(x1 - x0 + a * x1) / w, (y1 - y0 + a * y1) / w, 0, a / w, (x3 - x0 + b * x3) / h, (y3 - y0 + b * y3) / h, 0, b / h, 0, 0, 1, 0, x0, y0, 0, 1].map(function (v) { return Math.abs(v) < 1e-9 ? 0 : +v.toFixed(8); }).join(",") + ")";
     };
-    var t = word.textContent.trim(), city = /-mobile-billboards(\.html)?$/.test(location.pathname) && !/nationwide/.test(location.pathname), first = city ? "Hello, " + t + "!" : t;
+    var t = word.textContent.trim(), city = /-mobile-billboards(\.html)?$/.test(location.pathname) && !/nationwide/.test(location.pathname), first = city ? t + ", meet your brand." : "Your brand here.";
     var a = doc.createElement("a"); a.className = "lk-truck"; a.href = "display.html"; a.setAttribute("aria-label", "Put your own ad on this truck in the Display Studio");
-    a.innerHTML = '<span class="lk-scene" aria-hidden="true"><span class="lk-scr lk-side"><b>' + esc(first) + "</b><b>Your ad here.</b></span><span class=\"lk-scr lk-rear\"><b>Your ad here.</b><b>" + (city ? "This is your billboard." : "Look at me.") + "</b></span>" +
+    a.innerHTML = '<span class="lk-scene" aria-hidden="true"><span class="lk-scr lk-side"><b>' + esc(first) + "</b><b>Your ad here.</b></span><span class=\"lk-scr lk-rear\"><b>Your ad here.</b><b>" + "Your ad here." + "</b></span>" +
       '<img src="' + BASE + 't360/s/40.webp" srcset="' + BASE + "t360/s/40.webp 640w, " + BASE + 't360/l/40.webp 1280w" sizes="(max-width:999px) 100vw, 860px" width="1280" height="768" alt=""><i></i></span>';
     var scene = a.firstChild;
     var fit = function () {
@@ -46,8 +46,8 @@
     box = doc.createElement("div"); box.className = "pm"; box.setAttribute("aria-hidden", "true");
     box.innerHTML = '<div class="pm-scrim" data-pm-close></div><div class="pm-card" role="dialog" aria-modal="true" aria-labelledby="pmH" tabindex="-1">' +
       '<button class="pm-x" type="button" data-pm-close aria-label="Close the price match offer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>' +
-      '<div class="pm-art" aria-hidden="true"><div class="pm-slip"><span>Their quote</span><i></i><i></i><i></i><b>$$$$</b></div><em>Price<br>match</em></div>' +
-      '<div class="pm-body"><h2 id="pmH">Got a quote? <em>We price match.</em></h2><p>Show us an invoice or a quote for a mobile LED billboard. We&rsquo;ll beat the price or, at the very least, match it.</p>' +
+      '<div class="pm-art" aria-hidden="true"><img src="' + BASE + 'gallery/aps-760.jpg" alt=""></div>' +
+      '<div class="pm-body"><p class="pm-k">Price match</p><h2 id="pmH">Have a quote? We&rsquo;ll match it.</h2><p>Show us an invoice or a quote for a mobile LED billboard. We&rsquo;ll beat the price or, at the very least, match it.</p>' +
       '<div class="pm-go"><button class="pc-btn" type="button" data-pm-send>Send us the quote</button><a href="sms:+17737081400">Text it to (773) 708-1400</a></div>' +
       '<p class="pm-fine"><b>Fine print:</b> for a written quote or invoice dated within the last 30 days, from another mobile LED billboard company, for a comparable campaign: same market, dates, hours, screens and share of the loop. AOTC reviews each one and confirms the match in writing before you book. Subject to availability. Can&rsquo;t be combined with other offers or applied to a campaign already booked. The offer can change or end at any time.</p></div></div>';
     doc.body.appendChild(box);
@@ -79,7 +79,7 @@
   /* when: after a real look at the page, never on top of something the visitor is doing */
   if (!seen() && !/disclosures|404/.test(location.pathname) && location.hash !== "#book") {
     var born = Date.now(), last = 0, play = 0, top = 0, wait = null;
-    ["pointerdown", "pointerup", "keydown"].forEach(function (n) { addEventListener(n, function (e) { last = Date.now(); if (e.target.closest && e.target.closest("#studio,.stm,.evx,.plw,.pw,#planner,form")) play = last; }, { passive: true, capture: true }); });
+    ["pointerdown", "pointerup", "keydown"].forEach(function (n) { addEventListener(n, function (e) { last = Date.now(); if (e.target.closest && e.target.closest("#studio,.wall,.stm,.evx,.plw,.pw,#planner,form")) play = last; }, { passive: true, capture: true }); });
     addEventListener("scroll", function () { top = Math.max(top, scrollY / Math.max(1, doc.documentElement.scrollHeight - innerHeight)); }, { passive: true });
     var busy = function () {
       var c = $("#aotc-cookie"), n = doc.activeElement;

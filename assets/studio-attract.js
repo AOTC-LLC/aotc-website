@@ -1,5 +1,5 @@
 /* AOTC Display Studio: the opening act.
-   Until a visitor adds a design, the truck puts on a show: eyes that follow the pointer, bold sample ads, "Your ad here".
+   Until a visitor adds a design, the truck runs a short reel of clean sample ads and ends on "Your ad here."
    Clicking the truck opens the file picker, a file can be dropped anywhere on the studio, and typing a business name puts
    it on the truck at once. Load it AFTER studio-scene.js and BEFORE studio.js. It changes nothing in those files: it wraps
    mountScene and render, and steps aside as soon as there is a design. */
@@ -10,101 +10,58 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var REEL = [{ dur: 6, reel: true }], idle = null, quick = "", t0 = 0, view = null, point = null;
-  var F = '"Barlow Condensed", Impact, "Arial Narrow", sans-serif';
-
-  /* ---------- where the visitor is looking ---------- */
-  var aim = { x: 0, y: .1, tx: 0, ty: .1, at: -1e9 };
-  function look(e) {
-    var st = $("#stStage"); if (!st) return; var r = st.getBoundingClientRect();
-    aim.tx = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width * .5) / (r.width * .6)));
-    aim.ty = Math.max(-1, Math.min(1, (e.clientY - r.top - r.height * .5) / (r.height * .6))); aim.at = performance.now();
-  }
-  addEventListener("pointermove", look, { passive: true }); addEventListener("pointerdown", look, { passive: true });
+  var HEAD = '700 100px "AOTC Head", Georgia, serif', TEXT = '600 100px "AOTC Text", Arial, sans-serif';
 
   /* ---------- drawing ---------- */
   var fits = {};
-  function type(c, txt, cx, cy, maxW, maxH, col, k) {
-    var key = txt + "|" + (maxW | 0) + "|" + (maxH | 0), s = fits[key];
-    if (!s) { c.font = "900 100px " + F; s = fits[key] = Math.min(maxW / c.measureText(txt).width * 100, maxH / .72); }
-    c.font = "900 " + s * (k || 1) + "px " + F; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillStyle = col;
-    c.fillText(txt, cx, cy + s * (k || 1) * .35);
+  function type(c, txt, cx, cy, maxW, maxH, col, f) {   // one centred line, as large as the box allows
+    f = f || HEAD; var key = f + txt + "|" + (maxW | 0) + "|" + (maxH | 0), s = fits[key];
+    if (!s) { c.font = f; s = fits[key] = Math.min(maxW / c.measureText(txt).width * 100, maxH / .92); }
+    c.font = f.replace("100px", s + "px"); c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillStyle = col; c.fillText(txt, cx, cy + s * .27);
   }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fits = {}; });
+  if (document.fonts && document.fonts.load) Promise.all([document.fonts.load(HEAD), document.fonts.load(TEXT)]).then(function () { fits = {}; }, function () {});
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", function () { fits = {}; });
-  function out(p) { p = Math.max(0, Math.min(1, p)); return 1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2); }   // lands with a small overshoot
-  function band(c, w, h, bg, fg, txt, share) { var b = h * (share || .2); c.fillStyle = bg; c.fillRect(0, h - b, w, b + 1); type(c, txt, w / 2, h - b / 2, w * .9, b * .52, fg); return h - b; }
+  function ease(p) { p = Math.max(0, Math.min(1, p)); return 1 - Math.pow(1 - p, 3); }
 
-  function eye(c, x, y, rx, ry, lid) {
-    c.save(); c.translate(x, y);
-    c.beginPath(); c.ellipse(0, 0, rx, Math.max(ry * lid, ry * .04), 0, 0, 7); c.fillStyle = "#fff"; c.fill(); c.lineWidth = rx * .13; c.strokeStyle = "#0b0b0b"; c.stroke(); c.clip();
-    var px = aim.x * rx * .46, py = aim.y * ry * .42, pr = rx * .5;
-    c.beginPath(); c.arc(px, py, pr, 0, 7); c.fillStyle = "#e1000f"; c.fill();
-    c.beginPath(); c.arc(px, py, pr * .66, 0, 7); c.fillStyle = "#0b0b0b"; c.fill();
-    c.beginPath(); c.arc(px - pr * .26, py - pr * .3, pr * .2, 0, 7); c.fillStyle = "#fff"; c.fill(); c.restore();
+  /* a sample ad: one headline, one line under it, two colours */
+  var INK = "#0e1013", RED = "#e00518", WHITE = "#ffffff";
+  function ad(bg, fg, big, small, d) {
+    return { d: d || 2.8, bg: bg, f: function (c, w, h, key, t) {
+      var front = key === "front", k = ease(t / .7), rise = (1 - k) * h * .1; c.fillStyle = bg; c.fillRect(0, 0, w, h);
+      c.globalAlpha = k; if (front) { type(c, big.replace("|", " "), w / 2, h / 2 + rise, w * .82, h * .62, fg); c.globalAlpha = 1; return; }
+      var n = (key === "rear" ? big.replace("|", " ").split(" ") : big.split("|")), row = h * (n.length > 1 ? .64 : .56) / n.length, mid = n.length > 1 ? .4 : .43;
+      n.forEach(function (x, i) { type(c, x, w / 2, h * mid + rise + (i - (n.length - 1) / 2) * row, w * .84, row * 1.04, fg); });
+      c.globalAlpha = ease((t - .25) / .7); type(c, small, w / 2, h * .85, w * .7, h * .085, fg, TEXT); c.globalAlpha = 1;
+    } };
   }
-  function lid(t) { var b = [1.3, 2.9, 3.1]; for (var i = 0; i < b.length; i++) { var d = Math.abs(t - b[i]); if (d < .09) return d / .09; } return Math.min(1, t / .22); }
-
-  var ACTS = [
-    { d: 4.4, f: function (c, w, h, key, t) {
-      c.fillStyle = "#ffd400"; c.fillRect(0, 0, w, h); var l = still ? 1 : lid(t);
-      if (key === "front") { eye(c, w * .29, h * .5, w * .19, h * .38, l); eye(c, w * .71, h * .5, w * .19, h * .38, l); return; }
-      var y = band(c, w, h, "#0b0b0b", "#ffd400", key === "rear" ? "LOOK AT ME" : t < 2.1 ? "HEY. YES, YOU." : "THIS SCREEN IS YOURS", .25);
-      var rx = Math.min(w * .2, y * .43); eye(c, w * .27, y * .5, rx, y * .4, l); eye(c, w * .73, y * .5, rx, y * .4, l);
-    } },
-    { d: 1.9, f: function (c, w, h, key, t) {
-      c.fillStyle = "#ff3d14"; c.fillRect(0, 0, w, h); c.fillStyle = "#ff6a1f";
-      for (var i = 0; i < 12; i++) { var a = t * .35 + i * Math.PI / 6; c.beginPath(); c.moveTo(w / 2, h * .42); c.arc(w / 2, h * .42, w, a, a + Math.PI / 12); c.fill(); }
-      var y = band(c, w, h, "#fff", "#0b0b0b", "YOUR RESTAURANT"); type(c, "NOW OPEN", w / 2, y / 2, w * .88, y * .7, "#fff", out(t / .35)); } },
-    { d: 1.9, f: function (c, w, h, key, t) {
-      c.fillStyle = "#1238ff"; c.fillRect(0, 0, w, h); c.fillStyle = "#2f52ff"; var s = h * .22, o = (t * s * 1.6) % (s * 2);
-      for (var x = -h - s * 2 + o; x < w + s; x += s * 2) { c.beginPath(); c.moveTo(x, h); c.lineTo(x + s, h); c.lineTo(x + s + h, 0); c.lineTo(x + h, 0); c.fill(); }
-      var y = band(c, w, h, "#ffd400", "#0b0b0b", "YOUR SPORTS BAR"), p = Math.min(1, t / .3); type(c, "GAME DAY", w / 2 + (1 - out(p)) * -w, y / 2, w * .88, y * .7, "#fff"); } },
-    { d: 1.9, f: function (c, w, h, key, t) {
-      c.fillStyle = "#c6ff00"; c.fillRect(0, 0, w, h);
-      var y = band(c, w, h, "#0b0b0b", "#c6ff00", "YOUR STORE"); type(c, "50% OFF", w / 2, y / 2, w * .86, y * .78, "#0b0b0b", out(t / .3) * (1 + .03 * Math.sin(t * 7))); } },
-    { d: 1.9, f: function (c, w, h, key, t) {
-      c.fillStyle = "#14001f"; c.fillRect(0, 0, w, h); c.lineWidth = h * .07;
-      for (var i = 0; i < 6; i++) { var r = ((t * .35 + i / 6) % 1) * w * .75; c.strokeStyle = "rgba(255,30,140," + (1 - r / (w * .75)) * .85 + ")"; c.beginPath(); c.arc(w / 2, h * .42, r, 0, 7); c.stroke(); }
-      var y = band(c, w, h, "#ff1e8c", "#fff", "YOUR SHOW"); type(c, "TONIGHT", w / 2, y / 2, w * .88, y * .7, "#fff", out(t / .35)); } },
-    { d: 3.6, f: function (c, w, h, key, t) {
-      c.fillStyle = "#e1000f"; c.fillRect(0, 0, w, h); var m = h * .06, L = h * .09;
-      c.strokeStyle = "#fff"; c.lineWidth = h * .022; c.setLineDash([L, L * .65]); c.lineDashOffset = -t * L * 1.4; c.strokeRect(m, m, w - m * 2, h - m * 2); c.setLineDash([]);
-      if (key === "front") return type(c, "YOUR AD HERE", w / 2, h / 2, w * .8, h * .6, "#fff");
-      type(c, "YOUR AD", w / 2, h * .32, w * .78, h * .36, "#fff", out(t / .35)); type(c, "HERE", w / 2, h * .7, w * .78, h * .36, "#ffd400", out((t - .12) / .35)); } }
-  ];
-  var TOTAL = ACTS.reduce(function (a, x) { return a + x.d; }, 0), WIPE = .2;
+  var HERE = ad(RED, WHITE, "Your ad|here.", "Both sides. Rear. Front.", 3.4);
+  var ACTS = [ad(WHITE, INK, "Your brand|here.", "On every side of the truck", 3.2), ad(RED, WHITE, "Now open.", "Your restaurant"), ad(INK, WHITE, "Tonight.", "Your show"), ad(WHITE, RED, "Game day.", "Your sports bar"), ad(INK, WHITE, "This weekend.", "Your store"), HERE];
+  var TOTAL = ACTS.reduce(function (a, x) { return a + x.d; }, 0), WIPE = .45;
   function act(t) { t = ((t % TOTAL) + TOTAL) % TOTAL; for (var i = 0; i < ACTS.length; i++) { if (t < ACTS[i].d) return { i: i, t: t }; t -= ACTS[i].d; } return { i: 0, t: 0 }; }
   var pointAt = 0;
   function show(canvas, key) {
     var c = canvas.getContext("2d"), w = canvas.width, h = canvas.height, now = performance.now(), a = still ? { i: 5, t: 3 } : act((now - t0) / 1000);
-    if (key === "side") {   // ease the eyes toward the pointer; with no pointer (a phone) they look around by themselves
-      if (now - aim.at > 2600) { aim.tx = Math.sin(now / 900) * .85; aim.ty = .15 + Math.sin(now / 1300) * .35; }
-      aim.x += (aim.tx - aim.x) * .14; aim.y += (aim.ty - aim.y) * .14;
-    }
     if (point) {
       if (key !== point) { c.fillStyle = "#000"; c.fillRect(0, 0, w, h); return; }
-      var pt = still ? 9 : (now - pointAt) / 1000, y; c.save(); c.fillStyle = "#ffd400"; c.fillRect(0, 0, w, h);
-      if (key === "front") type(c, "FRONT", w / 2, h / 2, w * .84, h * .74, "#0b0b0b", out(pt / .3));
-      else { y = band(c, w, h, "#e1000f", "#fff", key === "side" ? "YOUR AD, BOTH SIDES" : "YOUR AD, RIGHT HERE", .24); type(c, key === "side" ? "SIDES" : "REAR", w / 2, y / 2, w * .84, y * .76, "#0b0b0b", out(pt / .3)); }
+      c.save(); ad(WHITE, INK, key === "side" ? "Sides." : key === "rear" ? "Rear." : "Front.", key === "side" ? "Your ad, on both sides" : "Your ad, right here").f(c, w, h, key, still ? 9 : (now - pointAt) / 1000);
       c.restore(); return;
     }
     c.save(); ACTS[a.i].f(c, w, h, key, a.t); c.restore();
-    if (!still && a.t < WIPE) {   // the last picture slides off
-      var p = a.t / WIPE, prev = ACTS[(a.i + ACTS.length - 1) % ACTS.length];
-      c.save(); c.beginPath(); c.rect(w * p, 0, w, h); c.clip(); prev.f(c, w, h, key, prev.d); c.restore();
-      c.fillStyle = "#fff"; c.fillRect(w * p - w * .012, 0, w * .024, h);
+    if (!still && a.t < WIPE) {   // the last ad moves up and out
+      var p = ease(a.t / WIPE), prev = ACTS[(a.i + ACTS.length - 1) % ACTS.length];
+      c.save(); c.translate(0, -h * p); c.beginPath(); c.rect(0, 0, w, h); c.clip(); prev.f(c, w, h, key, prev.d); c.restore();
     }
   }
   function named() {
     var s = A.newSlide("opening"); s.tpl = "quick"; s.brand = ""; s.headline = quick; s.sub = "Looks good up here."; s.cta = "Your truck. Your name."; s.layout = "center"; s.motion = "pulse";
-    s.bg = { type: "gradient", c1: "#e1000f", c2: "#4a0005", angle: 135 }; s.accent = "#ffd400"; return s;
+    s.bg = { type: "gradient", c1: "#e00518", c2: "#b00012", angle: 135 }; s.accent = "#ffffff"; return s;
   }
 
   /* ---------- step in while there is no design, step out when there is ---------- */
   var render = A.render;
   A.render = function (canvas, key, slides, t, o) { if (slides === REEL) { show(canvas, key); return { slide: 0, info: {} }; }
     var m = slides && slides[0]; if (m && m.kind === "media" && m.slots && !m.slots[key] && !m.slots.side) {   // a rear or front ad on its own: the empty screens keep inviting
-      var c = canvas.getContext("2d"); c.save(); ACTS[5].f(c, canvas.width, canvas.height, key, 3); c.restore(); return { slide: 0, info: {} };
+      var c = canvas.getContext("2d"); c.save(); HERE.f(c, canvas.width, canvas.height, key, 3); c.restore(); return { slide: 0, info: {} };
     }
     return render.call(A, canvas, key, slides, t, o); };
   function isIdle(l) { return !!(l && l[0] && l[0].kind !== "media" && l[0].tpl === "aotc"); }
