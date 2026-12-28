@@ -1,0 +1,28 @@
+/* California page, "Move through 2027, week by week" (ca.js) */
+.cal{margin-top:28px;border-radius:4px;overflow:hidden;background:#0e1013;color:#dcdee3;font:450 16px/1.45 var(--fb)}.cal:not(.js){display:none}
+.cal button{font-family:var(--fb);cursor:pointer}.cal button:focus-visible{outline:3px solid #7db4ff;outline-offset:-3px}
+.cal-top{display:grid;grid-template-columns:minmax(300px,410px) minmax(0,1fr)}
+.cal-map{position:relative;background:#13151a}.cal-map svg{display:block;width:100%;height:100%;max-height:470px}
+.cal-map .st{fill:#22262f;stroke:#4b515e;stroke-width:3;stroke-linejoin:round}
+.cal-map circle{fill:#4a1a22;stroke:#fff;stroke-width:3;transition:r .35s,fill .35s}.cal-map .n0 circle{fill:#1b1e25;stroke:#6d7480}.cal-map .n2 circle{fill:#861426}.cal-map .n3 circle{fill:#e00518}
+.cal-map text{font:700 34px var(--fb);fill:#fff;text-anchor:middle}.cal-map .nm{font-weight:600;font-size:33px;fill:#dcdee3;paint-order:stroke;stroke:#13151a;stroke-width:9px;stroke-linejoin:round}.cal-map .on .nm{fill:#fff;font-weight:700}
+.cal-map .leg{fill:none;stroke:#fff;stroke-width:5;stroke-dasharray:2 15;stroke-linecap:round}
+.cal-wk{padding:18px 22px 10px}
+.cal-h{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin-bottom:6px}.cal-h h3{margin:0;color:#fff;font:700 24px/1.25 var(--fb);letter-spacing:-.01em;text-align:center;text-transform:none}
+.cal-h button{height:44px;padding:0;border:1px solid rgba(255,255,255,.22);border-radius:4px;background:none;color:#fff;font-size:20px;line-height:1}.cal-h button:disabled{opacity:.28;cursor:default}
+.cal-r{display:grid;grid-template-columns:148px 62px minmax(0,1fr);gap:0 14px;align-items:baseline;min-height:58px;padding:9px 0;border-top:1px solid rgba(255,255,255,.1)}
+.cal-r strong{color:#fff;font-weight:600}.cal-r b{color:#fff;font-weight:700;white-space:nowrap}.cal-r span{color:#c3c7cf;font-size:15px;line-height:1.35}.cal-r.no strong,.cal-r.no b,.cal-r.no span{color:#9aa1ad;font-weight:450}
+.cal-bar{padding:16px 22px 14px;border-top:1px solid rgba(255,255,255,.13)}
+.cal-g{position:relative;display:grid;gap:3px;touch-action:pan-y;cursor:pointer}.cal-g div{display:grid;gap:2px;align-items:center}.cal-g u{color:#b9bdc6;font-size:14.5px;line-height:18px;text-decoration:none;white-space:nowrap}.cal-g i{height:18px;border-radius:1px;background:#1b1e25}
+.cal-g .d1{background:#4a1a22}.cal-g .d2{background:#861426}.cal-g .d3{background:#e00518}
+.cal-cur{position:absolute;top:-4px;bottom:-4px;border:2px solid #fff;border-radius:3px;pointer-events:none}
+.cal-m{position:relative;height:20px;margin-top:6px;color:#9aa1ad;font-size:14px}.cal-m span{position:absolute;white-space:nowrap}
+.cal-bar input{display:block;height:32px;margin:0;accent-color:#e00518;cursor:pointer}
+.cal-k{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0 0;color:#b9bdc6;font-size:14.5px}.cal-k i{display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:2px;vertical-align:-1px}
+.cal-out{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 30px;align-items:center;padding:20px 22px 22px;border-top:1px solid rgba(255,255,255,.13)}
+.cal-out p{margin:0;color:#dcdee3;font-size:17px;line-height:1.5}.cal-out p b{display:block;margin-bottom:3px;color:#fff;font-size:21px;line-height:1.3}
+@media(max-width:900px){.cal-top{grid-template-columns:minmax(0,1fr)}.cal-map svg{height:380px}}
+@media(max-width:760px){
+  .cal{margin-inline:-6px}.cal-map svg{height:320px}.cal-wk{padding:14px 14px 6px}.cal-h h3{font-size:20px}.cal-r{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;min-height:0}.cal-r span{grid-column:1/-1}
+  .cal-bar{padding:14px}.cal-g u{font-size:14px}.cal-g div,.cal-g{gap:2px}.cal-g div{gap:1px}.cal-out{grid-template-columns:minmax(0,1fr);padding:16px 14px 18px}.cal-out .pc-btn{justify-content:center;text-align:center}
+}
