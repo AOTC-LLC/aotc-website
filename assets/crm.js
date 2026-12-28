@@ -3,6 +3,7 @@
    Log a call (initial or follow-up) -> Voicemail / Real conversation / No access.
    Voicemail and No access lead to a ready-made email (cc info@); Real conversation opens the console with the client filled in.
    Calls, quotes and calendar events live in the Google Apps Script set in assets/crm-config.js (dev/sales-crm/Code.js).
+   Contacts, deals, tasks, tracked emails and sequences are assets/crm-pro.js, which works through window.AOTCCrmKit below.
    On localhost with no script URL (or ?demo=1), dev/sales-crm/mock.js + Code.js run in the browser instead: nothing reaches Google. */
 (function () {
   "use strict";
@@ -113,7 +114,7 @@
   }
   function sha(s) { if (!(window.crypto && crypto.subtle)) return Promise.resolve(""); return crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }); }
   function signOut(msg) {
-    closeModal(); state.busy = false;
+    closeModal(); state.busy = false; if (window.AOTCPro) window.AOTCPro.stop();
     state.token = null; state.rep = null; state.admin = false; state.home = null; state.call = null;
     ss(SK.token, null); ss(SK.who, null); ss(SK.call, null); ss(SK.admin, null); ss(SK.gt, null);
     ss("aotc_admin_token", null); ss("aotc_vn_token", null);   // the admin viewer's and VendorNet's copies of the sign-in
@@ -150,6 +151,7 @@
     host.innerHTML = '<div class="crm-wrap crm-wide">' +
       '<header class="crm-top"><a class="crm-brand" href="' + ROOT + 'index.html" data-site-logo><img src="' + ROOT + 'aotc_final.gif" alt="AOTC"><span><b>' + ADMIN.name + "</b><small>Every AOTC tool, one sign-in</small></span></a>" +
       '<div class="crm-top-r">' + (DEMO ? '<span class="crm-pill demo">Local demo</span>' : "") + '<button type="button" class="crm-btn ghost" id="crmOut">Sign out</button></div></header>' +
+      '<div id="proNav" class="pn"></div><div id="proView"></div><div id="admTools">' +
       '<section class="crm-card crm-admin"><h2>Admin</h2><p class="crm-sub">Every tool is on this page: pick one to jump to it, or scroll down. You stay signed in to all of them in this tab until you sign out.</p>' +
       '<div class="crm-tools">' + TOOLS.map(function (t) { return '<button type="button" class="crm-tool" data-tool="' + t[0] + '"><b>' + t[1] + "</b><span>" + t[2] + '</span><i aria-hidden="true">&darr;</i></button>'; }).join("") + "</div>" +
       '<p class="crm-note" id="crmGtNote"></p></section>' +
@@ -162,8 +164,8 @@
           (ext ? '<p class="crm-note crm-ext-note">If the panel stays blank or shows a Google message, sign in to AOTC&rsquo;s Google account in this browser and press Reload, or use Open in a new tab.</p>' : "") +
           '<div class="crm-frame-wrap"><iframe class="crm-frame" data-tool-frame="' + t[0] + '" title="' + t[1] + '"' + (ext ? ' referrerpolicy="no-referrer"' : "") + "></iframe>" +
           '<p class="crm-frame-wait">Loading ' + t[1] + "&hellip;</p></div></section>";
-      }).join("") + "</div>";
-    setView("admin"); paintGt();
+      }).join("") + '</div></div><nav id="proBar" class="pbot" aria-label="Quick menu"></nav>';
+    setView("admin"); paintGt(); if (window.AOTCPro) window.AOTCPro.start();
     // each panel loads when it comes near the screen, so the page opens fast
     if (frameSeen) frameSeen.disconnect();
     if ("IntersectionObserver" in window) {
@@ -196,13 +198,13 @@
   /* ================= home ================= */
   function startHome() {
     window.AOTCConsole.rep(state.rep.name);
-    renderHomeShell(); setView("home"); refresh();
+    renderHomeShell(); setView("home"); if (window.AOTCPro) window.AOTCPro.start(); refresh();
   }
   function refresh() {
     var ws = state.week, we = addDays(ws, 7), t0 = dayStart(new Date());
     return api("home", { weekStart: ws.getTime(), weekEnd: we.getTime(), dayStart: t0.getTime(), dayEnd: addDays(t0, 1).getTime() }).then(function (j) {
       if (!j.ok) { toast(j.error || "Couldn’t load your home."); return; }
-      state.home = j; paintHome();
+      state.home = j; paintHome(); tell("home");
     });
   }
   function renderHomeShell() {
@@ -210,16 +212,17 @@
     host.innerHTML = '<div class="crm-wrap">' +
       '<header class="crm-top"><a class="crm-brand" href="' + ROOT + 'index.html" data-site-logo><img src="' + ROOT + 'aotc_final.gif" alt="AOTC"><span><b>' + esc(r.name) + "</b><small>OOH-Vantage Strategist &middot; AOTC</small></span></a>" +
       '<div class="crm-top-r">' + (DEMO ? '<span class="crm-pill demo">Local demo</span>' : "") + '<a class="crm-btn ghost" href="' + ROOT + 'vendornet.html">VendorNet</a><button type="button" class="crm-btn ghost" id="crmOut">Sign out</button></div></header>' +
+      '<div id="proNav" class="pn"></div><div id="crmToday">' +
       '<section class="crm-hero">' +
       '<div class="crm-card crm-goal" id="crmGoal"></div>' +
       '<div class="crm-acts"><button type="button" class="crm-btn p big" id="crmLog"><span>+</span> Log a call</button>' +
-      '<button type="button" class="crm-btn" id="crmInbound">Someone called us? Open the console</button></div></section>' +
+      '<button type="button" class="crm-btn" id="crmInbound">Someone called us? Open the console</button></div></section><div id="proToday"></div>' +
       '<section class="crm-card crm-week"><div class="crm-week-h"><div><h2>Your week</h2><p class="crm-sub">Your calls, follow-ups and quotes. They&rsquo;re on the AOTC Google Calendar too.</p></div>' +
       '<div class="crm-nav"><button type="button" class="crm-btn ghost sm" data-wk="-1" aria-label="Last week">&#8249;</button><b id="crmWkLbl"></b><button type="button" class="crm-btn ghost sm" data-wk="1" aria-label="Next week">&#8250;</button><button type="button" class="crm-btn ghost sm" data-wk="0">Today</button></div></div>' +
       '<div class="crm-days" id="crmDays"><p class="crm-sub">Loading your week&hellip;</p></div>' +
       '<p class="crm-legend"><i class="k-call"></i>Call logged <i class="k-followup"></i>Follow-up due <i class="k-quote"></i>Quote &amp; confirm (Basil)</p><p class="crm-note" id="crmCalNote"></p></section>' +
-      '<section class="crm-card"><h2>Who you&rsquo;re working on</h2><p class="crm-sub">Follow-ups due first. After one follow-up with no answer, the contact goes to the AOTC admins.</p><div class="crm-pros" id="crmPros"></div></section>' +
-      "</div>";
+      '<section class="crm-card"><h2>Who you&rsquo;re working on</h2><p class="crm-sub">Follow-ups due first. After one follow-up with no answer, the contact goes to the AOTC admins.</p><div class="crm-pros" id="crmPros"></div></section></div><div id="proView"></div>' +
+      '</div><nav id="proBar" class="pbot" aria-label="Quick menu"></nav>';
     paintGoal(state.home ? state.home.today : 0, state.home ? state.home.goal : 10);
   }
   function paintGoal(n, goal, preview) {
@@ -278,7 +281,7 @@
     modal = doc.createElement("div"); modal.className = "crm-modal";
     modal.innerHTML = '<div class="crm-modal-in ' + (cls || "") + '" role="dialog" aria-modal="true"><button type="button" class="crm-x" data-x aria-label="Close">&times;</button><div class="crm-mbody">' + html + "</div></div>";
     body.appendChild(modal); doc.documentElement.style.overflow = "hidden";
-    modal.addEventListener("click", function (e) { if (e.target === modal || e.target.closest("[data-x]")) { if (!state.busy) closeModal(); } });
+    modal.addEventListener("click", function (e) { if (e.target === modal || e.target.closest("[data-x]")) { if (!state.busy) { closeModal(); tell("closed"); } } });
     var f = modal.querySelector("input,button.crm-btn.p,textarea"); if (f) setTimeout(function () { f.focus({ preventScroll: true }); }, 60);
     return modal;
   }
@@ -308,6 +311,7 @@
       '<div class="crm-goal mini">' + meterHtml(h.today, h.goal, init) + '<p class="crm-sub">' + (init ? "Logging this makes it <b>" + (h.today + 1) + " of " + h.goal + "</b> today." : "Follow-ups don&rsquo;t count toward your " + h.goal + ".") + "</p></div>" +
       (p ? '<p class="crm-tip"><b>Last time</b> ' + esc(when(p.calls[p.calls.length - 1].ts)) + ": " + esc(OUT[p.lastOutcome] || "") + (p.calls[p.calls.length - 1].notes ? ". " + esc(p.calls[p.calls.length - 1].notes) : "") + "</p>" :
         '<p class="crm-tip"><b>Gatekeeper?</b> Ask for the manager or the marketing director, and keep the reason short. Get their name, direct number and email. If you can&rsquo;t, fill in who you&rsquo;re trying to reach and say so in the notes.</p>') +
+      (telOf(v.phone) ? '<a class="crm-btn crm-dial" href="tel:' + telOf(v.phone) + '">Call ' + esc(v.phone) + "</a>" : "") +
       '<div class="crm-grid">' +
       field("name", "Name", "First and last name", v.name, "text", "Who you called or are trying to reach") +
       field("company", "Company", "The business or brand", v.company, "text") +
@@ -319,6 +323,7 @@
       '<button type="button" class="crm-out convo" data-out="convo"><b>Real conversation</b><span>Opens the Sales Console</span></button>' +
       '<button type="button" class="crm-out na" data-out="noaccess"><b>No access</b><span>Note it, then an email</span></button></div>');
   }
+  function telOf(p) { var t = String(p || "").replace(/[^\d+]/g, ""); return t.length >= 7 ? t : ""; }
   function field(k, label, ph, val, type, hint) {
     return '<div class="crm-f"><label class="crm-l" for="cf' + k + '">' + label + ' <i>*</i>' + (hint ? ' <span class="crm-opt">' + hint + "</span>" : "") + '</label><input type="' + type + '" id="cf' + k + '" data-f="' + k + '" value="' + esc(val || "") + '" placeholder="' + esc(ph) + '" autocomplete="off"></div>';
   }
@@ -400,21 +405,34 @@
         if (!j.ok) { toast(j.error || "That call didn’t save. Try again.", 6000); return null; }
         if (state.home) state.home.today = j.today;
         fl.result = j; fl.mail = mail;
+        tell("call", { prospectId: j.prospectId, outcome: outcome, handedOff: !!j.handedOff, form: Object.assign({}, f), contactId: fl.contactId || "" });
         return j;
       });
   }
   function mailStep() {
     var fl = state.flow, j = fl.result, m = fl.mail, L = mailLinks(m);
+    var pro = window.AOTCPro && window.AOTCPro.on() ? window.AOTCPro : null, gmailRow;
     var next = j.followUpAt ? "Follow-up call on <b>" + esc(when(j.followUpAt)) + "</b> is on your calendar." : j.handedOff ? "That was the last docketed follow-up: the contact now goes to the AOTC admins&rsquo; marketing sequence." : "";
+    gmailRow = '<div class="crm-row wrap"><a class="crm-btn' + (pro ? "" : " p") + '" id="crmGmail" href="' + esc(L.gmail) + '" target="_blank" rel="noopener">Open in Gmail</a>' +
+      '<a class="crm-btn" id="crmMailto" href="' + esc(L.mailto) + '">Open in my email app</a><button type="button" class="crm-btn" id="crmCopy">Copy all</button></div>';
     paint('<span class="crm-ok">&#10003; Logged' + (fl.type === "initial" ? " &middot; " + state.home.today + " of " + state.home.goal + " today" : "") + "</span>" +
-      '<h2>Send this email now</h2><p class="crm-sub">' + next + (j.calendar !== "added" ? ' <span class="crm-warn">The calendar didn&rsquo;t take it (' + esc(j.calendar) + "); the call is still saved.</span>" : "") + "</p>" +
-      '<div class="crm-mail"><div class="crm-mail-h"><span><small>To</small>' + esc(m.to) + "</span><span><small>CC</small>" + esc(m.cc) + "</span><span><small>Subject</small>" + esc(m.subject) + "</span></div>" +
+      "<h2>" + (pro ? "Send this email" : "Send this email now") + '</h2><p class="crm-sub">' + next + (j.calendar !== "added" ? ' <span class="crm-warn">The calendar didn&rsquo;t take it (' + esc(j.calendar) + "); the call is still saved.</span>" : "") + "</p>" +
+      '<div class="crm-mail"><div class="crm-mail-h"><span><small>To</small>' + esc(m.to) + "</span>" + (pro ? "" : "<span><small>CC</small>" + esc(m.cc) + "</span>") + "<span><small>Subject</small>" + esc(m.subject) + "</span></div>" +
       '<textarea id="crmBody" rows="12" aria-label="Email text">' + esc(m.body) + "</textarea></div>" +
-      '<div class="crm-row wrap"><a class="crm-btn p" id="crmGmail" href="' + esc(L.gmail) + '" target="_blank" rel="noopener">Open in Gmail</a>' +
-      '<a class="crm-btn" id="crmMailto" href="' + esc(L.mailto) + '">Open in my email app</a><button type="button" class="crm-btn" id="crmCopy">Copy all</button></div>' +
-      '<p class="crm-fine">Everything is filled in: To, CC and the message. Read it, then press Send.</p>' +
+      (pro ? '<div class="crm-row wrap psend"><button type="button" class="crm-btn p" id="crmSendNow">Send it now</button><span class="plater"><label class="crm-l" for="crmAt">or send it later</label><input type="datetime-local" id="crmAt"><button type="button" class="crm-btn sm" id="crmSendAt">Schedule</button></span></div>' +
+        '<p class="crm-fine">It goes out from ' + INFO + '. You get an alert each time it&rsquo;s opened, and when they reply. <button type="button" class="plink" id="crmSeq">Start a sequence instead</button></p><details class="pwhy"><summary>Send it from my own email (no open alerts)</summary>' + gmailRow + "</details>"
+        : gmailRow + '<p class="crm-fine">Everything is filled in: To, CC and the message. Read it, then press Send.</p>') +
       '<div class="crm-row end"><button type="button" class="crm-btn ghost" id="crmDone">Done: back to my home</button></div>');
     $("#crmBody").addEventListener("input", function () { m.body = this.value; var l = mailLinks(m); $("#crmGmail").href = l.gmail; $("#crmMailto").href = l.mailto; });
+    if (pro) { var d = new Date(pro.later()); $("#crmAt").value = new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); }
+  }
+  function sendTracked(t, at) {
+    var fl = state.flow, was = t.textContent; if (at !== undefined && !(at > Date.now() + 6e4)) { toast("Pick a time in the future."); return; }
+    t.disabled = true; t.textContent = at ? "Scheduling…" : "Sending…";
+    window.AOTCPro.send(fl.mail, fl.form, fl.result.prospectId, at || 0).then(function (j) {
+      if (!j || !j.ok) { t.disabled = false; t.textContent = was; return; }
+      closeModal(); refresh(); toast(at ? "Scheduled for " + when(at) + "." : "Sent. You’ll get an alert when it’s opened."); tell("calldone");
+    });
   }
 
   /* ---------- real conversation: into the console ---------- */
@@ -439,7 +457,7 @@
       '<div class="crm-row wrap"><button type="button" class="crm-btn p" id="crmDocket">Put the follow-up on my calendar</button><button type="button" class="crm-btn" id="crmJustHome">Just go home</button><button type="button" class="crm-btn ghost" data-x>Stay in the console</button></div>');
   }
   function goHome() {
-    closeModal(); state.call = null; ss(SK.call, null);
+    closeModal(); state.call = null; ss(SK.call, null); tell("calldone");
     if (state.admin) { window.AOTCConsole.reset(); renderAdmin(); return; }
     window.AOTCConsole.reset(); setView("home"); refresh();
   }
@@ -459,6 +477,22 @@
         : "The quote went to info@, but it didn’t reach your call log: " + esc(j.error || "") + " Tell leadership.";
     });
   });
+  /* ================= what assets/crm-pro.js works with ================= */
+  function tell(name, detail) { window.dispatchEvent(new CustomEvent("aotc:" + name, { detail: detail || null })); }
+  /* call a contact: a follow-up when the call log already knows them, otherwise an initial call with their details filled in */
+  function callContact(c, pro) {
+    if (!c) return;
+    if (!state.rep) { openModal("<h2>Call " + esc(c.name || c.company) + '</h2><p class="crm-sub">Reps log calls from their own sign-in.</p>' + (telOf(c.phone) ? '<a class="crm-btn p big wide" href="tel:' + telOf(c.phone) + '">' + esc(c.phone) + "</a>" : "")); return; }
+    if (pro && pro.calls.length && prospectById(pro.id)) { startFollow(pro.id); state.flow.contactId = c.id; return; }
+    state.flow = { type: "initial", prospect: null, contactId: c.id, form: { name: c.name, company: c.company, phone: c.phone, email: c.email, notes: "" } };
+    openModal(""); formStep();
+  }
+  function quoteFor(c, pro) {
+    state.call = { prospectId: pro ? pro.id : "", callId: "", name: c.name, company: c.company, phone: c.phone, email: c.email, inbound: !pro }; ss(SK.call, JSON.stringify(state.call));
+    closeModal(); window.AOTCConsole.start({ name: c.name, company: c.company, email: c.email, phone: c.phone, notes: "" }); setView("console");
+  }
+  window.AOTCCrmKit = { state: state, api: api, esc: esc, money: money, when: when, dy: dy, tm: tm, toast: toast, DEMO: DEMO, EMBED: EMBED, ROOT: ROOT, PHONE: PHONE, loadScript: loadScript,
+    openModal: openModal, closeModal: closeModal, modalOpen: function () { return !!modal; }, logCall: logCall, callContact: callContact, quoteFor: quoteFor };
   window.AOTCCrmHome = function () { if (state.rep) goHome(); };
 
   /* ================= clicks ================= */
@@ -508,7 +542,10 @@
       submitCall("noaccess", { reason: fl.reason }).then(function (j) { if (j) mailStep(); else { t.disabled = false; t.textContent = "Next: the email"; } }); return;
     }
     if (t.id === "crmCopy") { var m = fl.mail; copyText("To: " + m.to + "\nCC: " + m.cc + "\nSubject: " + m.subject + "\n\n" + m.body).then(function (ok) { toast(ok ? "Copied: To, CC, subject and message." : "Couldn’t copy: select the text and copy it.", 5000); }); return; }
-    if (t.id === "crmDone") { closeModal(); refresh(); toast(fl.result && fl.result.followUpAt ? "Saved. Follow-up on " + when(fl.result.followUpAt) + "." : "Saved."); return; }
+    if (t.id === "crmSendNow") { sendTracked(t); return; }
+    if (t.id === "crmSendAt") { sendTracked(t, new Date($("#crmAt").value).getTime() || 0); return; }
+    if (t.id === "crmSeq") { closeModal(); refresh(); window.AOTCPro.enroll(fl.result.prospectId, fl.form.email); return; }
+    if (t.id === "crmDone") { closeModal(); refresh(); tell("calldone"); toast(fl.result && fl.result.followUpAt ? "Saved. Follow-up on " + when(fl.result.followUpAt) + "." : "Saved."); return; }
     if (t.id === "crmDocket") {
       var c = state.call; t.disabled = true; t.textContent = "Saving…";
       api("docket", { prospectId: c.prospectId, notes: $("#crmAfter").value.trim() }).then(function (j) { if (!j.ok) { toast(j.error || "That didn’t save.", 6000); t.disabled = false; t.textContent = "Put the follow-up on my calendar"; return; } toast("Follow-up on " + when(j.followUpAt) + " is on your calendar."); goHome(); });
@@ -516,7 +553,7 @@
     }
     if (t.id === "crmJustHome") { goHome(); return; }
   });
-  doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && modal && !state.busy) closeModal(); });
+  doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && modal && !state.busy) { closeModal(); tell("closed"); } });
   var hb = $("#crmHomeBtn"); if (hb) hb.addEventListener("click", backHome);
 
   /* ================= start ================= */
