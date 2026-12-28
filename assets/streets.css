@@ -49,3 +49,7 @@
 .stm-note .h3{margin-top:10px}
 @media(min-width:901px){.stm-3{grid-template-rows:auto auto 1fr}.stm-3 .stm-side{grid-row:1/4}.stm-3 .stm-note{grid-column:1;grid-row:3}}
 .blk.dark .stm .stm-note .lead a{color:#ff7f88}
+.stm-lap{display:grid;gap:8px;margin-top:14px}
+.stm-lap label{font:600 14px/1.3 var(--label);color:#c9ced8}
+.stm-lap input{width:100%;height:32px;accent-color:#e00518}
+.stm-lap output{font:700 22px/1.2 var(--label);color:#fff}
