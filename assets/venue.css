@@ -1,0 +1,27 @@
+/* Chicago venue guide, "Pick your opening night" (venue.js) */
+.vop{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);margin-top:28px;border:1px solid rgba(255,255,255,.14);border-radius:4px;background:#101216}
+.vop:not(.js) .vop-f,.vop:not(.js) .vop-o{display:none}
+.vop:not(.js){grid-template-columns:1fr}
+.vop-a,.vop-p{min-width:0;padding:26px 24px}
+.vop-p{border-left:1px solid rgba(255,255,255,.14)}
+.vop-f label{display:block;color:#dcdee3;font:600 15px/1.3 var(--fb)}
+.vop-f input{display:block;width:100%;max-width:280px;height:50px;margin-top:8px;padding:0 12px;border:1px solid #59606d;border-radius:4px;background:#fff;color:#0e1013;font:600 17px/1 var(--fb)}
+.vop-o h3{margin:22px 0 0;color:#fff;font:700 italic clamp(24px,2.6vw,32px)/1.14 var(--head)}
+.vop-o ul{margin:14px 0 0;padding:0;list-style:none}
+.vop-o li{padding:10px 0;border-top:1px solid rgba(255,255,255,.12);color:#fff;font:600 16px/1.35 var(--fb)}
+.vop-o li small{display:block;margin-top:2px;color:#b9bec8;font:400 14.5px/1.4 var(--fb)}
+.vop-o p{margin:14px 0 0;color:#d3d6dc;font:400 16px/1.5 var(--fb)}
+.vop-q{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.vop-q button{min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.34);border-radius:4px;background:none;color:#fff;font:600 15px/1 var(--fb);cursor:pointer}
+.vop-q button:hover,.vop-q button:focus-visible{background:#fff;color:#0e1013}
+.vop-p h3{margin:0;color:#fff;font:700 20px/1.25 var(--fb)}
+.vop-p ol{margin:16px 0 0;padding:0;list-style:none}
+.vop-p li{position:relative;padding:0 0 18px 24px;color:#d3d6dc;font:400 16px/1.5 var(--fb)}
+.vop-p li:before{content:"";position:absolute;left:0;top:7px;width:9px;height:9px;border-radius:50%;background:#ff2b3a}
+.vop-p li:not(:last-child):after{content:"";position:absolute;left:4px;top:18px;bottom:-5px;width:1px;background:rgba(255,255,255,.25)}
+.vop-p li b{display:block;color:#fff;font-weight:700}
+.vop-p li time{display:block;color:#ff7f88;font:600 14.5px/1.4 var(--fb)}
+.vop-p .pc-btn{margin-top:4px}
+@media(max-width:900px){.vop{grid-template-columns:1fr}.vop-p{border-left:0;border-top:1px solid rgba(255,255,255,.14)}.vop-a,.vop-p{padding:22px 18px}.vop-f input{max-width:none}}
+#opening-night .src-n{margin-top:16px}
+#opening-night .src-n a{color:#ff7f88;text-decoration:underline;text-underline-offset:3px}
