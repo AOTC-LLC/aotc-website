@@ -1,0 +1,14 @@
+/* LED screen truck rental page, "Rent it or buy it?" (rentbuy.js) */
+.rvb{margin-top:28px;border-radius:4px;overflow:hidden;background:#0e1013;color:#dcdee3;font:450 16px/1.45 var(--fb)}.rvb:not(.js){display:none}
+.rvb-top{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr)}
+.rvb-in{padding:22px 24px 20px}.rvb-in label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;margin:0 0 16px;color:#dcdee3;font:500 16px/1.35 var(--fb);letter-spacing:0;text-transform:none}.rvb-in label b{color:#fff;font-size:18px;font-variant-numeric:tabular-nums}
+.rvb-in input{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:#e00518;cursor:pointer}
+.rvb-in details{border-top:1px solid rgba(255,255,255,.15);padding-top:12px}.rvb-in summary{min-height:32px;margin-bottom:10px;color:#fff;font-weight:600;cursor:pointer}
+.rvb-ch{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 20px}.rvb-ch button{min-height:44px;padding:6px 12px;border:1px solid rgba(255,255,255,.26);border-radius:4px;background:none;color:#fff;font:500 15px/1.25 var(--fb);text-align:left;cursor:pointer}.rvb-ch button[aria-pressed=true]{background:#fff;border-color:#fff;color:#0e1013}.rvb-ch button:focus-visible{outline:3px solid #7db4ff;outline-offset:2px}
+.rvb-g{padding:22px 24px 10px;background:#13151a}.rvb-g p{margin:0 0 14px;color:#dcdee3;font-size:16px}.rvb-g svg{display:block;width:100%;height:auto;overflow:visible}
+.rvb-g .gr{stroke:rgba(255,255,255,.12);stroke-width:1}.rvb-g text{font:500 15px var(--fb);fill:#b9bdc6}.rvb-g .r{fill:none;stroke:#fff;stroke-width:3.5}.rvb-g .o{fill:none;stroke:#ff2b3a;stroke-width:3.5}.rvb-g .wr{fill:rgba(255,255,255,.08)}
+.rvb-g .me{stroke:#fff;stroke-width:1.5;stroke-dasharray:4 4}.rvb-g .pr{fill:#fff;stroke:#0e1013;stroke-width:2}.rvb-g .po{fill:#ff2b3a;stroke:#0e1013;stroke-width:2}.rvb-g .lr{fill:#fff;font-weight:700}.rvb-g .lo{fill:#ff7a84;font-weight:700}.rvb-g .be{fill:#fff;font-weight:600}.rvb-g .bl{stroke:#fff;stroke-width:1.5}
+.rvb-out{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 30px;align-items:center;padding:20px 24px 22px;border-top:1px solid rgba(255,255,255,.13)}.rvb-out p{margin:0;color:#dcdee3;font-size:17px;line-height:1.5}.rvb-out p b{display:block;margin-bottom:3px;color:#fff;font-size:23px;line-height:1.3}
+@media(max-width:900px){.rvb-top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.rvb{margin-inline:-6px}.rvb-in{padding:18px 14px 14px}.rvb-g{padding:16px 14px 8px}.rvb-out{grid-template-columns:minmax(0,1fr);padding:16px 14px 18px}.rvb-out .pc-btn{justify-content:center;text-align:center}}
+#rent-or-buy .note a{text-decoration:underline;text-underline-offset:3px}
