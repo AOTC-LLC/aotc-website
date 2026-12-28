@@ -23,7 +23,10 @@
     $(".hx-now").textContent = hr(hour); bars.forEach(function (b, i) { b.classList.toggle("on", i === hour - 6); }); R.value = hour; R.setAttribute("aria-valuetext", hr(hour)); $(".hx-scr").textContent = num(n);
     $(".hx-say").textContent = days[day].textContent + ", " + hr(hour) + " to " + hr(hour + 1) + (n < 100 ? ": almost nobody is out yet. Start later." : ": be near " + name[b] + ". About " + num(n) + " people come out in that hour, close to " + cols[b].dataset.w + ".");
     var p = plan(); $(".hx-plan").textContent = "A simple city route for the day: " + p.join(", ") + "."; go.dataset.book = "San Francisco by the hour, " + days[day].textContent + ": " + p.join(", ");
-    var t = truck.offsetWidth, W = road.clientWidth, r = cols[b].getBoundingClientRect(), q = road.getBoundingClientRect(); goal = row ? (W - t) * (hour - 6) / 17 : Math.max(4, Math.min(W - t - 4, r.left - q.left + r.width / 2 - t * .68));
+    var t = truck.offsetWidth, W = road.clientWidth, r = cols[b].getBoundingClientRect(), q = road.getBoundingClientRect(), m = r.left - q.left + r.width / 2, back = truck.classList.contains("l");
+    // the cab points the way the truck drives
+    if (!still && x !== null && (row || Math.abs(m - x - t * (back ? .68 : .32)) > t * .4)) { back = row ? (W - t) * (hour - 6) / 17 < x - 2 : m < x + t / 2; truck.classList.toggle("l", back); }
+    goal = row ? (W - t) * (hour - 6) / 17 : Math.max(4, Math.min(W - t - 4, m - t * (back ? .68 : .32)));
     if (x === null || still) { x = goal; put(); } else if (!raf) { last = performance.now(); raf = requestAnimationFrame(drive); }
   }
   function curve() { var t = bars.map(function (b, i) { return N[day].reduce(function (s, a) { return s + a[i]; }, 0); }), m = Math.max.apply(null, t); bars.forEach(function (b, i) { b.style.height = (100 * t[i] / m).toFixed(1) + "%"; }); }

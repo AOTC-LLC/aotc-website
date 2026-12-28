@@ -16,11 +16,12 @@
 .hx-road{position:relative;height:104px;margin:6px calc(clamp(14px,2vw,28px)*-1) 0;background:linear-gradient(#1b1e24,#0c0d10);border-top:1px solid rgba(255,255,255,.12)}
 .hx-road::after{content:"";position:absolute;left:0;right:0;bottom:11px;height:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.34) 0 26px,transparent 26px 54px)}
 .hx-truck{--tw:172px;position:absolute;left:0;bottom:21px;z-index:1;width:var(--tw);height:calc(var(--tw)*.45);will-change:transform}
-.hx-truck b{position:absolute;inset:0;background:url(fleet/truck-760.webp) 0 0/100% 100%}
-.hx-scr{position:absolute;left:43.2%;top:8.2%;display:grid;place-items:center;width:50.2%;height:60.2%;background:var(--brand,#e00518);color:#fff;font:700 21px/1 var(--fb);font-variant-numeric:tabular-nums}
+.hx-truck b{position:absolute;inset:0;background:url(fleet/truck-r-760.webp) 0 0/100% 100%}.hx-truck.l b{background-image:url(fleet/truck-760.webp)}
+.hx-scr{position:absolute;left:6.6%;top:8.2%;display:grid;place-items:center;width:50.2%;height:60.2%;background:var(--brand,#e00518);color:#fff;font:700 21px/1 var(--fb);font-variant-numeric:tabular-nums}
 .hx-truck .fl-w{position:absolute;width:calc(var(--tw)*.1112);height:calc(var(--tw)*.1112);margin:calc(var(--tw)*-.0556);background:url(fleet/wheel-front.webp) 50%/100% 100%}
-.hx-truck .fl-w.f{left:13.889%;top:86.3%}
-.hx-truck .fl-w.r{left:76.667%;top:86.385%;background-image:url(fleet/wheel-rear.webp)}
+.hx-truck .fl-w.f{left:86.111%;top:86.3%}
+.hx-truck .fl-w.r{left:23.333%;top:86.385%;background-image:url(fleet/wheel-rear.webp)}
+.hx-truck.l .hx-scr{left:43.2%}.hx-truck.l .fl-w.f{left:13.889%}.hx-truck.l .fl-w.r{left:76.667%}
 .hx-time{display:grid;grid-template-columns:auto 88px minmax(0,1fr);align-items:center;gap:16px;padding:18px clamp(14px,2vw,28px);border-top:1px solid rgba(255,255,255,.13)}
 .hx-play{display:grid;place-items:center;width:46px;height:46px;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:4px;background:none;cursor:pointer}
 .hx-play i{width:0;height:0;margin-left:3px;border:solid transparent;border-width:8px 0 8px 13px;border-left-color:#fff}

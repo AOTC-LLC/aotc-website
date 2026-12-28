@@ -24,10 +24,10 @@
 .cw-st::after{content:"";position:absolute;left:0;right:0;bottom:12px;height:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.34) 0 26px,transparent 26px 54px)}
 .cw-sign{position:absolute;right:0;top:0;height:104px;display:grid;align-items:center;padding:0 18px;background:#0a0b0d;border-left:1px solid rgba(255,255,255,.2);color:#fff;font:600 15.5px/1.25 var(--fb);max-width:150px}
 .cw-truck{--tw:190px;position:absolute;left:0;bottom:24px;z-index:1;width:var(--tw);height:calc(var(--tw)*.45);will-change:transform}
-.cw-truck b{position:absolute;inset:0;background:url(fleet/truck-760.webp) 0 0/100% 100%}
-.cw-scr{position:absolute;left:43.2%;top:8.2%;display:grid;place-items:center;width:50.2%;height:60.2%;background:var(--brand,#e00518);color:#fff;font:700 25px/1 var(--fb);font-variant-numeric:tabular-nums}
+.cw-truck b{position:absolute;inset:0;background:url(fleet/truck-r-760.webp) 0 0/100% 100%}
+.cw-scr{position:absolute;left:6.6%;top:8.2%;display:grid;place-items:center;width:50.2%;height:60.2%;background:var(--brand,#e00518);color:#fff;font:700 25px/1 var(--fb);font-variant-numeric:tabular-nums}
 .cw-truck .fl-w{position:absolute;width:calc(var(--tw)*.1112);height:calc(var(--tw)*.1112);margin:calc(var(--tw)*-.0556);background:url(fleet/wheel-front.webp) 50%/100% 100%}
-.cw-truck .fl-w.f{left:13.889%;top:86.3%}.cw-truck .fl-w.r{left:76.667%;top:86.385%;background-image:url(fleet/wheel-rear.webp)}
+.cw-truck .fl-w.f{left:86.111%;top:86.3%}.cw-truck .fl-w.r{left:23.333%;top:86.385%;background-image:url(fleet/wheel-rear.webp)}
 .cw-key{display:flex;flex-wrap:wrap;gap:6px 24px;margin:0;padding:12px clamp(16px,2.2vw,30px);border-top:1px solid rgba(255,255,255,.13);color:#b9bdc6;font:500 14.5px/1.4 var(--fb)}
 .cw-key i{display:inline-block;width:10px;height:10px;margin-right:8px;background:#fff}.cw-key .o{background:#6d7480}
 .cw-out{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:20px 26px;padding:20px clamp(16px,2.2vw,30px) 24px;border-top:1px solid rgba(255,255,255,.13)}

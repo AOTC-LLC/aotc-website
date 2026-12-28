@@ -34,7 +34,7 @@
   }
   function put(dt) {
     var k = Math.min(M - 1, Math.floor(T)), v = e.v[k], b = e.b[k], x = T / M * ch.clientWidth, X = v / Math.max(1, b), t = truck.offsetWidth, s = X >= 10 ? Math.round(X) : Math.round(X * 10) / 10, key = k + e.n;
-    line.style.transform = "translate3d(" + x.toFixed(1) + "px,0,0)"; X = Math.max(4, Math.min(W - t - 4, ch.offsetLeft + x - t * .68));
+    line.style.transform = "translate3d(" + x.toFixed(1) + "px,0,0)"; X = Math.max(4, Math.min(W - t - 4, ch.offsetLeft + x - t * .317));
     truck.style.transform = "translate3d(" + X.toFixed(1) + "px,0,0)"; wheels.forEach(function (w) { w.style.transform = "rotate(" + (X / (t * .0556)).toFixed(3) + "rad)"; });
     if (key !== shown) { shown = key; $(".cw-t b").textContent = hr(k); $(".cw-n b").textContent = num(v); $(".cw-x b").textContent = s + "\u00d7"; $(".cw-scr").textContent = s + "\u00d7"; $(".cw-x span").textContent = "the usual " + num(b); R.value = k; R.setAttribute("aria-valuetext", hr(k) + ", " + num(v) + " people, " + s + " times the usual"); }
     people(dt);
