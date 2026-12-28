@@ -85,7 +85,7 @@
     if (!on) { if (d) d.remove(); return; }
     if (!d) { d = doc.createElement("aside"); d.id = "pcDock"; d.className = "pcd"; d.setAttribute("aria-label", "The call you’re on"); body.appendChild(d); }
     var inQ = body.getAttribute("data-view") === "console"; d.className = "pcd" + (L.min ? " min" : "") + (L.end ? " over" : "");
-    d.innerHTML = '<header class="pcd-h"><button type="button" class="pcd-w" data-c="' + (L.min ? "show" : "hide") + '" aria-expanded="' + !L.min + '"><i class="pcd-dot"></i><span><b>' + esc(title(L)) + "</b><small>" + esc([L.name ? L.company : "", L.name || L.company ? L.phone : L.dir === "in" ? "Called us" : "Add their name below"].filter(Boolean).join(" · ")) + '</small></span><time id="pcT">' + (L.stale && !L.end ? "Not saved yet" : clock(secs())) + '</time><em aria-hidden="true">' + (L.min ? "▴" : "▾") + "</em></button></header>" + (L.min ? "" : '<div class="pcd-b">' + { live: live, vm: vm, na: na, next: next }[L.step](inQ) + "</div>");
+    d.innerHTML = '<header class="pcd-h"><button type="button" class="pcd-w" data-c="' + (L.min ? "show" : "hide") + '" aria-expanded="' + !L.min + '"><i class="pcd-dot"></i><span><b>' + esc(title(L)) + "</b><small>" + esc([L.name ? L.company : "", L.name || L.company ? L.phone : L.dir === "in" ? "Called us" : "Add their name below"].filter(Boolean).join(" · ")) + '</small></span><time id="pcT">' + (L.stale && !L.end ? "Not saved yet" : clock(secs())) + '</time><em aria-hidden="true">' + (L.min ? "▴" : "▾") + "</em></button></header>" + (L.min ? "" : '<div class="pcd-b">' + { live: live, vm: vm, na: na, next: next }[L.step](inQ) + "</div>"); if (L.step === "live") near();
     setTimeout(function () { dispatchEvent(new Event("resize")); }, 40);
   }
   function fld(k, label, type, ph) { return '<div class="crm-f"><label class="crm-l" for="pc_' + k + '">' + label + '</label><input type="' + type + '" id="pc_' + k + '" data-pc="' + k + '" value="' + esc(L[k] || "") + '" placeholder="' + esc(ph || "") + '" autocomplete="off"></div>'; }
@@ -100,12 +100,16 @@
     return (inQ ? '<p class="pcd-tip">' + ic("task") + "You’re in the quote. Names and notes go both ways between here and there.</p>" : "") + notesBox(inQ ? 8 : 6) +
       (inQ ? "" : '<fieldset class="pcd-q"><legend>For the quote</legend><span class="crm-l">What are they booking?</span><div class="pcd-chips">' + MODE.map(function (m) { return '<button type="button" data-c="mode" data-w="' + m[0] + '" class="' + (L.mode === m[0] ? "on" : "") + '">' + m[1] + "</button>"; }).join("") + '</div><span class="crm-l">What’s it for?</span>' + chipsFor("problem", Q.chips.problem) + '<span class="crm-l">Who do they want to reach?</span>' + chipsFor("audience", Q.chips.audience) +
         '<div class="pcd-3">' + '<div class="crm-f full"><label class="crm-l" for="pc_city">Where?</label><input id="pc_city" data-pc="city" list="pcCities" value="' + esc(L.city) + '" placeholder="Chicago, IL" autocomplete="off"><datalist id="pcCities">' + Q.cities.map(function (x) { return '<option value="' + esc(x) + '">'; }).join("") + "</datalist></div>" + fld("from", "First day", "date") + fld("to", "Last day", "date") + "</div></fieldset>") +
-      '<details class="pcd-d" id="pcWho"' + (n.length && !inQ ? " open" : "") + "><summary>" + (n.length ? "Who it is <i>" + n.length + " to fill in</i>" : "Their details") + '</summary><div class="pcd-3">' + fld("name", "Name", "text") + fld("company", "Company", "text") + fld("phone", "Phone", "tel") + fld("email", "Email", "email") + "</div></details>" + askBox(!inQ && L.type !== "followup") +
+      '<details class="pcd-d" id="pcWho"' + (n.length && !inQ ? " open" : "") + "><summary>" + (n.length ? "Who it is <i>" + n.length + " to fill in</i>" : "Their details") + '</summary><div class="pcd-3">' + fld("name", "Name", "text") + fld("company", "Company", "text") + fld("phone", "Phone", "tel") + fld("email", "Email", "email") + "</div></details>" + askBox(!inQ && L.type !== "followup") + (window.AOTCWhy ? '<details class="pcd-d" id="pcEv"' + (L.evOpen ? " open" : "") + '><summary>What’s coming up near them</summary><div></div></details>' : "") +
       (c ? '<details class="pcd-d"><summary>What we know</summary><p>' + T.summary(c) + "</p></details>" : "") +
-      '<p class="crm-err" id="pcErr" role="alert"></p><div class="pcd-f">' + (inQ ? "" : '<button type="button" class="crm-btn p wide" data-c="quote">' + ic("deal") + (L.quoteOn ? "Back to the quote" : "Build the quote") + "</button>") +
+      gemini() + '<p class="crm-err" id="pcErr" role="alert"></p><div class="pcd-f">' + (inQ ? "" : '<button type="button" class="crm-btn p wide" data-c="quote">' + ic("deal") + (L.quoteOn ? "Back to the quote" : "Build the quote") + "</button>") +
       (isIn ? '<button type="button" class="crm-btn wide" data-c="in">Call’s over: save it</button>' : '<span class="crm-l">How did it end?</span><div class="pcd-o"><button type="button" class="convo" data-c="convo">We talked</button><button type="button" class="vm" data-c="vm">Voicemail</button><button type="button" class="na" data-c="na">No answer</button></div>') +
       '<button type="button" class="plink pcd-x" data-c="drop">This call never happened</button></div>';
   }
+  function gemini() { return '<details class="pcd-d" id="pcG"><summary>Paste Gemini notes</summary><textarea id="pcGem" rows="4" placeholder="Copy the notes from Gemini and paste them here" aria-label="Gemini notes"></textarea><button type="button" class="crm-btn sm" data-c="gem">Add to my notes</button></details>'; }
+  function near() { var h = $("#pcEv > div"), k = [L.city, L.company, L.phone].join("|"); if (!h || !window.AOTCWhy || h.dataset.k === k) return; h.dataset.k = k; window.AOTCWhy({ id: L.contactId || "", name: L.name, company: L.company, phone: L.phone, city: L.city, tags: "", about: [L.problem, L.audience].join(" ") }, h, true); }
+  /* an event picked in "What's coming up": where, when and what go in the notes and the quote */
+  function use(o) { if (!L) return; if (!L.city && o.city) L.city = cityOf(o.city); L.from = o.from; L.to = o.to; if (L.notes.indexOf(o.line) < 0) L.notes = (L.notes.trim() ? L.notes.trim() + "\n" : "") + o.line; L.evOpen = 0; push({ notes: L.notes, city: L.city || undefined, days: days() }); dock(); }
   function flow() { K.state.flow = { type: L.type === "followup" ? "followup" : "initial", prospect: K.prospectById(L.pid), contactId: L.contactId, form: { name: L.name, company: L.company, phone: L.phone, email: L.email, notes: full(L) } }; }
   function vm() {
     flow(); var why = L.why || (L.company || "your") + (L.company ? "’s" : "") + " marketing plans this year";
@@ -120,7 +124,7 @@
     return '<p class="crm-ok">✓ ' + (L.dir === "in" && !T.on ? "Call finished" : "Call saved") + ", " + T.long(s) + "</p>" + (L.sent ? '<p class="pcd-tip">' + ic("deal") + "Quote sent: " + K.money(L.sent) + ". It’s in VendorNet as a new request.</p>" : "") + "<h3>What’s next?</h3>" + '<div class="pcd-n">' +
       (L.sent || inQ ? "" : '<button type="button" class="p" data-c="quote">' + ic("deal") + "<b>" + (L.quoteOn ? "Finish the quote" : "Build the quote") + "</b></button>") +
       (L.pid && !L.sent && K.state.rep ? '<button type="button" data-c="docket"' + (L.docket ? " disabled" : "") + ">" + ic("call") + "<b>" + (L.docket ? "Follow-up: " + esc(K.when(L.docket)) : "Put a follow-up on my calendar") + "</b></button>" : "") +
-      (T.on && id ? '<button type="button" data-p="mail:' + esc(id) + '">' + ic("mail") + "<b>Email " + f + '</b></button><button type="button" data-p="meet:' + esc(id) + '">' + ic("meet") + '<b>Book a meeting</b></button><button type="button" data-p="task:' + esc(id) + '">' + ic("task") + "<b>Add a task</b></button>" : "") + "</div>" + notesBox(5) + '<div class="pcd-f"><button type="button" class="crm-btn wide' + (L.sent ? " p" : "") + '" data-c="done">Done</button></div>';
+      (T.on && id ? '<button type="button" data-p="mail:' + esc(id) + '">' + ic("mail") + "<b>Email " + f + '</b></button><button type="button" data-p="meet:' + esc(id) + '">' + ic("meet") + '<b>Book a meeting</b></button><button type="button" data-p="task:' + esc(id) + '">' + ic("task") + "<b>Add a task</b></button>" : "") + "</div>" + notesBox(5) + (T.on || L.quoteOn ? gemini() : "") + '<div class="pcd-f"><button type="button" class="crm-btn wide' + (L.sent ? " p" : "") + '" data-c="done">Done</button></div>';
   }
 
   /* ================= notes and answers into the quote ================= */
@@ -171,6 +175,7 @@
     if (!L) return;
     if (c === "show" || c === "hide") { if (K.modalOpen()) K.closeModal(); L.min = c === "hide" ? 1 : 0; keep(); dock(); return; }
     if (c === "line") { var n = $("#pcN"), v = n.value.replace(/\s+$/, ""); n.value = (v ? v + "\n" : "") + w + ": "; n.focus(); n.setSelectionRange(n.value.length, n.value.length); typed(n); return; }
+    if (c === "gem") { var g = $("#pcGem"), box_ = $("#pcN"); if (!g.value.trim()) { g.focus(); return; } box_.value = (box_.value.trim() ? box_.value.trim() + "\n\n" : "") + "Gemini notes:\n" + g.value.trim(); typed(box_); g.value = ""; $("#pcG").open = false; toast("Added to your notes."); return; }
     if (c === "mode") { L.mode = L.mode === w ? "" : w; $$('#pcDock [data-c="mode"]').forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-w") === L.mode); }); push({ mode: L.mode }); return; }
     if (c === "pick") { var k = t.getAttribute("data-k"), l = String(L[k] || "").split(/\s*,\s*/).filter(Boolean), i = l.indexOf(w); if (i < 0) l.push(w); else l.splice(i, 1); L[k] = l.join(", "); t.classList.toggle("on", i < 0); var o = {}; o[k] = L[k]; push(o); return; }
     if (c === "quote") { toQuote(); return; }
@@ -203,13 +208,13 @@
   doc.addEventListener("change", function (e) {
     var t = e.target; if (t.id === "pcU") { ls("aotc_gv_u", t.value); toast("Saved for this browser."); return; } if (!L) return;
     if (t.id === "pcPlay") { L.play = +t.value; keep(); var d = t.closest("details"), h = doc.createElement("div"); h.innerHTML = askBox(true); d.replaceWith(h.firstChild); return; }
-    if (t.id === "pc_city" && L.quoteOn && L.city) Q.fill({ city: L.city }); if (/^pc_(from|to)$/.test(t.id) && L.quoteOn) Q.fill({ days: days() });
+    if (t.id === "pc_city" && L.quoteOn && L.city) Q.fill({ city: L.city }); if (/^pc_(city|phone|company)$/.test(t.id)) near(); if (/^pc_(from|to)$/.test(t.id) && L.quoteOn) Q.fill({ days: days() });
   });
   var rs = $("#reset"); if (rs) rs.addEventListener("click", function () { setTimeout(function () { label(); if (L && !Q.dirty()) { L.quoteOn = 0; keep(); } }, 0); });
   window.addEventListener("aotc:view", function (e) {
     if (e.detail !== "signin" && !L) { try { L = JSON.parse(ls("aotc_call_" + who()) || "null"); } catch (x) { L = null; } if (L) { if (L.quoteOn && !L.sent) { if (same(Q.get(), L)) Q.fill({ name: L.name, company: L.company, email: L.email, phone: L.phone, notes: L.notes }); else L.quoteOn = 0; } if (!L.end && Date.now() - L.t0 > 3 * 36e5) L.stale = 1; clearInterval(tick); tick = setInterval(beat, 1000); } }
     if (e.detail === "signin") { L = null; clearInterval(tick); } dock(); label();
   });
-  window.AOTCCall = { open: open, incoming: incoming, entering: entering, beforeQuote: beforeQuote, linked: linked, guard: guard, live: function () { return !!L; } };
+  window.AOTCCall = { open: open, incoming: incoming, entering: entering, beforeQuote: beforeQuote, linked: linked, guard: guard, use: use, live: function () { return !!L; } };
   if (/^(home|admin|console)$/.test(body.getAttribute("data-view"))) dispatchEvent(new CustomEvent("aotc:view", { detail: body.getAttribute("data-view") }));
 })();
