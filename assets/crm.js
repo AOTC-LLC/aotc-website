@@ -469,7 +469,7 @@
     if (state.admin && !state.rep) {   // AOTC Admin: no rep's call log, so the quote goes straight to VendorNet as a new request
       var ln = $("#snCal"), dd = e.detail || {};
       if (ln) { ln.hidden = false; ln.textContent = "Putting it in VendorNet…"; }
-      api("vnQuote", { quote: dd }).then(function (j) { if (ln) ln.innerHTML = j.ok ? "&#10003; In VendorNet as a new request: confirm it there and send it to a vendor." : "The quote went to info@, but it didn’t reach VendorNet: " + esc(j.error || "") + " Add it there with + New request."; });
+      api("vnQuote", { quote: dd }).then(function (j) { if (ln) ln.innerHTML = j.ok ? "&#10003; In VendorNet as a new request: confirm it there and send it to a vendor." : "The quote went to info@, but it didn’t reach VendorNet: " + esc(j.error || "") + " Add it there with + New request."; if (j.ok && window.AOTCCall) return window.AOTCCall.beforeQuote(dd); });   // and the call panel says so too
       return;
     }
     if (!state.rep) return;

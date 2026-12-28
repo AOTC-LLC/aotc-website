@@ -100,7 +100,11 @@
     if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && !/[?&]live=1/.test(location.search))
       return loadScript(ROOT + "dev/sales-crm/mock.js").then(function () { return loadScript(ROOT + "dev/sales-crm/Code.js"); }).then(function () { window.handle_(req); }).catch(function () {});
     cfgReady = cfgReady || loadScript(ROOT + "assets/crm-config.js").catch(function () {});
-    return cfgReady.then(function () { var u = String(window.AOTC_CRM_URL || "").trim(); if (u) return fetch(u, { method: "POST", body: JSON.stringify(req) }); }).catch(function () {});
+    return cfgReady.then(function () {
+      var u = String(window.AOTC_CRM_URL || "").trim(), box = String(window.AOTC_BOX_URL || "").trim(), g = function (k) { return String(fd.get(k) || "").trim(); };
+      if (box) fetch(box, { method: "POST", body: JSON.stringify({ action: "lead", lead: { name: b.name, company: g("Company / brand"), contact: c, service: g("Interested in"), city: city, dates: g("Dates"), heard: g("Heard about AOTC"), partner: g("Referred by"), brief: g("Brief"), file: g("File") } }) }).catch(function () {});   // and into the sales console, where the rep gets an alert
+      if (u) return fetch(u, { method: "POST", body: JSON.stringify(req) });
+    }).catch(function () {});
   }
   function closeBook() { if (!bk || !bk.classList.contains("on")) return; bk.classList.remove("on"); bk.setAttribute("aria-hidden", "true"); root.style.overflow = ""; if (last && last.focus) last.focus(); }
   if (bk) window.openAOTCPanel = function (ctx) { openBook(typeof ctx === "string" ? ctx : ""); };
