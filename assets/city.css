@@ -40,3 +40,16 @@ main>section.blk:not(.dark) .cshots figcaption b{color:#0d0d0f}
 .card p a{color:inherit;font-weight:600;text-decoration:underline;text-decoration-color:var(--red2);text-underline-offset:3px}
 .pr-h{margin:38px 0 -8px;font-family:var(--fh);font-weight:800;text-transform:uppercase;font-size:clamp(21px,2.2vw,26px);line-height:1.08;color:#fff}
 main>section.blk:not(.dark) .pr-h{color:#0d0d0f}
+/* the big billboards: a low-to-high range on one dollar scale */
+.pr-l{margin-top:18px}
+.rng{margin-top:0}
+.rng .pbr{grid-template-columns:minmax(0,1fr) 148px}
+.rng .pb,.rng tr.me .pb{margin-left:var(--l);border-radius:3px}
+.rng tr.me{background:none}
+.rng tr.me:hover{background:rgba(13,13,15,.045)}
+.rng .pbr.one{grid-template-columns:1fr}
+.rng .pbr b{white-space:nowrap}
+.rng tr.tk{background:rgba(217,0,13,.07)}
+.rng tr.tk:hover{background:rgba(217,0,13,.11)}
+#big-billboards{scroll-margin-top:96px}
+@media(max-width:620px){.tbl.pbt :is(tbody th,td),.tbl.cmpt :is(tbody th,td){padding:0}.tbl.pbt .pbc{margin:6px 0 4px}}
