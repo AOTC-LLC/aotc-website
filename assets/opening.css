@@ -1,0 +1,77 @@
+/* Grand opening page, "See your opening on the truck" (opening.js) */
+.go{display:grid;grid-template-columns:minmax(290px,350px) minmax(0,1fr);margin-top:30px;border:1px solid rgba(255,255,255,.13);border-radius:4px;background:#101216;scroll-margin-top:90px}
+.go:not(.js) form,.go:not(.js) .go-act{display:none}
+.go-f{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:16px 12px;margin:0;padding:26px 24px;border-right:1px solid rgba(255,255,255,.13)}
+.go-f h3{grid-column:1/-1;margin:0;color:#fff;font:680 21px/1.22 var(--fb)}
+.go-f label,.go-f fieldset{grid-column:1/-1;display:block;min-width:0;margin:0;padding:0;border:0;color:#dcdee3;font:600 15px/1.3 var(--fb)}
+.go-f label.half{grid-column:auto}
+.go-f legend{padding:0;margin-bottom:8px}
+.go-f :is(input:not([type=radio],[type=color]),select){display:block;width:100%;height:48px;margin-top:7px;padding:0 12px;border:1px solid rgba(255,255,255,.26);border-radius:4px;background:#191c22;color:#fff;font:500 17px/1 var(--fb);color-scheme:dark}
+.go-sw{display:flex;flex-wrap:wrap;gap:8px}
+.go-f .go-sw label{position:relative;flex:none;width:38px;height:38px}
+.go-sw input[type=radio]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.go-sw i{display:block;width:100%;height:100%;border:1px solid rgba(255,255,255,.28);border-radius:4px;background:var(--c)}
+.go-sw :checked+i{outline:3px solid #fff;outline-offset:2px}
+.go-sw :focus-visible+i{outline:3px solid #7db4ff;outline-offset:2px}
+.go-f .go-sw .go-own{width:auto;display:flex;align-items:center;gap:8px;padding:0 10px 0 4px;border:1px solid rgba(255,255,255,.28);border-radius:4px}
+.go-own input[type=color]{flex:none;width:30px;height:28px;padding:0;border:0;background:none;cursor:pointer}
+.go-own:has(:checked),.go-own:focus-within{outline:3px solid #fff;outline-offset:2px}
+.go-f .go-sw .go-own input[type=radio]{pointer-events:none}
+.go-r{display:flex;flex-direction:column;min-width:0}
+.go-stage{position:relative;overflow:hidden;aspect-ratio:1280/768;background:#07080a}
+.go-stage canvas{display:block;width:100%;height:100%;max-width:none}
+.go-stage canvas.cut{animation:go-cut .42s steps(5)}
+@keyframes go-cut{0%{filter:brightness(.25)}60%{filter:brightness(1.35)}to{filter:none}}
+.go-bar{display:flex;border-block:1px solid rgba(255,255,255,.13)}
+.go-play{flex:none;display:grid;place-items:center;width:58px;padding:0;border:0;border-right:1px solid rgba(255,255,255,.13);background:#101216;cursor:pointer}
+.go-play i{width:0;height:0;margin-left:3px;border:solid transparent;border-width:8px 0 8px 13px;border-left-color:#fff}
+.go-play.on i{width:11px;height:13px;margin:0;border:solid #fff;border-width:0 3.5px}
+.go-days{flex:1;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:1px;margin:0;padding:0;list-style:none;background:rgba(255,255,255,.13)}
+.go-days li{margin:0;padding:0}
+.go-days li::before{display:none}
+.go-days button{width:100%;height:100%;min-height:62px;padding:8px 2px;border:0;background:#101216;color:#c9ccd3;cursor:pointer;transition:background .2s,color .2s}
+.go-days small,.go-days b{display:block;font:600 15px/1.25 var(--fb);white-space:nowrap}
+.go-days small{font-weight:500;font-size:14px}
+.go-days li:nth-child(7) small{color:#ff6b75;font-weight:700}
+.go-days button:hover{color:#fff}
+.go-days button.off{opacity:.42}
+.go-days button[aria-pressed=true]{background:#fff;color:#0e1013;opacity:1}
+.go-days li:nth-child(7) [aria-pressed=true] small{color:#c00014}
+.go-txt{padding:20px 24px 0}
+.go-txt p{margin:0;color:#dcdee3;font:450 17px/1.5 var(--fb)}
+.go-say b{color:#fff;font-weight:680}
+.go-txt .go-tip{margin-top:8px;color:#a9aeb9;font-size:15.5px}
+.go-txt .go-tip.long{color:#ffb4ba}
+.go-act{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;padding:20px 24px 24px}
+.go-act p{flex:1 1 100%;margin:0;color:#c9ccd3;font:450 15.5px/1.5 var(--fb)}
+.go-act p b{color:#fff}
+.go-len{display:flex;border:1px solid rgba(255,255,255,.26);border-radius:4px;overflow:hidden}
+.go-f .go-len label{position:relative;flex:1;text-align:center}
+.go-len input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.go-len span{display:block;padding:13px 6px;color:#c9ccd3}
+.go-len :checked+span{background:#fff;color:#0e1013}
+.go-len :focus-visible+span{outline:3px solid #7db4ff;outline-offset:-3px}
+.go-save{min-height:50px;padding:0 20px;border:1px solid rgba(255,255,255,.4);border-radius:4px;background:none;color:#fff;font:600 16px/1 var(--fb);cursor:pointer}
+.go-save:hover{background:#fff;color:#0e1013}
+.go :is(button,input,select):focus-visible{outline:3px solid #7db4ff;outline-offset:2px}
+.go-days button:focus-visible{outline-offset:-4px}
+/* on a small screen the truck stays in view while you type */
+main section#screens.blk{overflow:clip}
+@media(max-width:1100px){.go{display:flex;flex-direction:column}.go-r{display:contents}.go-stage{order:-3;position:sticky;top:64px;z-index:2}.go-bar{order:-2}.go-txt{order:-1}.go-f{border:0;padding-bottom:4px}.go-f :is(label,fieldset,input,select){scroll-margin-top:calc(80px + min(60vw,560px))}}
+@media(max-width:640px){
+  .go{margin-inline:-14px}
+  .go-f :is(label,fieldset,input,select){scroll-margin-top:calc(80px + 69vw)}.go-stage{aspect-ratio:13/9}.go-stage canvas{width:131%;height:auto;margin:-1.5% 0 0 -23.5%}
+  .go-days{grid-template-columns:repeat(5,minmax(0,1fr))}.go-days button{min-height:54px}
+  .go-play{width:46px}
+  .go-f,.go-txt,.go-act{padding-inline:18px}
+  .go-act .pc-btn,.go-save{width:100%;justify-content:center}
+}
+@media(max-width:1100px) and (max-height:620px){.go-stage{position:relative;top:0}.go-f :is(label,fieldset,input,select){scroll-margin-top:90px}}
+@media(prefers-reduced-motion:reduce){.go *{animation:none!important;transition:none!important}}
+/* the ten-day table: four columns on a wide screen, one block a row on a phone */
+.go-tb td{white-space:normal}.go-tb tbody th{white-space:normal;width:19%}.go-tb td:last-child{width:25%}
+@media(max-width:620px){
+  .go-tb{min-width:0}.go-tb thead{display:none}.go-tb tr{display:block;padding:14px 16px;border-bottom:1px solid var(--line)}.go-tb tr:last-child{border-bottom:0}
+  .tbl.go-tb :is(tbody th,td){display:block;width:auto;padding:0;border:0}.tbl.go-tb tbody th{margin-bottom:8px}.go-tb td+td{margin-top:7px}
+  .go-tb td::before{content:attr(data-l);display:block;font-size:15px;font-weight:700;color:#ff6b75}
+}
