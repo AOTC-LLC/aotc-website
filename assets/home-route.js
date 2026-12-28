@@ -14,7 +14,7 @@
     var stops = $$("[data-stop]").map(function (s) { var p = s.getAttribute("data-stop").split("|"); return { el: s, name: p[0], ask: p[1], top: 0 }; });
     if (stops.length < 3) return;
     var bar = el("div", "rb"), truck = el("div", "rb-t"), img = el("img"), scr = el("div", "rb-s"), txt = el("span"), go = el("button", "rb-go"), pre = el("span", "", "Next"), ask = el("b"), cv = null, own = false;
-    img.src = "assets/road/truck-right.webp"; img.alt = ""; img.width = 640; img.height = 286;
+    img.src = "assets/road/truck-side-right.webp"; img.alt = ""; img.width = 640; img.height = 286;
     truck.setAttribute("aria-hidden", "true"); scr.appendChild(txt); truck.appendChild(img); truck.appendChild(scr);
     [["f", "rim-front.webp"], ["r", "rim-rear.webp"]].forEach(function (w) { var i = el("img", "rb-w " + w[0]); i.src = "assets/road/" + w[1]; i.alt = ""; truck.appendChild(i); });
     go.type = "button"; go.appendChild(pre); go.appendChild(ask); go.appendChild(el("i"));
@@ -81,11 +81,9 @@
     function load() {
       var m = sel.value; if (!cache[m]) cache[m] = fetch("assets/events/" + m + ".json").then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
       cache[m].then(function (E) {
-        if (sel.value !== m) return; by = {}; on = {};
+        if (sel.value !== m) return; by = {};
         E.forEach(function (e) { if (/, expected$/.test(e.when || "")) return; var a = day(e.start), z = day(e.end || e.start), n = Math.round((z - a) / 864e5); if (n > 5) return; for (var j = 0; j <= n; j++) { var x = new Date(a); x.setDate(x.getDate() + j); (by[key(x)] = by[key(x)] || []).push(e); } });
-        var best = -1, w = 2; for (var j = 2; j + 3 <= N; j++) { var s = 0; for (var q = 0; q < 3; q++) s += (by[days[j + q]] || []).length; if (s > best) { best = s; w = j; } }
-        build(); for (j = 0; j < 3; j++) on[days[w + j]] = true; show();
-        var sc = $(".pw-scroll", root), b = box.children[w]; if (sc.scrollWidth > sc.clientWidth + 4) sc.scrollLeft = Math.max(0, b.offsetLeft - 60);
+        build(); show();   // opens blank: the visitor picks the days
       });
     }
     modes.forEach(function (b) { b.addEventListener("click", function () { mode = b.getAttribute("data-m"); modes.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); }); show(); }); });

@@ -24,9 +24,9 @@
 
 /* logos: two quiet lines instead of a white band */
 .lx-logos{padding:clamp(22px,2.6vw,36px) 0;border:0;border-block:1px solid var(--rule)}
-.lx-logos .hp-strip,.lx-logos .hp-strip--dark{display:grid;grid-template-columns:clamp(120px,14vw,230px) minmax(0,1fr);align-items:center;margin:0!important;padding:0;background:none}
+.lx-logos .hp-strip,.lx-logos .hp-strip--dark{display:grid;grid-template-columns:clamp(190px,18.5vw,290px) minmax(0,1fr);align-items:center;margin:0!important;padding:0;background:none}
 .lx-logos .hp-strip--dark{margin-top:clamp(20px,2.2vw,30px)!important}
-.lx-logos .hp-lab{justify-content:flex-start;margin:0;padding-left:clamp(20px,4vw,60px);color:var(--soft);font:600 16px/1.2 var(--fb);letter-spacing:0;text-transform:none}
+.lx-logos .hp-lab{justify-content:flex-start;margin:0;padding-left:clamp(20px,4vw,60px);color:#fff;font:700 clamp(30px,2.75vw,42px)/.95 var(--fh);letter-spacing:-.01em;text-transform:none}
 .lx-logos .hp-lab::before,.lx-logos .hp-lab::after{display:none}
 .lx-logos .mq .pr img{width:auto;height:44px;filter:grayscale(1) invert(1) contrast(1.4);opacity:.78}
 .lx-logos .mq .cl{height:clamp(52px,4.4vw,64px);border-radius:6px;box-shadow:none}
