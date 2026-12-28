@@ -60,7 +60,7 @@
     scene: startScene,
     onScene: syncScene
   });
-  A.SCENES.forEach(function (s) {
+  if (strip) A.SCENES.forEach(function (s) {
     var b = document.createElement("button"); b.type = "button"; b.className = "sc-thumb"; b.dataset.scene = s.id;
     b.innerHTML = '<img alt="" loading="lazy"><b></b><small></small>';
     $("img", b).src = s.thumb; $("b", b).textContent = s.name; $("small", b).textContent = s.sub;
@@ -78,8 +78,25 @@
   }
   syncScene(stage.scene);
   function step(d) { stage.turn(d); }
-  $("#scPrev").addEventListener("click", function () { step(-1); });
-  $("#scNext").addEventListener("click", function () { step(1); });
+  if ($("#scPrev")) { $("#scPrev").addEventListener("click", function () { step(-1); }); $("#scNext").addEventListener("click", function () { step(1); }); }
+  /* the homepage says "360" with a turntable: marks on the ground that travel round with the truck */
+  (function () {
+    var ring = $("#scRing"), box = $("#stStage"); if (!ring || !stage.angle) return;
+    var marks = ring.querySelector(".r-m"), big = ring.querySelector(".r-b"), was = null, on = false;
+    function draw() {
+      var a = stage.angle(), W = box.clientWidth, H = W * .6, key = a.toFixed(1) + "|" + W; if (key === was || !W) return; was = key;
+      ring.setAttribute("viewBox", "0 0 " + W + " " + H); ring.style.height = H + "px";
+      var cx = W * .5, cy = H * .72, rx = W * .455, ry = H * .2, m = "", b = "";
+      for (var k = 0; k < 60; k++) {
+        var t = (k * 6 + a) * Math.PI / 180, y = Math.sin(t), x = Math.cos(t); if (y < .06) continue;
+        var l = k % 5 ? 1.035 : 1.075, d = "M" + (cx + rx * x).toFixed(1) + " " + (cy + ry * y).toFixed(1) + "L" + (cx + rx * l * x).toFixed(1) + " " + (cy + ry * l * y).toFixed(1);
+        if (k % 5) m += d; else b += d;
+      }
+      marks.setAttribute("d", m); big.setAttribute("d", b);
+    }
+    function tick() { if (!on) return; draw(); requestAnimationFrame(tick); }
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { var v = e[e.length - 1].isIntersecting; if (v && !on) { on = true; tick(); } else if (!v) on = false; }).observe(box); else { on = true; tick(); }
+  })();
   document.addEventListener("keydown", function (e) {
     if (/input|textarea|select/i.test(document.activeElement.tagName) || $("#stModal").classList.contains("on")) return;
     var r = root.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;   // only while the Studio is on screen

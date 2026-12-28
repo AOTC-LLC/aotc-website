@@ -243,7 +243,7 @@
   doc.addEventListener("click", function (e) {
     var t = e.target.closest && e.target.closest("[data-privacy]"); if (!t) return; e.preventDefault();
     var box = doc.createElement("div"); box.className = "dlg";
-    box.innerHTML = '<div class="dlg-box" role="dialog" aria-modal="true" aria-label="Privacy choices"><p class="k">Privacy choices</p><h2>What this site keeps</h2><p>Your browser keeps a few small things for you: the brand name you typed, a Display Studio design in progress and your cookie choice. Nothing is sent to AOTC until you press send. See our <a href="' + ROOT + 'disclosures.html#cookies">Disclosures</a>.</p>' +
+    box.innerHTML = '<div class="dlg-box" role="dialog" aria-modal="true" aria-label="Privacy choices"><p class="k">Privacy choices</p><h2>What this site keeps</h2><p>Your browser keeps a few small things for you: the brand name you typed, a Display Studio design in progress, your cookie choice and when you closed the price match offer. Nothing is sent to AOTC until you press send. See our <a href="' + ROOT + 'disclosures.html#cookies">Disclosures</a>.</p>' +
       '<div class="dlg-row"><button type="button" data-clear>Clear what this site saved</button><button type="button" class="g" data-no>Close</button></div></div>';
     doc.body.appendChild(box); void box.offsetWidth; box.classList.add("on");
     function bye() { box.classList.remove("on"); setTimeout(function () { box.remove(); }, 260); }

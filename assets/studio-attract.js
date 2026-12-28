@@ -140,7 +140,11 @@
   stage.appendChild(done); $(".sa-quote", done).addEventListener("click", function () { var b = $("#exSend"); if (b) b.click(); });
 
   var q = document.createElement("form"); q.className = "sa-name"; q.innerHTML = '<label for="saName">No design? Type your business name</label><div><input type="text" id="saName" maxlength="28" autocomplete="organization" placeholder="Your business"><button type="submit">Build it</button></div>';
-  pane.appendChild(q); var name = $("input", q);
+  /* under the truck on a wide screen, where there is room; after the upload buttons everywhere else */
+  var under = $(".st-stick"), wide = window.matchMedia && matchMedia("(min-width:901px)");
+  function seat() { (under && wide && wide.matches ? under : pane).appendChild(q); }
+  seat(); if (under && wide && wide.addEventListener) wide.addEventListener("change", seat);
+  var name = $("input", q);
   name.addEventListener("input", function () { quick = name.value.trim(); if (!quick) t0 = performance.now(); });
   q.addEventListener("submit", function (e) {
     e.preventDefault(); if (!quick) return name.focus();
