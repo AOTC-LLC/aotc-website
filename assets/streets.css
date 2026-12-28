@@ -43,3 +43,8 @@
 @media(max-width:640px){.stm-blk{grid-template-columns:1fr;gap:7px;margin-top:22px}.stm-blk li{display:grid;grid-template-columns:128px minmax(0,1fr) 58px;align-items:center;gap:9px}.stm-blk span{order:-1;min-height:0}.stm-blk b{order:2}.stm-blk i{height:15px;width:calc(var(--v)*100%);border-radius:0 4px 4px 0}.stm-blk b{font-size:20px;text-align:right}.stm-dir{display:none}.stm-blk+.stm-dir+.stm{margin-top:24px}}
 @media(max-width:900px){.stm{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:14px}.stm-side{grid-column:auto;grid-row:auto}.stm-list button{padding:9px 12px 11px}}
 @media(max-width:520px){.stm-map{margin:0 -8px}.stm-key{left:8px;bottom:8px;padding:6px 9px;font-size:12px}.stm-key i{width:112px;height:5px}}
+/* a third block under the map, and the key on the right */
+.stm-3 .stm-key{left:auto;right:12px}
+.stm-note .lead{margin-top:10px}
+.stm-note .h3{margin-top:10px}
+@media(min-width:901px){.stm-3{grid-template-rows:auto auto 1fr}.stm-3 .stm-side{grid-row:1/4}.stm-3 .stm-note{grid-column:1;grid-row:3}}
