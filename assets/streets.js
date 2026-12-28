@@ -5,7 +5,7 @@
   var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   Array.prototype.forEach.call(document.querySelectorAll("[data-streets]"), function (root) {
     var $ = function (s) { return root.querySelector(s); }, city = root.getAttribute("data-city"), box = $(".stm-map"), cv = document.createElement("canvas"), tip = $(".stm-tip"), sum = $(".stm-sum b"), say = $(".stm-say"), cta = $(".stm-go"), clear = $(".stm-clear");
-    var D = null, on = [], hot = null, base = null, cars = [], k = 1, dpr = 1, seen = false, last = 0, x = cv.getContext("2d"), btns = root.querySelectorAll("[data-st]"), sets = root.querySelectorAll("[data-set]");
+    var D = null, on = (root.getAttribute("data-on") || "").split("|").filter(Boolean), hot = null, base = null, cars = [], k = 1, dpr = 1, seen = false, last = 0, x = cv.getContext("2d"), btns = root.querySelectorAll("[data-st]"), sets = root.querySelectorAll("[data-set]");
     cv.setAttribute("aria-hidden", "true"); box.insertBefore(cv, box.firstChild);
     function num(n) { return n.toLocaleString("en-US"); }
     function street(n) { return D && D.s.filter(function (s) { return s.n === n; })[0]; }
@@ -22,7 +22,7 @@
       c.globalAlpha = on.length ? .42 : 1; D.s.slice().reverse().forEach(function (s) { s.p.forEach(function (q) { trace(c, q[1]); c.strokeStyle = tone(q[0]); c.lineWidth = thick(q[0]) * z; c.stroke(); }); }); c.globalAlpha = 1;
       on.forEach(function (n) { var s = street(n); if (!s) return; [["rgba(255,21,32,.35)", 15], ["#ff1520", 7], ["#fff", 2]].forEach(function (g) { c.strokeStyle = g[0]; c.lineWidth = g[1] * z; s.p.forEach(function (q) { trace(c, q[1]); c.stroke(); }); }); });
       c.textAlign = "center"; c.lineJoin = "round"; D.l.forEach(function (l) { c.font = "800 " + (phone ? 31 : 21) + 'px "Barlow Condensed",sans-serif'; c.lineWidth = 6; c.strokeStyle = "rgba(4,7,13,.85)"; var t = l[0].toUpperCase(); c.strokeText(t, l[1], l[2]); c.fillStyle = "#dfe3ea"; c.fillText(t, l[1], l[2]); });
-      if (!phone) D.v.forEach(function (l) { c.fillStyle = "#fff"; c.beginPath(); c.arc(l[1], l[2], 4.5, 0, 7); c.fill(); c.font = '600 15px "Barlow",sans-serif'; c.textAlign = "left"; c.lineWidth = 5; c.strokeText(l[0], l[1] + 10, l[2] + 5); c.fillText(l[0], l[1] + 10, l[2] + 5); });
+      if (!phone) D.v.forEach(function (l) { c.fillStyle = "#fff"; c.beginPath(); c.arc(l[1], l[2], 4.5, 0, 7); c.fill(); c.font = '600 15px "Barlow",sans-serif'; c.textAlign = l[3] ? "right" : "left"; c.lineWidth = 5; var vx = l[1] + (l[3] ? -10 : 10); c.strokeText(l[0], vx, l[2] + 5); c.fillText(l[0], vx, l[2] + 5); });
       paint();
     }
     /* headlights: the more vehicles a street counts, the more lights on it */
@@ -59,7 +59,7 @@
     cv.addEventListener("pointermove", function (e) { if (!D || e.pointerType === "touch") return; var b = at(e); hot = b && b.s; cv.style.cursor = b && !b.s.h ? "pointer" : "default"; if (still) paint(); show(b, e); });
     cv.addEventListener("pointerleave", function () { hot = null; tip.hidden = true; if (still) paint(); });
     cv.addEventListener("click", function (e) { if (!D) return; var b = at(e); if (!b) return; if (!b.s.h) flip(b.s.n); show(b, e); });
-    function show(b, e) { if (!b) { tip.hidden = true; return; } var r = box.getBoundingClientRect(); tip.innerHTML = "<b></b><span></span>"; tip.firstChild.textContent = b.s.n; tip.lastChild.textContent = num(b.a) + " vehicles a day here"; tip.hidden = false; var w = tip.offsetWidth; tip.style.left = Math.max(6, Math.min(r.width - w - 6, e.clientX - r.left - w / 2)) + "px"; tip.style.top = Math.max(6, e.clientY - r.top - tip.offsetHeight - 16) + "px"; }
+    function show(b, e) { if (!b) { tip.hidden = true; return; } var r = box.getBoundingClientRect(); tip.innerHTML = "<b></b><span></span>"; tip.firstChild.textContent = b.s.n; tip.lastChild.textContent = num(b.a) + " vehicles a day " + (D.at || "here"); tip.hidden = false; var w = tip.offsetWidth; tip.style.left = Math.max(6, Math.min(r.width - w - 6, e.clientX - r.left - w / 2)) + "px"; tip.style.top = Math.max(6, e.clientY - r.top - tip.offsetHeight - 16) + "px"; }
 
     function load() { if (D) return; fetch("assets/streets/" + root.getAttribute("data-streets") + ".json").then(function (r) { return r.json(); }).then(function (j) { D = j; box.style.aspectRatio = j.w + "/" + j.h; root.classList.add("live"); fill(); size(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw); requestAnimationFrame(tick); }); }
     if ("IntersectionObserver" in window) { new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) load(); }, { rootMargin: "600px" }).observe(box); new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; }).observe(box); } else { seen = true; load(); }
