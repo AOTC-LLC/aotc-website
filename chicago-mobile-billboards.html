@@ -29,6 +29,7 @@
 <link rel="stylesheet" href="assets/road.css">
 <link rel="stylesheet" href="assets/cursor.css">
 <link rel="stylesheet" href="assets/events.css">
+<link rel="stylesheet" href="assets/streets.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
  {"@type":["Organization","AdvertisingAgency"],"@id":"https://adsofthecentury.net/#business","name":"AOTC, LLC","alternateName":"Ads of the Century","url":"https://adsofthecentury.net/","logo":{"@type":"ImageObject","@id":"https://adsofthecentury.net/#logo","url":"https://adsofthecentury.net/aotc_final.gif","caption":"AOTC, LLC (Ads of the Century)"},"telephone":"+1-773-708-1400","address":{"@type":"PostalAddress","addressLocality":"Chicago","addressRegion":"IL","addressCountry":"US"}},
@@ -197,6 +198,43 @@
       <p class="lead" style="margin-top:22px">Go deeper: <a href="chicago-street-level-led-advertising.html">street-level LED advertising in Chicago</a>, <a href="chicago-event-promotion-mobile-led.html">event promotion</a>, <a href="chicago-ward-mobile-led-campaigns.html">ward campaigns for February 2027</a> and <a href="chicagoland-car-dealership-led-advertising.html">car dealership advertising</a>.</p>
     </div>
   </section>
+  <section class="blk dark" id="streets" aria-labelledby="stH">
+    <div class="wrap">
+      <p class="ey">Chicago traffic counts</p>
+      <h2 class="h" id="stH">Which downtown Chicago street is the <em>busiest?</em></h2>
+      <p class="lead">Leaving out the expressways and the lakefront drive, it&rsquo;s Ida B. Wells Drive, with <b>61,900 vehicles on an average day</b>. Ohio Street counts about 38,700 in River North, and Michigan Avenue peaks at 28,000 just north of the river. In the neighborhoods, Western Avenue leads at 33,700.</p>
+      <div class="stm" data-streets="chicago" data-city="Chicago">
+        <div class="stm-map" style="aspect-ratio:1000/1403"><div class="stm-tip" hidden></div><div class="stm-key" aria-hidden="true">Vehicles a day<i></i><span><u style="text-decoration:none">5,000</u><u style="text-decoration:none">100,000+</u></span></div></div>
+        <div class="stm-out"><p class="stm-sum"><b>0</b> vehicles a day on your streets</p><p class="stm-say" aria-live="polite">Tap the streets you want, on the map or in the list.</p><div class="stm-act"><button class="pc-btn stm-go" type="button" data-book="Mobile billboards in Chicago">Get a quote for this route</button><button class="stm-clear" type="button" hidden>Clear</button></div></div>
+        <div class="stm-side">
+          <div class="stm-sets" role="group" aria-label="Ready-made routes"><button type="button" data-set="Michigan Avenue|Ohio Street|Chicago Avenue" aria-pressed="false">Mag Mile & River North</button><button type="button" data-set="Wacker Drive|LaSalle Street|Madison Street" aria-pressed="false">Loop commute</button><button type="button" data-set="Clark Street|Addison Street|Halsted Street" aria-pressed="false">Wrigleyville</button><button type="button" data-set="Roosevelt Road|Michigan Avenue|Columbus Drive" aria-pressed="false">Soldier Field</button></div>
+          <ul class="stm-list" aria-label="Chicago streets by vehicles a day">
+            <li class="stm-h">Downtown</li>
+            <li><button type="button" data-st="Ida B. Wells Drive" data-m="61900" aria-pressed="false" style="--w:100.0%"><b>Ida B. Wells Drive</b><span>61,900</span><small>The Eisenhower to Grant Park</small></button></li>
+            <li><button type="button" data-st="Ohio Street" data-m="38710" aria-pressed="false" style="--w:62.5%"><b>Ohio Street</b><span>38,710</span><small>River North, straight off the Kennedy</small></button></li>
+            <li><button type="button" data-st="Michigan Avenue" data-m="28000" aria-pressed="false" style="--w:45.2%"><b>Michigan Avenue</b><span>28,000</span><small>The Mag Mile, Millennium Park and Grant Park</small></button></li>
+            <li><button type="button" data-st="Roosevelt Road" data-m="26500" aria-pressed="false" style="--w:42.8%"><b>Roosevelt Road</b><span>26,500</span><small>South Loop shops and the Museum Campus</small></button></li>
+            <li><button type="button" data-st="Columbus Drive" data-m="24300" aria-pressed="false" style="--w:39.3%"><b>Columbus Drive</b><span>24,300</span><small>Through Grant Park</small></button></li>
+            <li><button type="button" data-st="Chicago Avenue" data-m="19900" aria-pressed="false" style="--w:32.1%"><b>Chicago Avenue</b><span>19,900</span><small>Water Tower to West Town</small></button></li>
+            <li><button type="button" data-st="LaSalle Street" data-m="19000" aria-pressed="false" style="--w:30.7%"><b>LaSalle Street</b><span>19,000</span><small>18,600 at the river, a little more by Lincoln Park</small></button></li>
+            <li><button type="button" data-st="State Street" data-m="16200" aria-pressed="false" style="--w:26.2%"><b>State Street</b><span>16,200</span><small>The Loop&rsquo;s shopping street</small></button></li>
+            <li><button type="button" data-st="Wacker Drive" data-m="16100" aria-pressed="false" style="--w:26.0%"><b>Wacker Drive</b><span>16,100</span><small>Along the river</small></button></li>
+            <li><button type="button" data-st="Madison Street" data-m="12100" aria-pressed="false" style="--w:19.5%"><b>Madison Street</b><span>12,100</span><small>From Ogilvie into the Loop</small></button></li>
+            <li class="stm-h">Neighborhoods</li>
+            <li><button type="button" data-st="Western Avenue" data-m="33700" aria-pressed="false" style="--w:54.4%"><b>Western Avenue</b><span>33,700</span><small>Peaks just north of Belmont Avenue</small></button></li>
+            <li><button type="button" data-st="Ashland Avenue" data-m="26200" aria-pressed="false" style="--w:42.3%"><b>Ashland Avenue</b><span>26,200</span><small>West Loop, Wicker Park and Lakeview</small></button></li>
+            <li><button type="button" data-st="Fullerton Avenue" data-m="24300" aria-pressed="false" style="--w:39.3%"><b>Fullerton Avenue</b><span>24,300</span><small>Lincoln Park to Logan Square</small></button></li>
+            <li><button type="button" data-st="Addison Street" data-m="15200" aria-pressed="false" style="--w:24.6%"><b>Addison Street</b><span>15,200</span><small>To Wrigley Field&rsquo;s front gate</small></button></li>
+            <li><button type="button" data-st="Milwaukee Avenue" data-m="12400" aria-pressed="false" style="--w:20.0%"><b>Milwaukee Avenue</b><span>12,400</span><small>Wicker Park and Bucktown</small></button></li>
+            <li><button type="button" data-st="Clark Street" data-m="11600" aria-pressed="false" style="--w:18.7%"><b>Clark Street</b><span>11,600</span><small>Lincoln Park to Wrigley Field</small></button></li>
+          </ul>
+        </div>
+      </div>
+      <p class="lead" style="margin-top:22px"><b>Fewer cars can still mean more customers.</b> Michigan Avenue counts less than half as many vehicles as Ida B. Wells Drive, but it&rsquo;s the one with shoppers and hotel guests on the sidewalk. Milwaukee Avenue is quieter still, and it runs through the bars and shops of Wicker Park. Pick the streets that fit your customer, send us your dates, and we&rsquo;ll confirm the route and availability.</p>
+      <p class="src-n stm-src">Source: Illinois Department of Transportation, <a href="https://www.gettingaroundillinois.com/" rel="noopener">annual average daily traffic</a>, latest count for each street, 2022 to 2025, at its busiest counted point on this map. Land and water: City of Chicago. Vehicle counts are not ad impressions.</p>
+    </div>
+  </section>
+
   <section class="blk alt" aria-labelledby="glH">
     <div class="wrap">
       <p class="ey">Quick facts</p>
@@ -432,5 +470,6 @@
 <script src="assets/road.js" defer></script>
 <script src="assets/cursor.js" defer></script>
 <script src="assets/events.js" defer></script>
+<script src="assets/streets.js" defer></script>
 </body>
 </html>
