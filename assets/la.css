@@ -1,0 +1,52 @@
+/* Los Angeles page, "Pick a date. See where LA is going." (la.js) */
+.la{margin-top:28px;border-radius:4px;overflow:hidden;background:#0e1013;color:#dcdee3;font:450 16px/1.45 var(--fb)}
+.la button{font-family:var(--fb);cursor:pointer}.la button:focus-visible,.la-t button:focus-visible{outline:3px solid #7db4ff;outline-offset:-3px}
+.la:not(.js){display:none}
+.la-top{display:grid;grid-template-columns:minmax(300px,392px) minmax(0,1fr)}
+.la-cal{padding:20px 22px 18px}
+.la-mo{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin-bottom:10px}
+.la-mo b{color:#fff;font:700 20px/1.2 var(--fb);text-align:center}
+.la-mo button{height:44px;padding:0;border:1px solid rgba(255,255,255,.22);border-radius:4px;background:none;color:#fff;font-size:20px;line-height:1}.la-mo button:disabled{opacity:.28;cursor:default}
+.la-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.la-g span{padding:4px 0 6px;color:#9aa1ad;font-size:14px;text-align:center}
+.la-g button{height:46px;padding:0;border:0;border-radius:3px;background:#1b1e25;color:#b9bdc6;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.la-g button[data-n="1"]{background:#4a1a22;color:#fff}.la-g button[data-n="2"]{background:#861426;color:#fff}.la-g button[data-n="3"]{background:#e00518;color:#fff}
+.la-g button:disabled{opacity:.32;cursor:default}.la-g button[aria-pressed=true]{background:#fff;color:#0e1013}
+.la-k{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0 0;padding:0;color:#b9bdc6;font-size:14.5px}.la-k i{display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:2px;vertical-align:-1px}
+.la-map{position:relative;min-height:380px;background:#13151a;overflow:hidden}
+.la-map svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.la-map .wt{fill:#17273a}.la-map .t2{fill:none;stroke:#262a33;stroke-width:9}.la-map .t1{fill:none;stroke:#4b515e;stroke-width:17;stroke-linejoin:round}
+.la-map text{font:600 1em var(--fb);fill:#aeb4bf;text-anchor:middle;paint-order:stroke;stroke:#13151a;stroke-width:.3em;stroke-linejoin:round}.la-map .sea{fill:#7fa3c7;stroke:#17273a}
+.la-map .dot{fill:#6d7480}
+.la-map .leg{fill:none;stroke:#fff;stroke-width:.16em;stroke-dasharray:.1em .55em;stroke-linecap:round}
+.la-map .tie{stroke:#fff;stroke-width:.1em}
+.la-map .m circle{fill:#e00518;stroke:#fff;stroke-width:.13em}.la-map .m .r{fill:none;stroke:#ff2b3a;stroke-width:.12em;animation:laR 2.4s ease-out infinite}
+.la-map .m text{fill:#fff;stroke:none;font-weight:700;font-size:1.05em}.la-map .m .nm{font-size:1.08em;paint-order:stroke;stroke:#13151a;stroke-width:.34em}
+@keyframes laR{from{transform:scale(1);opacity:.9}to{transform:scale(1.9);opacity:0}}
+.la-tk{position:absolute;left:0;top:0;width:96px;height:43px;margin:-52px 0 0 -48px;pointer-events:none;background:url(fleet/truck-r-760.webp) 0 0/100% 100%;filter:drop-shadow(0 2px 5px rgba(0,0,0,.7))}.la-tk.back{background-image:url(fleet/truck-760.webp)}.la-tk[hidden]{display:none}
+/* its screen, lit, so the truck reads on a dark map */
+.la-tk::before{content:"YOUR AD";position:absolute;left:6.6%;top:8.2%;display:grid;place-items:center;width:50.2%;height:60.2%;background:#e00518;color:#fff;font:700 10px/1 var(--fb);letter-spacing:0}.la-tk.back::before{left:auto;right:6.6%}
+.la-off{position:absolute;right:12px;bottom:12px;display:grid;justify-items:end;gap:6px;margin:0}
+.la-off span{padding:5px 10px;border-radius:3px;background:#fff;color:#0e1013;font:600 14.5px/1.3 var(--fb)}.la-off b{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-right:6px;border-radius:50%;background:#e00518;color:#fff;font-size:14px}
+.la-day{padding:20px 22px 8px;border-top:1px solid rgba(255,255,255,.13)}
+.la-day h3{margin:0 0 4px;color:#fff;font:700 24px/1.25 var(--fb);letter-spacing:-.01em;text-transform:none}
+.la-ax,.la-r{display:grid;grid-template-columns:minmax(230px,372px) minmax(0,1fr);gap:0 20px;align-items:center}
+.la-ax div{position:relative;grid-column:2;height:22px;color:#9aa1ad;font-size:14px}.la-ax i{position:absolute;transform:translateX(-50%);font-style:normal;white-space:nowrap}.la-ax i:first-child{transform:none}.la-ax i:last-child{transform:translateX(-100%)}
+.la-r{padding:9px 0;border-top:1px solid rgba(255,255,255,.1)}
+.la-w{display:grid;grid-template-columns:26px minmax(0,1fr);gap:0 10px;align-items:start}.la-w>b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#e00518;color:#fff;font-size:15px}
+.la-w strong{display:block;color:#fff;font-weight:600;line-height:1.3}.la-w small{display:block;color:#b9bdc6;font-size:14.5px;line-height:1.35}
+.la-tl{position:relative;height:38px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.12) 0 1px,transparent 1px 20%)}
+.la-tl i{position:absolute;top:7px;height:24px;border-radius:2px;background:#e00518}.la-tl .in{top:18px;height:2px;border-radius:0;background:#6d7480}
+.la-tl .all{left:0;right:0;background:repeating-linear-gradient(115deg,#33373f 0 8px,#23262d 8px 16px)}.la-tl em{position:absolute;left:12px;top:7px;padding:0 6px;background:#0e1013;color:#dcdee3;font:500 14.5px/24px var(--fb)}
+.la-r.tk .la-w>b{border-radius:3px;background:#fff;color:#0e1013}.la-r.tk .la-tl i{background:#fff}.la-r.tk .la-tl i b{display:block;color:#0e1013;font:700 14.5px/24px var(--fb);text-align:center}.la-r.tk .la-tl .in{background:#fff}
+.la-key{margin:6px 0 10px;color:#b9bdc6;font-size:14.5px}.la-key i{display:inline-block;width:20px;height:10px;margin:0 6px 0 0;background:#e00518;border-radius:2px}.la-key i+i,.la-key .in{height:2px;background:#6d7480;vertical-align:4px;margin-left:14px}
+.la-out{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 30px;align-items:center;padding:20px 22px 22px;border-top:1px solid rgba(255,255,255,.13)}
+.la-out p{margin:0;color:#dcdee3;font-size:17px;line-height:1.5}.la-out p b{display:block;margin-bottom:3px;color:#fff;font-size:21px;line-height:1.3}
+.la-t button{padding:4px 0;border:0;border-bottom:1px solid currentColor;background:none;color:#b00012;font:600 1em/1.3 var(--fb);text-align:left;cursor:pointer}
+@media(max-width:1000px){.la-top{grid-template-columns:minmax(0,1fr)}.la-map{min-height:0;aspect-ratio:4/2.7}}
+@media(max-width:760px){
+  .la{margin-inline:-6px}.la-cal{padding:14px 14px 12px}.la-g button{height:44px}.la-map{aspect-ratio:4/3.1}.la-map .nm{display:none}
+  .la-day{padding:16px 14px 6px}.la-day h3{font-size:21px}.la-ax,.la-r{grid-template-columns:minmax(0,1fr);gap:6px}.la-ax div{grid-column:1}.la-ax i:nth-child(even){display:none}
+  .la-tk{width:72px;height:32px;margin:-40px 0 0 -36px}.la-tk::before{content:""}.la-off{right:8px;bottom:8px}.la-out{grid-template-columns:minmax(0,1fr);padding:16px 14px 18px}.la-out .pc-btn{justify-content:center;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){.la-map .m .r{animation:none;opacity:.5}}
