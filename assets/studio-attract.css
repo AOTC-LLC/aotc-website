@@ -10,10 +10,6 @@
 .hp-studio--first .sa-head a{color:#fff;font-weight:700;text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:4px}
 
 /* lights down on the street, screens up */
-#studio .sc-photo{transition:filter .9s ease}
-#studio.sa-idle .sc-photo,#studio.sa-idle .sc-occlude{filter:brightness(.36) saturate(.8) contrast(1.08)}
-#studio.sa-idle .sc-gl{filter:brightness(1.3) saturate(1.3)}
-#studio.sa-idle .sc-glow{--glowA:1!important}
 #studio.sa-idle .sc-stage{border-color:color-mix(in srgb,var(--glow,#ffd400) 70%,transparent);box-shadow:0 0 90px -10px color-mix(in srgb,var(--glow,#ffd400) 62%,transparent);cursor:pointer}
 #studio .sc-stage{transition:box-shadow .5s ease,border-color .5s ease}
 #studio.sa-idle .sc-caption{display:none}
@@ -32,7 +28,7 @@
 #studio #paneUpload .st-slot:not(.filled):has(.sa-card) .st-slot-h{display:none}
 /* the guide: one line that says what to do next, and one card that asks for it */
 .sa-guide{min-height:50px}
-@media(min-width:901px){#studio .sc-stage{aspect-ratio:3/2}}
+@media(min-width:901px){#studio .sc-stage{aspect-ratio:5/3}}
 .sa-guide .sa-ask{margin:2px 0 4px;font-size:27px}
 .sa-say{margin:0;color:#d8d2c8;font:500 15px/1.35 var(--fb)}
 /* the real truck seen from that side, with that screen lit, in a metal frame */

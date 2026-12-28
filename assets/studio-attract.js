@@ -118,32 +118,15 @@
   }
   var mount = A.mountScene;
   A.mountScene = function (stage, o) {
-    // the still photo of the truck holds the stage until the live scene has drawn over it
+    // the still picture of the truck holds the stage until the live scene has drawn over it
     var post = stage.querySelector(".sa-post"); if (post) setTimeout(function () { post.remove(); }, 5000);
-    var get = o.getSlides, hold = o.getHold, onScene = o.onScene, api;
+    var get = o.getSlides, hold = o.getHold, api;
     o.getSlides = function () { var l = get(); if (!mode(l)) return l; return quick ? [slide()] : REEL; };
     o.getHold = function () { return isIdle(get()) && !quick ? null : hold ? hold() : null; };
-    o.onScene = function (s) { if (onScene) onScene(s); if (api) flat(api); };
-    if (!/[?&]scene=/.test(location.search)) o.scene = "downtown-day";   // always open on the photo with the biggest screens
-    api = view = mount.call(A, stage, o); flat(api); return api;
+    api = view = mount.call(A, stage, o); return api;
   };
   var made = null, madeFor = null;
   function slide() { if (madeFor !== quick) { made = named(); madeFor = quick; } return made; }
-
-  /* A browser with no WebGL showed a truck with black screens. Lay the screens on with CSS perspective instead. */
-  var noGL = (function () { try { return !document.createElement("canvas").getContext("webgl"); } catch (e) { return true; } })();
-  function flat(api) {
-    if (!noGL || !A.homography) return;
-    requestAnimationFrame(function () {
-      var ws = api.stage.querySelectorAll(".sc-world"), w = ws[ws.length - 1]; if (!w) return;
-      Object.keys(api.masters).forEach(function (k) {
-        var m = api.masters[k], s = api.scene.screens[k]; if (!s) { m.remove(); return; }
-        var H = A.homography([[0, 0], [m.width, 0], [m.width, m.height], [0, m.height]], s.quad);
-        m.style.cssText = "position:absolute;left:0;top:0;max-width:none;height:auto;transform-origin:0 0;transform:matrix3d(" + [H[0], H[3], 0, H[6], H[1], H[4], 0, H[7], 0, 0, 1, 0, H[2], H[5], 0, 1].join(",") + ")";
-        w.insertBefore(m, w.querySelector(".sc-occlude"));
-      });
-    });
-  }
 
   /* ---------- the page around the truck ---------- */
   var stage = $("#stStage"), input = $('.st-slot[data-slot="side"] input[type=file]'), pane = $("#paneUpload");
@@ -167,10 +150,9 @@
   });
 
   /* Side, rear and front each have a card. Pointing at one shows it on the truck; picking one (or dropping a file on it)
-     first moves to a photo where that screen can be seen, so nobody uploads to a screen they can't see. */
+     turns the truck until that screen can be seen, so nobody uploads to a screen they can't see. */
   function reveal(k) {
-    if (!view || !view.scene || view.scene.screens[k]) return;
-    var s = (A.SCENES || []).filter(function (x) { return x.screens[k]; })[0]; if (s) view.setScene(s.id);
+    if (view) view.show(k);
   }
   function aimAt(k) { if (point !== k) { point = k; pointAt = performance.now(); } }
   Array.prototype.forEach.call(root.querySelectorAll(".st-slot"), function (el) {
