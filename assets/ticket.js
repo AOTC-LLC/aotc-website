@@ -1,5 +1,5 @@
 /* AOTC Golden Ticket: the client-access card in the menu, the slim pass in the top bar, and the gate
-   that admits people to the live route room (route.html). Tickets are checked by /api/route; nothing
+   that signs people in to their campaign (route.html). Tickets are checked by /api/route; nothing
    in this file knows what a valid one looks like. */
 (function () {
   "use strict";
@@ -85,7 +85,7 @@
 
   /* ---- the menu card and the top-bar pass ---- */
   function cardHTML() {
-    return '<button class="gt" type="button" data-gt-open aria-haspopup="dialog" aria-label="Golden Ticket: enter the live route room">' +
+    return '<button class="gt" type="button" data-gt-open aria-haspopup="dialog" aria-label="Golden Ticket: sign in to your campaign">' +
       '<span class="gt-sheen" aria-hidden="true"></span><span class="gt-perf" aria-hidden="true"></span>' +
       '<span class="gt-top"><span>' +
         '<span class="gt-row" data-gt-live><i class="gt-dot"></i><span data-gt-pulse="Brands only">Brands only</span></span>' +
@@ -115,57 +115,52 @@
 
   /* ---- the gate ---- */
   function gateHTML(inline) {
-    return '<div class="gt-box">' +
-      '<div class="gt-glimpse" aria-hidden="true"><canvas width="560" height="540"></canvas>' +
-        '<div class="gt-hud"><span class="gt-live" data-gt-live><i class="gt-dot"></i><span data-gt-pulse="Private">Private</span></span>' +
-        '<span>Distance <i style="width:34px"></i></span><span>Photos <i style="width:16px"></i></span><span>Last seen <i style="width:24px"></i></span></div>' +
-        '<div class="gt-lock"><em></em><small>Brands only</small></div>' +
-        '<p class="gt-quote" data-gt-quote>Where the truck is. What the street saw. <em>Visible only to the brand that booked it.</em></p></div>' +
-      '<form class="gt-form" novalidate>' + (inline ? "" : '<button class="gt-x" type="button" data-gt-close aria-label="Close">&times;</button>') +
-        '<p class="gt-eyebrow">Golden Ticket &middot; Live route room</p>' +
-        '<h2 id="gtH">Present your <em>ticket.</em></h2>' +
-        '<p class="gt-lede">Behind this door: the truck live on the map, every turn it takes, and photos from the street the hour they&rsquo;re shot. Open to the brands on the screens. No one else.</p>' +
-        '<label class="gt-field"><span class="gt-sr">Your ticket</span><input name="pw" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Track record required" required></label>' +
-        '<button class="gt-enter" type="submit">Enter</button>' +
-        '<p class="gt-small">Your ticket arrives with your booking.</p>' +
-        '<div class="gt-denied" role="alert"><b data-gt-dh>Not on the list. Yet.</b><p data-gt-dp></p>' +
-          '<div><button type="button" data-gt-book>Get my ticket</button><a href="' + SMS + '">Text (773) 708-1400</a></div></div>' +
-      '</form><div class="gt-admit" aria-hidden="true"><b>Admitted.</b></div></div>';
+    var ic = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>"; };
+    return '<div class="gs-box"><div class="gs-side"><p class="gs-name"><img src="' + ROOT + 'aotc_final.gif" alt="AOTC" width="60" height="38"><span><b>Golden Ticket</b><small>Live campaign tracking</small></span></p>' +
+      '<h3>Your campaign, live and measured.</h3><ul>' +
+      [['<path d="M12 21s7-6.600 7-11.500A7 7 0 0 0 5 9.500C5 14.400 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>', "Your truck on the map, turn by turn"], ['<path d="M4 20V4M4 20h16M8.500 16v-5M13 16V7.500M17.500 16v-3.500"/>', "Estimated impressions for each location"], ['<path d="M4 8h3.200l1.800-2.500h6L16.800 8H20v11H4z"/><circle cx="12" cy="13.200" r="3.300"/>', "Photos and video from the street"], ['<path d="M4 5h16v11H9.500L5 20v-4H4z"/>', "Messages with your operator"], ['<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>', "A timeline of the whole route"]].map(function (x) { return "<li>" + ic(x[0]) + x[1] + "</li>"; }).join("") + "</ul></div>" +
+      '<form class="gs-form" novalidate>' + (inline ? "" : '<button class="gs-x" type="button" data-gt-close aria-label="Close">&times;</button>') +
+        '<h2 id="gtH">Sign in to your campaign</h2><p>Enter the ticket code from your booking email.</p>' +
+        '<label>Ticket code<input name="pw" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>' +
+        '<button class="gs-go" type="submit">Sign in</button>' +
+        '<div class="gs-no" role="alert"><b data-gt-dh></b><p data-gt-dp></p></div>' +
+        '<p class="gs-help">No code yet? <button type="button" data-gt-book>Book a campaign</button> or <a href="' + SMS + '">text (773) 708-1400</a>.</p>' +
+        (inline ? '<p class="gs-help"><a href="./">Back to adsofthecentury.net</a></p>' : "") + "</form></div>";
   }
   var DENY = {
-    no: ["Not on the list. Yet.", "This room opens for brands on the screens. Put yours on them and the door opens for you."],
-    closed: ["This ticket has expired.", "Route views close 7 days after the run. Your photos are still with us: text us and we'll send them over."],
-    down: ["The room can't be reached.", "Check your connection and try again in a minute."]
+    no: ["That code didn't work.", "Check it against your booking email. If it still doesn't work, text us and we'll sort it out."],
+    closed: ["This campaign view has closed.", "Views stay open for 7 days after the route. Your photos are still with us: text us and we'll send them over."],
+    down: ["Can't connect right now.", "Check your connection and try again in a minute."]
   };
   function deny(form, why) {
     var d = DENY[why] || DENY.no;
     form.querySelector("[data-gt-dh]").textContent = d[0]; form.querySelector("[data-gt-dp]").textContent = d[1];
-    form.classList.remove("shake"); void form.offsetWidth; form.classList.add("denied", "shake");
+    form.classList.add("denied");
     var i = form.querySelector("input"); i.select();
   }
   function submit(form, onIn) {
-    var input = form.querySelector("input"), btn = form.querySelector(".gt-enter"), pw = input.value.trim();
+    var input = form.querySelector("input"), btn = form.querySelector(".gs-go"), pw = input.value.trim();
     if (!pw) { input.focus(); return; }
-    btn.disabled = true; form.classList.remove("denied");
+    btn.disabled = true; btn.textContent = "Signing in"; form.classList.remove("denied");
     fetch(API + "?a=login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pw: pw }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; }); })
       .then(function (j) {
-        btn.disabled = false;
+        btn.disabled = false; btn.textContent = "Sign in";
         if (j.status === 200 && j.token) {
-          input.value = ""; form.closest(".gt-box").classList.add("admitted");
+          input.value = "";
           setTimeout(function () {
             if (onIn) { onIn(j); return; }
             try { sessionStorage.setItem(HANDOFF, JSON.stringify(j)); } catch (e) {}
             location.href = ROOM;
-          }, 700);
+          }, 60);
           return;
         }
         deny(form, j.status === 403 && j.error === "closed" ? "closed" : j.status === 401 ? "no" : "down");
       })
-      .catch(function () { btn.disabled = false; deny(form, "down"); });
+      .catch(function () { btn.disabled = false; btn.textContent = "Sign in"; deny(form, "down"); });
   }
   function wire(root, onIn) {
-    var form = root.querySelector(".gt-form");
+    var form = root.querySelector(".gs-form");
     form.addEventListener("submit", function (e) { e.preventDefault(); submit(form, onIn); });
     root.querySelectorAll("canvas").forEach(function (c) { glimpse(c, 2); });
     paintPulse(root);
