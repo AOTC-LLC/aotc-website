@@ -972,7 +972,8 @@
   }
 
   /* ================= the client's email ================= */
-  function signature() { return ["Best regards,", "", v("fRep") || "The AOTC team", "OOH-Vantage Strategist", "AOTC, LLC · 49 Markets Nationwide", "Direct / Text: " + (window.AOTCPro && window.AOTCPro.phone ? window.AOTCPro.phone() : "(773) 708-1400") + " | adsofthecentury.net", "Real brands. Real streets."]; }
+  /* the rep's own signature, from their Settings */
+  function signature() { return (window.AOTCPro && window.AOTCPro.sign ? window.AOTCPro.sign(v("fRep")) : "Best regards,\n\n" + (v("fRep") || "The AOTC team") + "\nAOTC, LLC\nDirect / Text: (773) 708-1400 | adsofthecentury.net").split("\n"); }
   var SIG = [];
   function clientEmail(q) {
     SIG = signature();
@@ -989,7 +990,7 @@
       "</table>" +
       '<p style="margin:0 0 6px"><b>What&rsquo;s included</b></p><ul style="margin:0 0 16px;padding-left:20px">' + inc.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>" +
       "<p>Please feel free to forward this to anyone on your team who needs to see it, or print it for your records. When you&rsquo;re ready, reply with your artwork (or a few lines on what you want the screens to say) and our Design Studio will take it from there.</p>" +
-      "<p>" + SIG.map(function (l, i) { return i === 2 ? "<b>" + esc(l) + "</b>" : esc(l); }).join("<br>").replace("<br><br>", "</p><p>") + "</p></div>";
+      "<p>" + SIG.map(function (l) { return l && l === v("fRep") ? "<b>" + esc(l) + "</b>" : esc(l); }).join("<br>").replace(/(<br>){2,}/g, "</p><p>") + "</p></div>";
     var text = "Hi " + first + ",\n\nIt's our pleasure to be of assistance in making " + brand + " stand out. Thank you for your time today. Here's the overview we put together; we're confirming availability now and will follow up shortly.\n\n" +
       "AOTC - " + MODE[q.mode].toUpperCase() + " OVERVIEW\n" + rows.map(function (r) { return r[0] + ": " + r[1].replace(/\n/g, " / "); }).join("\n") +
       "\n\nWhat's included:\n" + inc.map(function (i) { return "- " + i; }).join("\n") +

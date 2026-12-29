@@ -355,7 +355,7 @@
   }
 
   /* ---------- the email ---------- */
-  function signature() { return "Best regards,\n\n" + state.rep.name + "\nOOH-Vantage Strategist\nAOTC, LLC · 49 Markets Nationwide\nDirect / Text: " + mine() + " | adsofthecentury.net\nReal brands. Real streets."; }
+  function signature() { return window.AOTCPro && window.AOTCPro.sign ? window.AOTCPro.sign() : "Best regards,\n\n" + state.rep.name + "\nAOTC, LLC\nDirect / Text: " + mine() + " | adsofthecentury.net"; }   // the rep's own, from Settings
   function buildMail(outcome) {
     var f = state.flow.form, n = first(f.name), co = f.company, r = first(state.rep.name), fu = state.flow.type === "followup", subj, txt;
     if (!fu && outcome === "voicemail") { subj = "Quick question for " + co; txt = "I just left you a voicemail. I’m " + r + " with AOTC, and I’d like a few minutes to see whether there’s room to add something effective to " + co + "’s upcoming marketing plans: your brand, out in the real world where your audience lives, works and gathers.\n\nWhen is a good time this week for a quick call?"; }
