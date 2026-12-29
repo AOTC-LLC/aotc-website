@@ -185,7 +185,7 @@
     if (v === "job") setTimeout(function () { map.invalidateSize(); }, 30);
     window.scrollTo(0, 0);
   }
-  function head(kicker, title) { $("rrKicker").textContent = kicker; $("rrTitle").textContent = title; document.title = title + " | AOTC Golden Ticket"; }
+  function head(kicker, title) { $("rrKicker").textContent = kicker; $("rrTitle").textContent = title; document.title = title === "Golden Ticket" ? "Golden Ticket | AOTC" : title + " | AOTC Golden Ticket"; }
   /* the sections: on a phone each is its own screen (the tabs at the bottom); on a computer they share one screen and the menu
      moves to the one that was picked */
   var SEC = { map: "secMap", num: "secNum", chat: "rrChatP", media: "secMedia", time: "secTime", codes: "rrOpc" }, wide = window.matchMedia("(min-width:1000px)"), spyOff = 0;
