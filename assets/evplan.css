@@ -1,0 +1,21 @@
+/* Events page: the dated billboard plan */
+.evp{margin-top:28px;border:1px solid rgba(255,255,255,.14);border-radius:4px;background:#101216}
+.evp-f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 18px;padding:24px;border-bottom:1px solid rgba(255,255,255,.14)}
+.evp:not(.js) .evp-f{display:none}
+.evp-f label{display:block;min-width:0;color:#dcdee3;font:600 15px/1.3 var(--fb)}
+.evp-f input,.evp-f select{display:block;box-sizing:border-box;width:100%;height:50px;margin-top:8px;padding:0 12px;border:1px solid #59606d;border-radius:4px;background:#fff;color:#0e1013;font:600 16px/1.2 var(--fb)}
+.evp ol{margin:0;padding:6px 24px 10px;list-style:none}
+.evp li{display:grid;grid-template-columns:216px minmax(0,1fr);gap:22px;align-items:center;padding:16px 0}
+.evp li+li{border-top:1px solid rgba(255,255,255,.12)}
+.evp-s{container-type:inline-size;aspect-ratio:1920/1029;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;overflow:hidden;border:4px solid #23262d;border-radius:3px;background:#000;color:#fff;text-align:center}
+.evp-s small{padding:0 5cqw;color:#ff5a66;font:700 7cqw/1.2 var(--fb);overflow-wrap:anywhere}
+.evp-s b{padding:1cqw 4cqw 0;font:700 italic 15cqw/1.08 var(--head)}
+.evp-t time{display:block;color:#ff7f88;font:600 15px/1.4 var(--fb)}
+.evp-t h3{margin:3px 0 0;color:#fff;font:700 20px/1.25 var(--fb)}
+.evp-t p{max-width:62ch;margin:5px 0 0;color:#d3d6dc;font:400 16px/1.5 var(--fb)}
+.evp-b{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;padding:18px 24px 22px;border-top:1px solid rgba(255,255,255,.14)}
+.evp-b p{flex:1 1 320px;margin:0;color:#d3d6dc;font:400 16px/1.5 var(--fb)}
+#event-plan a:not(.pc-btn){color:#ff7f88;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:900px){.evp-f{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.evp-f{padding:20px 16px}.evp ol{padding:2px 16px 6px}.evp li{grid-template-columns:136px minmax(0,1fr);gap:0 14px;align-items:start}.evp-s{grid-row:1/3}.evp-t{display:contents}.evp-t h3{font-size:19px}.evp-t p{grid-column:1/-1;margin-top:10px}.evp-f label:last-child{grid-column:1/-1}.evp-b{padding:18px 16px 20px}.evp-f label:first-child{grid-column:1/-1}.evp-s{border-width:3px}}
+@media(max-width:350px){.evp-f{grid-template-columns:1fr}.evp li{grid-template-columns:104px minmax(0,1fr);gap:0 12px}.evp-t h3{font-size:18px}}
