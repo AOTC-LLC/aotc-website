@@ -43,7 +43,7 @@
       Array.prototype.forEach.call(btns, function (b) { b.setAttribute("aria-pressed", on.indexOf(b.getAttribute("data-st")) > -1); });
       Array.prototype.forEach.call(sets, function (b) { var l = b.getAttribute("data-set").split("|"); b.setAttribute("aria-pressed", l.length === on.length && l.every(function (n) { return on.indexOf(n) > -1; })); });
       root.classList.toggle("has", !!on.length); sum.textContent = on.length ? num(t) : "0"; clear.hidden = !on.length;
-      say.textContent = !on.length ? "Tap the streets you want, on the map or in the list." : on.join(", ") + ". Vehicles counted on an average day at each street's busiest point. A car that uses two of them counts twice.";
+      say.textContent = !on.length ? "Tap the streets you want, on the map or in the list." : on.join(", ") + ". Vehicles counted on an average " + (root.getAttribute("data-day") || "day") + " at each street's busiest point. A car that uses two of them counts twice.";
       cta.setAttribute("data-book", on.length ? city + " route: " + on.join(", ") : "Mobile billboards in " + city); if (D) draw();
     }
     function flip(n) { var i = on.indexOf(n); if (i < 0) on.push(n); else on.splice(i, 1); sync(); }
@@ -53,13 +53,13 @@
 
     function at(e) {
       var r = cv.getBoundingClientRect(), s = D.w / r.width, px = (e.clientX - r.left) * s, py = (e.clientY - r.top) * s, best = null, bd = (e.pointerType === "touch" ? 20 : 11) * s;
-      D.s.forEach(function (st) { st.p.forEach(function (q) { var p = q[1]; for (var i = 2; i < p.length; i += 2) { var ax = p[i - 2], ay = p[i - 1], dx = p[i] - ax, dy = p[i + 1] - ay, u = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / ((dx * dx + dy * dy) || 1))), d = Math.hypot(px - ax - dx * u, py - ay - dy * u) + (st.h ? 4 * s : 0); if (d < bd) { bd = d; best = { s: st, a: q[0] }; } } }); });
+      D.s.forEach(function (st) { st.p.forEach(function (q) { var p = q[1]; for (var i = 2; i < p.length; i += 2) { var ax = p[i - 2], ay = p[i - 1], dx = p[i] - ax, dy = p[i + 1] - ay, u = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / ((dx * dx + dy * dy) || 1))), d = Math.hypot(px - ax - dx * u, py - ay - dy * u) + (st.h ? 4 * s : 0); if (d < bd) { bd = d; best = { s: st, a: q[0], g: q[2] }; } } }); });
       return best;
     }
     cv.addEventListener("pointermove", function (e) { if (!D || e.pointerType === "touch") return; var b = at(e); hot = b && b.s; cv.style.cursor = b && !b.s.h ? "pointer" : "default"; if (still) paint(); show(b, e); });
     cv.addEventListener("pointerleave", function () { hot = null; tip.hidden = true; if (still) paint(); });
     cv.addEventListener("click", function (e) { if (!D) return; var b = at(e); if (!b) return; if (!b.s.h) flip(b.s.n); show(b, e); });
-    function show(b, e) { if (!b) { tip.hidden = true; return; } var r = box.getBoundingClientRect(); tip.innerHTML = "<b></b><span></span>"; tip.firstChild.textContent = b.s.n; tip.lastChild.textContent = b.a ? num(b.a) + " vehicles a day " + (D.at || "here") : "No count on this block"; tip.hidden = false; var w = tip.offsetWidth; tip.style.left = Math.max(6, Math.min(r.width - w - 6, e.clientX - r.left - w / 2)) + "px"; tip.style.top = Math.max(6, e.clientY - r.top - tip.offsetHeight - 16) + "px"; }
+    function show(b, e) { if (!b) { tip.hidden = true; return; } var r = box.getBoundingClientRect(); tip.innerHTML = "<b></b><span></span>"; tip.firstChild.textContent = b.s.n; tip.lastChild.textContent = b.g ? "Nearest recent count: " + num(b.a) + " a day" : b.a ? num(b.a) + " vehicles " + (!b.s.h && D.day || "a day " + (!b.s.h && D.at || "here")) : "No count on this block"; tip.hidden = false; var w = tip.offsetWidth; tip.style.left = Math.max(6, Math.min(r.width - w - 6, e.clientX - r.left - w / 2)) + "px"; tip.style.top = Math.max(6, e.clientY - r.top - tip.offsetHeight - 16) + "px"; }
 
     function load() { if (D) return; fetch("assets/streets/" + root.getAttribute("data-streets") + ".json").then(function (r) { return r.json(); }).then(function (j) { D = j; box.style.aspectRatio = j.w + "/" + j.h; root.classList.add("live"); fill(); size(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw); requestAnimationFrame(tick); }); }
     if ("IntersectionObserver" in window) { new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) load(); }, { rootMargin: "600px" }).observe(box); new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; }).observe(box); } else { seen = true; load(); }
