@@ -1,6 +1,6 @@
 /* Where the trackers in AOTC's sales emails report to: the "AOTC Sales CRM" Google script (the same address as AOTC_BOX_URL in
    assets/crm-config.js). Empty until that script is deployed: the pages below then still answer, and count nothing. */
-const BOX = "";
+const BOX = "https://script.google.com/macros/s/AKfycbxJRcnDHpxZQ02gRyGumY9NjoxthfE4dc7FGp6qZVd_d_HGueEzOpAigUPGyVWdmQpM/exec";
 const ID = /^[a-f0-9]{24}$/;
 
 /* passes the news on and waits at most `ms` for it: an email never hangs on it */
