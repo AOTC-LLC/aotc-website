@@ -131,44 +131,76 @@
   function live() { return D.contacts.filter(function (c) { return !c.gone && (!V.rep || c.ownerId === V.rep); }); }
   function mineOf(l) { return l.filter(function (r) { return !r.gone && (!V.rep || r.ownerId === V.rep); }); }
 
-  /* ================= the frame: menu, search, bell ================= */
+  /* ================= the app: one menu around every screen, the quote builder included ================= */
   var MENU = X.menu = [["today", "Today", 0], ["contacts", "Contacts", 0], ["companies", "Companies", 0], ["deals", "Deals", 1], ["quote", "Quote builder", 0], ["emails", "Emails", 1], ["sequences", "Sequences", 1], ["tasks", "Tasks", 1], ["reports", "Reports", 0]];
   var MORE = X.more = [["meetings", "Meetings", 1, "meet", "Booked, held and missed, and your booking page"], ["templates", "Library", 1, "note", "Emails, snippets, texts, playbooks and tracked links"], ["rules", "Automations", 1, "seq", "When this happens, do that by itself"], ["care", "Client care", 1, "reply", "Issues, ratings and who’s ready to rebook"], ["tidy", "Clean up", 1, "task", "Duplicates and removed records"], ["settings", "Settings", 1, "bell", "Your number, alerts, signature and booking page"]];
+  var GROUPS = [["Sell", ["today", "contacts", "companies", "deals", "quote"]], ["Outreach", ["tasks", "emails", "sequences", "meetings", "templates"]], ["Manage", ["reports", "rules", "care", "tidy", "help"]]];
+  var LINE = { today: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z", contacts: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6", companies: "M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M2.5 21h19M7.5 8h3M7.5 12h3M7.5 16h3M17 13h.5M17 17h.5", deals: "M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v6h-4z", quote: "M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v5h5M9 13h6M9 17h4", emails: "M3.5 6h17v12h-17zM4 6.5l8 6.5 8-6.5", sequences: "M5 5h9a4 4 0 0 1 0 8h-4a4 4 0 0 0 0 8h9M16.5 18.5L19 21l-2.5 2.5M3 5h.01", tasks: "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 12l3 3 5-6", meetings: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4", templates: "M5 4h5a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H5zM19 4h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5z", reports: "M4 20V4M4 20h16M8.5 16v-4M13 16V8M17.5 16v-6", rules: "M13 3L5 13.5h6L10 21l8-10.5h-6z", care: "M12 20s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z", tidy: "M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5", help: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 16.5h.01", settings: "M4 7h9M17 7h3M4 17h3M11 17h9M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z", calllog: "M9 5h11M9 12h11M9 19h11M4.5 5h.01M4.5 12h.01M4.5 19h.01", vendornet: "M12 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM5.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM18.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM12 8v4M12 12l-5 4M12 12l5 4", golden: "M3.5 8a1 1 0 0 1 1-1h15a1 1 0 0 1 1 1v2a2 2 0 0 0 0 4v2a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-2a2 2 0 0 0 0-4zM14.5 7v10", receipts: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6", more: "M4 6h16M4 12h16M4 18h16", out: "M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5M10 8l-4 4 4 4M6 12h9", bell: "M6 17V11a6 6 0 1 1 12 0v6l1.5 2h-15zM10 21h4", find: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20", plus: "M12 5v14M5 12h14", call: "M5 4h4l1.5 4.5L8 10.5a12 12 0 0 0 5.5 5.5l2-2.5L20 15v4a1 1 0 0 1-1 1A15.5 15.5 0 0 1 4 5a1 1 0 0 1 1-1z" };
+  function li(k) { return '<svg class="li" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (LINE[k] || LINE.more) + '"/></svg>'; }
   function menuOn(m) { return (ON || !m[2]) && (m[0] === "quote" || X.views[m[0]] || own(m[0])); }
   function own(k) { return { today: 1, contacts: 1, deals: 1, emails: 1, sequences: 1, templates: 1, tasks: 1, reports: 1, settings: 1 }[k]; }
-  function here(k) { return V.name === k || (k === "contacts" && V.name === "contact") || (k === "companies" && V.name === "company"); }
+  function here(k) { return V.name === k || (k === "contacts" && V.name === "contact") || (k === "companies" && V.name === "company") || (V.name === "tool" && k === "tool:" + V.id); }
+  function menuItem(k) { return MENU.concat(MORE).filter(function (m) { return m[0] === k; })[0]; }
+  /* the four screens that need the email server show in the menu from day one: until it's connected they say how to switch it on */
+  function shows(k) { var m = menuItem(k); return !!m && (menuOn(m) || (!ON && MENU.indexOf(m) >= 0)); }
+  function nav(k, label, extra) {
+    var t = k.indexOf("tool:") === 0 ? k.slice(5) : "", m = t ? null : menuItem(k), on = here(k);
+    return '<button type="button" data-go="' + (t ? "tool" : k) + '"' + (t ? ' data-id="' + t + '"' : "") + (on ? ' class="on" aria-current="page"' : "") + ">" + li(t || k) + "<span>" + (label || (k === "today" && K.state.admin ? "Team today" : m[1])) + "</span>" + (extra || "") + "</button>";
+  }
+  function badges(k) {
+    if (k === "today") { var w = queue().filter(function (r) { return r.n.p <= 4; }).length; return w ? "<em>" + w + "</em>" : ""; }
+    if (k === "quote") return window.AOTCConsole.dirty() ? '<i class="ap-dot" title="A quote is in progress"></i>' : "";
+    return !ON && menuItem(k) && menuItem(k)[2] ? '<i class="ap-off">Set up</i>' : "";
+  }
+  function groups() {
+    return GROUPS.map(function (g) { var l = g[1].filter(shows); return l.length ? "<h2>" + g[0] + "</h2>" + l.map(function (k) { return nav(k, "", badges(k)); }).join("") : ""; }).join("") + (K.tools().length ? "<h2>AOTC tools</h2>" + K.tools().map(function (t) { return nav("tool:" + t[0], t[1]); }).join("") : "");
+  }
+  function foot() {
+    var a = K.state.admin, n = a ? "AOTC Admin" : K.state.rep ? K.state.rep.name : ""; return (ON ? nav("settings") : "") + '<div class="ap-me"><b aria-hidden="true">' + esc(n.split(/\s+/).map(function (w) { return w.charAt(0); }).join("").slice(0, 2)) + "</b><span>" + esc(n) + "<small>" + (a ? "All accounts" : "OOH-Vantage Strategist") + (K.DEMO ? ", demo" : "") + '</small></span><button type="button" data-p="signout" aria-label="Sign out" title="Sign out">' + li("out") + "</button></div>";
+  }
+  function logo() { return '<a class="ap-logo" href="' + K.ROOT + 'index.html" aria-label="Back to the AOTC website" title="Back to the AOTC website"><img src="' + K.ROOT + 'aotc_final.gif" alt="AOTC" width="38" height="38"><span><b>AOTC</b><small>Sales console</small></span></a>'; }
   function frame() {
-    var h = $("#proNav"); if (!h) return; body.classList.add("has-pn");
-    var waiting = queue().filter(function (r) { return r.n.p <= 4; }).length, busy = window.AOTCConsole.dirty(), more = MORE.filter(menuOn);
-    h.innerHTML = '<div class="pn-tabs" role="navigation" aria-label="Sales console">' + MENU.filter(menuOn).map(function (m) { return '<button type="button" data-go="' + m[0] + '"' + (here(m[0]) ? ' class="on" aria-current="page"' : "") + ">" + (m[0] === "today" && K.state.admin ? "Team today" : m[1]) + (m[0] === "today" && waiting ? "<em>" + waiting + "</em>" : "") + (m[0] === "quote" && busy ? '<i class="pn-dot" title="A quote is in progress"></i>' : "") + "</button>"; }).join("") + "</div>" + (more.length ? '<button type="button" class="pn-more' + (more.some(function (m) { return here(m[0]); }) ? " on" : "") + '" data-p="menu" aria-haspopup="true">More</button>' : "") +
-      '<div class="pn-r"><div class="pn-find"><input type="search" id="pFind" placeholder="Find anything" aria-label="Find a person, company or deal, or something to do" autocomplete="off"><div class="pn-hits" id="pHits" hidden></div></div>' +
-      (ON ? '<button type="button" class="pn-bell' + (unread ? " new" : "") + '" data-p="bell" aria-label="Alerts' + (unread ? ": " + unread + " new" : "") + '">' + ic("bell") + (unread ? "<em>" + unread + "</em>" : "") + '</button><button type="button" class="crm-btn sm" data-p="add">+ Add</button>' : "") + '<button type="button" class="crm-btn sm p" data-p="addcall">' + ic("call") + "Call</button></div>";
-    var b = $("#proBar"); if (b) b.innerHTML = [["today", "Today", "task"], ["contacts", "Contacts", "note"], ["+", "Call or add", ""], ["quote", "Quote", "deal"], ON ? ["more", "More", "seq"] : ["reports", "Reports", "eye"]].map(function (m) { return m[0] === "+" ? '<button type="button" class="plus" data-p="add" aria-label="' + m[1] + '"><b>+</b></button>' : '<button type="button" ' + (m[0] === "more" ? 'data-p="more"' : 'data-go="' + m[0] + '"') + (V.name === m[0] ? ' class="on"' : "") + ">" + ic(m[2]) + m[1] + "</button>"; }).join("");
-    fit();
+    if (!K.state.token || !$("#proView")) return; var a = $("#app");
+    if (!a) {   // built once: the menu and the bar on top stay put while the screens change
+      a = doc.createElement("div"); a.id = "app"; body.insertBefore(a, body.firstChild); body.classList.add("app");
+      a.innerHTML = '<div class="ap-side">' + logo() + '<nav id="apNav" aria-label="Sales console"></nav><div id="apFoot"></div></div>' +
+        '<header class="ap-top">' + logo() + '<div class="pn-find">' + li("find") + '<input type="search" id="pFind" placeholder="Search" aria-label="Find a person, company or deal, or something to do" autocomplete="off"><div class="pn-hits" id="pHits" hidden></div></div><div class="ap-acts" id="apActs"></div></header>' +
+        '<nav class="ap-bot" id="proBar" aria-label="Sales console"></nav><div class="ap-more" id="apMore" hidden></div>';
+    }
+    set("#apNav", groups()); var cur = $("#apNav .on"); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest" }); set("#apFoot", foot());
+    set("#apActs", (ON ? '<button type="button" class="ap-ib' + (unread ? " new" : "") + '" data-p="bell" aria-label="Alerts' + (unread ? ": " + unread + " new" : "") + '">' + li("bell") + (unread ? "<em>" + unread + "</em>" : "") + "</button>" : "") + '<button type="button" class="crm-btn sm ap-add" data-p="add" aria-label="Add">' + li("plus") + '<span>Add</span></button><button type="button" class="crm-btn sm p ap-call" data-p="addcall" aria-label="Start a call">' + li("call") + "<span>Call</span></button>");
+    var tabs = ["today", "contacts", "companies", "quote"], rest = !tabs.some(here);
+    set("#proBar", tabs.map(function (k) { return nav(k, { today: "Today", quote: "Quote" }[k] || "", k === "today" || k === "quote" ? badges(k) : ""); }).join("") + '<button type="button" data-p="more"' + (rest ? ' class="on"' : "") + ' aria-haspopup="true">' + li("more") + "<span>More</span></button>");
   }
-  /* tabs that don't fit the screen move into More, so nothing is ever cut off */
-  function fit() { var r = $(".pn-tabs"), m = $(".pn-more"); if (r && innerWidth <= 760) { var on = $(".on", r); if (on) r.scrollLeft = on.offsetLeft - 60; return; } if (!r || !m) return; var l = $$("button", r), i = l.length; l.forEach(function (x) { x.hidden = false; }); while (r.scrollWidth > r.clientWidth + 1 && --i > 1) if (!l[i].classList.contains("on") && l[i].getAttribute("data-go") !== "quote") l[i].hidden = true; }
-  addEventListener("resize", fit);
-  function menuBox() {
-    var o = $("#pMenu"); if (o) { o.remove(); return; } var hid = $$(".pn-tabs button").filter(function (x) { return x.hidden; }).map(function (x) { return x.getAttribute("data-go"); }), l = MENU.filter(function (m) { return hid.indexOf(m[0]) >= 0; }).map(function (m) { return [m[0], m[1], 0, { companies: "note", deals: "deal", emails: "mail", sequences: "seq", tasks: "task", reports: "eye" }[m[0]], ""]; }).concat(MORE.filter(menuOn));
-    var d = doc.createElement("div"); d.id = "pMenu"; d.className = "pmenu"; d.innerHTML = l.map(function (m) { return '<button type="button" data-go="' + m[0] + '"' + (here(m[0]) ? ' class="on"' : "") + '><span class="qi">' + ic(m[3]) + "</span><span><b>" + m[1] + "</b>" + (m[4] ? "<small>" + m[4] + "</small>" : "") + "</span></button>"; }).join(""); var b = $(".pn-more"); d.style.left = Math.max(8, Math.min(b.offsetLeft, $("#proNav").clientWidth - 380)) + "px"; $("#proNav").appendChild(d);
+  function set(s, h) { var e = $(s); if (e && e._h !== h) { e._h = h; e.innerHTML = h; } }
+  function moreBox() { var m = $("#apMore"); if (!m) return; if (!m.hidden) { m.hidden = true; return; } closeRep(); m.innerHTML = '<div class="ap-mh"><b>Menu</b><button type="button" data-p="more" aria-label="Close the menu">&times;</button></div><nav aria-label="All screens">' + groups() + "</nav>" + foot(); m.hidden = false; }
+  function offView(k) {
+    var T = { deals: ["Deals", "Every open deal on one board, from first contact to booked, with a forecast by month."], emails: ["Emails", "Write, schedule and send from here, see every past email the team has sent, and get an alert when one is opened."], sequences: ["Sequences", "Build a series of emails and calls, start it for one lead or a whole list, and it stops by itself when they answer."], tasks: ["Tasks", "Follow-ups for each rep, including the ones the console creates when an email gets no answer."] }[k];
+    return head(T[0], T[1]) + '<section class="crm-card ap-setup"><h2>' + (K.state.admin ? "One step left to switch this on" : "Opens as soon as leadership finishes one step") + '</h2><p class="crm-sub">' + (K.state.admin ? "Shared contacts, emails, sequences and follow-ups run from AOTC’s own Google account, so the data stays with AOTC. Open the setup page Claude made, “Turn on the console’s email”, paste the code once in Google, and send Claude the link that ends in /exec. Claude loads every HubSpot contact, company and past email after that." : "Emails, sequences, deals and follow-ups run from AOTC’s own Google account. Calls, contacts and quotes work now.") + "</p></section>";
   }
+  /* every screen has its own address, so Back and Forward work and a refresh stays where it was */
+  var NAMES = ["today", "contacts", "contact", "companies", "company", "deals", "quote", "emails", "sequences", "tasks", "reports", "meetings", "templates", "rules", "care", "tidy", "settings", "help", "tool"], first1 = true;
+  function hashOf() { return "#" + V.name + (V.id ? "/" + encodeURIComponent(V.id) : ""); }
+  function readHash() { var m = /^#([a-z]+)(?:\/(.+))?$/.exec(location.hash); if (!m || NAMES.indexOf(m[1]) < 0) return null; try { return [m[1], m[2] ? decodeURIComponent(m[2]) : ""]; } catch (e) { return [m[1], ""]; } }
+  function stamp() { var h = hashOf(); if (location.hash !== h) try { history[first1 || !location.hash ? "replaceState" : "pushState"](null, "", location.pathname + location.search + h); } catch (e) {} first1 = false; var m = V.name === "tool" ? K.tools().filter(function (t) { return t[0] === V.id; })[0] : menuItem(V.name === "contact" ? "contacts" : V.name === "company" ? "companies" : V.name); doc.title = (m ? m[1] + " | " : "") + "AOTC Sales console"; }
+  window.addEventListener("popstate", function () { if (!K.state.token || !$("#proView")) return; var h = readHash() || ["today", ""]; if (K.modalOpen()) K.closeModal(); if (h[0] !== V.name || h[1] !== V.id) go(h[0], h[1]); });
   function go(name, id) {
     closeRep(); var was = body.getAttribute("data-view") === "console"; if (was && name !== "quote") QY = window.scrollY; V.name = name; V.id = id || ""; V.sel = {}; V.more = 0; try { sessionStorage.setItem("aotc_crm_tab", id ? name + ":" + id : name); } catch (e) {}
     if (name === "quote") { if (window.AOTCCall) window.AOTCCall.entering(); if (!was) { K.setView("console"); window.scrollTo(0, window.AOTCConsole.dirty() ? QY : 0); } else paintAll(); return; }
     if (was) K.setView(K.state.admin ? "admin" : "home"); else { paintAll(); window.scrollTo(0, 0); }
   }
   var QY = 0;
-  window.addEventListener("aotc:view", function (e) { if (K.EMBED || e.detail === "signin") return; if (e.detail === "console") V.name = "quote"; else if (V.name === "quote") V.name = "today"; paintAll(); });
-  function closeRep() { var h = $("#pHits"); if (h) h.hidden = true; ["#pBellBox", "#pMenu"].forEach(function (i) { var b = $(i); if (b) b.remove(); }); }
+  window.addEventListener("aotc:view", function (e) { if (e.detail === "signin") return; if (e.detail === "console") { V.name = "quote"; V.id = ""; } else if (V.name === "quote") V.name = "today"; paintAll(); });
+  function closeRep() { var h = $("#pHits"); if (h) h.hidden = true; var m = $("#apMore"); if (m) m.hidden = true; var b = $("#pBellBox"); if (b) b.remove(); }
   function paintAll() {
-    var v = $("#proView"), t = $("#crmToday"); if (!v) return; frame();
-    var tod = V.name === "today", at = $("#admTools"); if (at) at.hidden = !tod; if (t) t.hidden = !tod || !!K.state.admin; var top = $("#proToday"); if (top) top.innerHTML = tod && !K.state.admin ? todayTop() : "";
-    var F = { today: K.state.admin ? teamToday : null, contacts: contactsView, contact: contactView, deals: dealsView, emails: emailsView, sequences: seqView, templates: tplView, tasks: tasksView, reports: reportsView, settings: settingsView }; F = X.views[V.name] || F[V.name];
+    var v = $("#proView"), t = $("#crmToday"); if (!v) return; frame(); stamp(); body.setAttribute("data-screen", V.name);
+    var tod = V.name === "today", at = $("#admTools"); if (at) { at.hidden = V.name !== "tool"; if (V.name === "tool") K.tool(V.id); } if (t) t.hidden = !tod || !!K.state.admin; var top = $("#proToday"); if (top) { top.innerHTML = tod && !K.state.admin ? todayTop() : ""; $("#proBrief").innerHTML = tod && (K.state.home || loaded) ? brief() : ""; }
+    var F = { today: K.state.admin ? teamToday : null, contacts: contactsView, contact: contactView, deals: dealsView, emails: emailsView, sequences: seqView, templates: tplView, tasks: tasksView, reports: reportsView, settings: settingsView }; F = X.views[V.name] || F[V.name]; var mi = menuItem(V.name); if (!ON && mi && mi[2]) F = MENU.indexOf(mi) >= 0 ? offView : null;
     var keep = doc.activeElement && doc.activeElement.id === "pQ" ? doc.activeElement.selectionStart : null;
-    v.innerHTML = F ? (ON && !loaded ? '<p class="crm-sub pwait">Loading your CRM&hellip;</p>' : F(V.id)) : ""; X.after.forEach(function (f) { f(V.name); });
+    v.innerHTML = F ? (ON && !loaded ? '<p class="crm-sub pwait">Loading&hellip;</p>' : F === offView ? offView(V.name) : F(V.id)) : ""; X.after.forEach(function (f) { f(V.name); });
     if (keep != null) { var q = $("#pQ"); if (q) { q.focus(); q.setSelectionRange(keep, keep); } }
   }
+
   /* new opens, clicks and replies while the console is on screen */
   var timer = null;
   function watch() {
@@ -211,7 +243,7 @@
   }
   function todayTop() {
     if (!K.state.home && !loaded) return ""; var q = queue(), lim = V.all ? 60 : 6;
-    return '<section class="crm-card pbrief"><div>' + brief() + "</div></section>" + glance() + '<section class="crm-card"><div class="ph2"><h2>Do this next</h2>' + (q.filter(function (r) { return r.n.p <= 5 && r.c && r.c.phone; }).length > 1 ? btn("dial", "Call down the list", "", "call") : "") + "</div>" +
+    return glance() + '<section class="crm-card"><div class="ph2"><h2>Do this next</h2>' + (q.filter(function (r) { return r.n.p <= 5 && r.c && r.c.phone; }).length > 1 ? btn("dial", "Call down the list", "", "call") : "") + "</div>" +
       (q.length ? '<ol class="pq">' + q.slice(0, lim).map(qrow).join("") + "</ol>" + (q.length > lim ? '<p class="crm-fine">' + btn("allq", "Show all " + q.length) + "</p>" : "") : '<p class="crm-sub">Nothing is waiting on you. Press <b>Start a call</b> to reach someone new.</p>') + "</section>" + plus(X.today);
   }
   function teamToday() {
@@ -235,7 +267,7 @@
       chips([["all", "All", n("all")], ["due", "Due now", n("due")], ["hot", "Hot", n("hot")]].concat(ON ? [["reply", "Replied", n("reply")], ["opened", "Opened, no reply", n("opened")]] : []).concat([["quiet", "Quiet 14 days", n("quiet")], ["trying", STAGE.trying, n("trying")], ["talking", STAGE.talking, n("talking")], ["quoted", STAGE.quoted, n("quoted")], ["client", "Clients", n("client")], ["nurture", STAGE.nurture, n("nurture")]]), V.chip, "chip") + plus(X.cbar) +
       (sel ? '<div class="psel"><b>' + sel + " selected</b>" + btn("enrollsel", "Start a sequence", "p", "seq") + btn("stagesel", "Change stage") + plus(X.select) + btn("clearsel", "Clear") + "</div>" : "") +
       (l.length ? '<div class="ptw crm-card"><table class="ptab pc"><thead><tr>' + (ON ? '<th class="ck"><input type="checkbox" data-all aria-label="Select everyone shown"></th>' : "") + "<th>Name</th><th>Score</th><th>Stage</th><th>Last activity</th><th>Next step</th><th></th></tr></thead><tbody>" + l.slice(0, lim).map(function (c) {
-        var x = IX[c.id], n2 = x.next; return '<tr data-go="contact" data-id="' + esc(c.id) + '">' + (ON ? '<td class="ck"><input type="checkbox" data-sel="' + esc(c.id) + '"' + (V.sel[c.id] ? " checked" : "") + ' aria-label="Select ' + esc(nm(c)) + '"></td>' : "") + '<td class="who"><button type="button" class="plink" data-go="contact" data-id="' + esc(c.id) + '">' + esc(nm(c)) + "</button><small>" + esc(c.name ? c.company : c.email) + (K.state.admin ? " · " + esc(c.owner) : "") + '</small></td><td data-l="Score">' + heat(x) + '</td><td data-l="Stage"><span class="pst s-' + c.stage + '">' + STAGE[c.stage] + "</span>" + (x.active ? '<small class="pseq">In a sequence</small>' : "") + '</td><td data-l="Last activity">' + lastLine(x) + '</td><td data-l="Next step">' + (n2 ? "<b>" + n2.t + "</b><small>" + n2.w + "</small>" : '<span class="mut">Nothing due</span>') + '</td><td class="act">' + btn("call:" + c.id, "Call", "", "call") + (ON && c.email && !c.unsub ? btn("mail:" + c.id, "Email", "", "mail") : "") + "</td></tr>"; }).join("") + "</tbody></table></div>" + (l.length > lim ? btn("morec", "Show more (" + (l.length - lim) + ")") : "")
+        var x = IX[c.id], n2 = x.next; return '<tr data-go="contact" data-id="' + esc(c.id) + '">' + (ON ? '<td class="ck"><input type="checkbox" data-sel="' + esc(c.id) + '"' + (V.sel[c.id] ? " checked" : "") + ' aria-label="Select ' + esc(nm(c)) + '"></td>' : "") + '<td class="who"><button type="button" class="plink" data-go="contact" data-id="' + esc(c.id) + '">' + esc(nm(c)) + "</button><small>" + esc(c.name ? c.company : c.email) + (K.state.admin ? " · " + esc(c.owner) : "") + '</small></td><td class="ph0" data-l="Score">' + heat(x) + '</td><td class="ph0" data-l="Stage"><span class="pst s-' + c.stage + '">' + STAGE[c.stage] + "</span>" + (x.active ? '<small class="pseq">In a sequence</small>' : "") + '</td><td class="ph0" data-l="Last activity">' + lastLine(x) + '</td><td class="ln" data-l="Next step">' + (n2 ? "<b>" + n2.t + "</b><small>" + n2.w + "</small>" : '<span class="mut">Nothing due</span>') + '</td><td class="act">' + btn("call:" + c.id, "Call", "", "call") + (ON && c.email && !c.unsub ? btn("mail:" + c.id, "Email", "", "mail") : "") + "</td></tr>"; }).join("") + "</tbody></table></div>" + (l.length > lim ? btn("morec", "Show more (" + (l.length - lim) + ")") : "")
         : '<section class="crm-card"><p class="crm-sub">' + (live().length ? "Nobody matches. Try another word or press All." : "No contacts yet. Log a call" + (ON ? ", add someone, or import a list" : "") + " to start.") + "</p></section>");
   }
   function lastLine(x) { var a = [["Called", x.lastCall], ["Emailed", x.lastSent], ["Opened", x.lastOpen], ["Replied", x.lastReply]].sort(function (p, q) { return q[1] - p[1]; })[0]; return a[1] ? a[0] + " " + ago(a[1]) : '<span class="mut">None yet</span>'; }
@@ -401,9 +433,9 @@
   var DIAL = null;
   function act(a, id, t) {
     var c = by(D.contacts, id), v = function (i) { var e = $("#" + i); return e ? e.value : ""; };
-    if (X.acts[a]) { closePop(); X.acts[a](id, t, c); return; }
+    if (X.acts[a]) {  X.acts[a](id, t, c); return; }
     switch (a) {
-      case "menu": menuBox(); return;
+     
       case "call": K.callContact(c, c && IX[c.id] ? IX[c.id].pro : null); return;
       case "mail": compose(id); return;
       case "answer": var x = IX[id], le = x.sent.slice().sort(function (p, q) { return q.sentAt - p.sentAt; }), re = le.filter(function (e) { return e.repliedAt; })[0] || le[0]; compose(id, { subject: re ? "Re: " + re.subject.replace(/^Re:\s*/i, "") : "", replyTo: re ? re.id : "" }); return;
@@ -458,12 +490,11 @@
       case "bell": bell(); return;
       case "add": var A = [["addcall", "Start a call", "call"], ["callin", "Someone called us", "reply"]].concat(K.state.rep ? [["logpast", "Log a past call", "task"]] : [], [["goquote", "Build a quote", "deal"]], ON ? [["newc", "New contact", "note"], ["mail:", "Email", "mail"], ["task:", "Task", "task"], ["newd", "Deal", "deal"], ["enrollq:", "Start a sequence", "seq"]] : []); K.openModal('<h2>What would you like to add?</h2><div class="padd">' + A.map(function (m) { return '<button type="button" data-p="' + m[0] + '">' + ic(m[2]) + "<b>" + m[1] + "</b></button>"; }).join("") + "</div>"); return;
       case "addcall": window.AOTCCall.open(null, null); return; case "callin": window.AOTCCall.incoming(); return; case "logpast": K.logCall(); return; case "goquote": K.closeModal(); go("quote"); return;
-      case "more": K.openModal('<h2>More</h2><div class="padd">' + [["companies", "Companies", 0, "note"], ["deals", "Deals", 0, "deal"], ["emails", "Emails", 0, "mail"], ["sequences", "Sequences", 0, "seq"], ["tasks", "Tasks", 0, "task"], ["reports", "Reports", 0, "eye"]].concat(MORE).filter(menuOn).map(function (m) { return [m[0], m[1], m[3]]; }).map(function (m) { return '<button type="button" data-go="' + m[0] + '">' + ic(m[2]) + "<b>" + m[1] + "</b></button>"; }).join("") + "</div>"); return;
+      case "more": moreBox(); return; case "signout": K.signOut(); return;
       case "dial": DIAL = queue().filter(function (r) { return r.c && r.c.phone && r.n.p <= 5; }).map(function (r) { return r.c.id; }); nextDial(); return;
       case "dialskip": nextDial(); return;
     }
   }
-  function closePop() { var m = $("#pMenu"); if (m) m.remove(); }
   function sure(t, fn) { if (t.dataset.sure) { fn(); return; } t.dataset.sure = "1"; t.textContent = "Press again to remove"; setTimeout(function () { if (t.isConnected) { delete t.dataset.sure; t.textContent = "Remove"; } }, 4000); }
   function openNote(c) { K.openModal("<h2>Note on " + esc(nm(c)) + '</h2><div class="crm-f"><label class="crm-l" for="ntK">Kind</label><select id="ntK"><option value="note">Note</option><option value="text">Text message</option><option value="call">Something from a call</option></select></div>' + area("ntT", "What happened", "", 5) + '<p class="crm-err" id="pErr" role="alert"></p><div class="crm-row">' + btn("nsave:" + c.id, "Save", "p") + "</div>"); }
   /* call down the list: one person at a time, with their summary, until it's empty */
@@ -473,13 +504,13 @@
   }
   function bell() {
     var o = $("#pBellBox"); if (o) { o.remove(); return; } unread = 0; frame(); var l = D.events.filter(function (e) { return e.kind !== "auto"; }).slice(-25).reverse(), d = doc.createElement("div"); d.id = "pBellBox"; d.className = "pbell";
-    d.innerHTML = "<h3>Alerts</h3>" + (l.length ? l.map(function (e) { var c = by(D.contacts, e.contactId), m = by(D.emails, e.emailId); return '<button type="button" data-go="contact" data-id="' + esc(e.contactId) + '"><span class="qi">' + ic({ open: "eye", click: "link", reply: "reply", autoreply: "reply" }[e.kind] || "bad") + "</span><span><b>" + esc(c ? nm(c) : "Someone") + "</b> " + did(e) + "<small>" + esc(m ? m.subject : "") + " · " + ago(e.ts) + "</small></span></button>"; }).join("") : '<p class="crm-sub">Opens, clicks and replies show up here.</p>'); $("#proNav").appendChild(d);
+    d.innerHTML = "<h3>Alerts</h3>" + (l.length ? l.map(function (e) { var c = by(D.contacts, e.contactId), m = by(D.emails, e.emailId); return '<button type="button" data-go="contact" data-id="' + esc(e.contactId) + '"><span class="qi">' + ic({ open: "eye", click: "link", reply: "reply", autoreply: "reply" }[e.kind] || "bad") + "</span><span><b>" + esc(c ? nm(c) : "Someone") + "</b> " + did(e) + "<small>" + esc(m ? m.subject : "") + " · " + ago(e.ts) + "</small></span></button>"; }).join("") : '<p class="crm-sub">Opens, clicks and replies show up here.</p>'); $(".ap-top").appendChild(d);
   }
 
   /* ================= clicks and typing ================= */
   doc.addEventListener("click", function (e) {
     var t = e.target.closest("[data-p],[data-go]"), sel = e.target.closest("[data-sel],[data-all]"); if (sel) { e.stopPropagation(); return; }
-    if (!t) { if (!e.target.closest(".pn-find")) { var h = $("#pHits"); if (h) h.hidden = true; } if (!e.target.closest("#pBellBox,#pMenu")) ["#pBellBox", "#pMenu"].forEach(function (i) { var b = $(i); if (b) b.remove(); }); return; }
+    if (!t) { if (!e.target.closest(".pn-find")) { var h = $("#pHits"); if (h) h.hidden = true; } if (!e.target.closest("#pBellBox")) { var b0 = $("#pBellBox"); if (b0) b0.remove(); } return; }
     if (t.hasAttribute("data-go")) { if (e.target.closest("a,select,input")) return; var inner = e.target.closest("[data-p]"); if (inner && inner !== t && t.contains(inner)) t = inner; else { if (K.modalOpen()) K.closeModal(); var ch = t.getAttribute("data-chip"), g = t.getAttribute("data-go"); if (ch) { if (g === "emails") V.mail = ch; else V.chip = ch; } go(g, t.getAttribute("data-id")); return; } }
     var p = t.getAttribute("data-p"), i = p.indexOf(":"); act(i < 0 ? p : p.slice(0, i), i < 0 ? "" : p.slice(i + 1), t);
   });
@@ -515,7 +546,7 @@
   doc.addEventListener("drop", function (e) { var c = drag && e.target.closest && e.target.closest("[data-col]"); if (c) { e.preventDefault(); moveDeal(drag, c.getAttribute("data-col")); } drag = ""; }); doc.addEventListener("dragend", function () { drag = ""; $$(".pkan .over").forEach(function (o) { o.classList.remove("over"); }); });
 
   /* ================= hand-offs with the call log and the quote console ================= */
-  window.addEventListener("aotc:home", function () { if (K.EMBED) return; if (!ON) local(); else if (!loaded || needFresh) load(); else { index(); paintAll(); } });
+  window.addEventListener("aotc:home", function () { if (!ON) local(); else if (!loaded || needFresh) load(); else { index(); paintAll(); } });
   window.addEventListener("aotc:call", function (e) {   // a call was logged: the person joins (or updates) the contacts
     if (DIAL) DIAL.wait = true;
     if (!ON || !K.state.rep) return; var d = e.detail, f = d.form, kc = by(D.contacts, d.contactId) || window.AOTCPro.contactFor(d.prospectId, ""), known = kc ? kc.id : "", early = !kc || ["new", "trying", "nurture"].indexOf(kc.stage) >= 0;
@@ -535,8 +566,13 @@
 
   window.AOTCPro = {
     on: function () { return ON; }, ready: function () { return loaded; },
-    start: function () { if (K.EMBED) return; if (K.state.home || K.state.admin) load(); var s = ""; if (body.getAttribute("data-view") === "console") { V.name = "quote"; paintAll(); return; } try { s = sessionStorage.getItem("aotc_crm_tab") || ""; } catch (e) {} if (s && s !== "today") { var m = s.split(":"); V.name = m[0]; V.id = m[1] || ""; if (V.name === "quote" || (!ON && ["contacts", "contact", "companies", "company", "reports"].indexOf(V.name) < 0)) V.name = "today"; } else V.name = "today"; frame(); paintAll(); },
-    stop: function () { D = blank(); IX = {}; loaded = false; loading = null; adminPros = null; adminReps = []; unread = 0; DIAL = null; V = { name: "today", id: "", q: "", chip: "all", sel: {}, range: 30, rep: "", mail: "all" }; clearInterval(timer); timer = null; try { sessionStorage.removeItem("aotc_crm_tab"); } catch (e) {} },
+    start: function () {
+      if (K.state.home || K.state.admin) load(); var h = readHash(), s = ""; first1 = true;
+      if (!h) { try { s = sessionStorage.getItem("aotc_crm_tab") || ""; } catch (e) {} if (s) h = [s.split(":")[0], s.split(":").slice(1).join(":")]; }
+      if (body.getAttribute("data-view") === "console" || (h && h[0] === "quote")) { V.name = "quote"; V.id = ""; if (body.getAttribute("data-view") !== "console") { K.setView("console"); return; } paintAll(); return; }
+      V.name = h && NAMES.indexOf(h[0]) >= 0 && (h[0] !== "tool" || K.tools().some(function (t) { return t[0] === h[1]; })) ? h[0] : "today"; V.id = h && V.name !== "today" ? h[1] : ""; paintAll();
+    },
+    stop: function () { D = blank(); IX = {}; loaded = false; loading = null; adminPros = null; adminReps = []; unread = 0; DIAL = null; V = { name: "today", id: "", q: "", chip: "all", sel: {}, range: 30, rep: "", mail: "all" }; clearInterval(timer); timer = null; try { sessionStorage.removeItem("aotc_crm_tab"); history.replaceState(null, "", location.pathname + location.search); } catch (e) {} var a = $("#app"); if (a) a.remove(); body.classList.remove("app"); doc.title = "Sales console | AOTC"; },
     /* the email after a call: send now, send later, or start a sequence */
     contactFor: function (pid, mail) { return D.contacts.filter(function (r) { return (pid && String(r.pids).split(",").indexOf(pid) >= 0) || (mail && String(r.email).toLowerCase() === String(mail).toLowerCase()); })[0] || null; },
     send: function (m, form, pid, at) { var c = this.contactFor(pid, m.to); return save("emailSend", { email: { contactId: c ? c.id : "", contact: c ? null : { pid: pid, name: form.name, company: form.company, phone: form.phone, email: form.email, stage: "trying", source: "Call log" }, subject: m.subject, body: m.body, kind: "call", sendAt: at || 0 } }); },

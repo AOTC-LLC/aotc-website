@@ -4,7 +4,7 @@
    Nothing is recorded. The call counts from the moment it's started here. Works with or without the "AOTC Sales CRM" server. */
 (function () {
   "use strict";
-  var K = window.AOTCCrmKit, P = window.AOTCPro, Q = window.AOTCConsole; if (!K || !P || !Q || K.EMBED) return;
+  var K = window.AOTCCrmKit, P = window.AOTCPro, Q = window.AOTCConsole; if (!K || !P || !Q) return;
   var T = P.kit, doc = document, body = doc.body, esc = K.esc, $ = T.$, $$ = T.$$, ic = T.ic, first = T.first, toast = K.toast;
   var L = null, LAST = null, CUR = null, tick = null, TOUCH = window.matchMedia && matchMedia("(pointer: coarse)").matches;
   var ASK = [{ name: "First call", body: "Who looks after local marketing or events at your company?\nWhat’s the next date you really need people to show up for?\nWho are you trying to reach, and where are they that day?\nWhat have you used before to get the word out?\nWhat would make it worth doing again?" }, { name: "Before you quote", body: "Which city and which streets, venues or neighborhoods?\nWhich dates and hours?\nAll of the screen time, or one slot in a shared loop?\nPhotos, video or both? Who makes the artwork?\nWho else has to say yes, and when do they decide?\nIs there a budget to work within?" }];
