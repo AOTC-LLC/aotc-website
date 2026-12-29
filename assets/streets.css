@@ -55,3 +55,16 @@
 .stm-lap label{font:600 14px/1.3 var(--label);color:#c9ced8}
 .stm-lap input{width:100%;height:32px;accent-color:#e00518}
 .stm-lap output{font:700 22px/1.2 var(--label);color:#fff}
+/* key on the left, over the water; busiest hour, morning against evening (Seattle) */
+.stm-kl .stm-key{left:12px;right:auto}
+@media(max-width:520px){.stm-kl .stm-key{left:8px}}
+.tide{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tide li{padding:14px 16px 16px;border-radius:4px;background:rgba(255,255,255,.05)}
+.tide h4{margin:0;font:800 20px/1.15 var(--fh);color:#fff}
+.tide small{display:block;margin:2px 0 10px;font:500 14.5px/1.35 var(--fb);color:#c9ccd3}
+.tide-b{display:grid;grid-template-columns:62px minmax(0,1fr) 48px;align-items:center;gap:8px;margin:6px 0 0;font:600 14.5px/1.2 var(--fb);color:#c9ccd3}
+.tide-b i{display:block;height:12px;width:var(--v);border-radius:0 4px 4px 0;background:#6b7280}
+.tide-b b{text-align:right;font:800 18px/1 var(--fh);color:#dfe3ea;font-variant-numeric:tabular-nums}
+.tide-b.hi i{background:var(--red2)}
+.tide-b.hi b,.tide-b.hi span{color:#fff}
+@media(max-width:1100px) and (min-width:901px),(max-width:560px){.tide{grid-template-columns:minmax(0,1fr)}}
