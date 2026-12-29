@@ -616,3 +616,5 @@ main>section.blk:not(.dark) .mkts a.home{border-left-color:var(--brand);backgrou
 html body .lk-match button.hp-btn.hp-btn{background:#fff!important;color:#0e1013!important}
 html body .lk-match button.hp-btn.hp-btn:hover{background:#dcdee3!important}
 .svx-rot span:not(.you){color:#a9adb6}
+
+main .prose .tbl a{border-bottom:0}
