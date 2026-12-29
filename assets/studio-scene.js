@@ -85,18 +85,20 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); if (mip && an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255])); return t;
     }
-    var T = { f: tex(), l: tex(), glow: tex(), side: tex(true), rear: tex(true), front: tex(true) }, stage = {}, had = null, lit = false, glow = D.createElement("canvas"), mid = D.createElement("canvas"); glow.width = 2; glow.height = 3; mid.width = mid.height = 32;
+    var T = { f: tex(), l: tex(), glow: tex(), side: tex(true), rear: tex(true), front: tex(true) }, stage = {}, put = {}, had = null, lit = false, glow = D.createElement("canvas"), mid = D.createElement("canvas"); glow.width = 2; glow.height = 3; mid.width = mid.height = 32;
     return {
       gl: gl,
       light: function (im) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, T.l); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); lit = true; },
-      draw: function (im, q, i, flip, src) {
+      draw: function (im, q, i, flip, src, same) {                // same: the ads haven't been redrawn since the last picture, so what the graphics chip holds is still right
         gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.useProgram(ad.p);
         KEYS.forEach(function (k, n) {
-          var s = TEX[k], c = stage[k]; if (!c) { c = stage[k] = D.createElement("canvas"); c.width = s[0]; c.height = s[1]; }
-          var x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(src[k], 0, 0, s[0], s[1]);
-          gl.activeTexture(gl.TEXTURE2 + n); gl.bindTexture(gl.TEXTURE_2D, T[k]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
-          var m = mid.getContext("2d"), z = glow.getContext("2d"); m.imageSmoothingQuality = z.imageSmoothingQuality = "high"; m.drawImage(c, 0, 0, 32, 32); z.drawImage(mid, 0, n, 2, 1);
+          var s = TEX[k], c = stage[k], keep = same && c && put[k]; if (!c) { c = stage[k] = D.createElement("canvas"); c.width = s[0]; c.height = s[1]; }
+          gl.activeTexture(gl.TEXTURE2 + n); gl.bindTexture(gl.TEXTURE_2D, T[k]);
+          if (!keep) {
+            var x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(src[k], 0, 0, s[0], s[1]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); put[k] = true;
+            var m = mid.getContext("2d"), z = glow.getContext("2d"); m.imageSmoothingQuality = z.imageSmoothingQuality = "high"; m.drawImage(c, 0, 0, 32, 32); z.drawImage(mid, 0, n, 2, 1);
+          }
           var p = corners(q, k, flip); if (!p) return;
           var H = homography([[0, 0], [1, 0], [1, 1], [0, 1]], p); gl.uniformMatrix3fv(ad.u.H, false, [H[0], H[3], H[6], H[1], H[4], H[7], H[2], H[5], 1]); gl.uniform1i(ad.u.t, 2 + n); gl.uniform1f(ad.u.face, q[EDGE[k]]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         });
@@ -215,12 +217,13 @@
       else if (!drag && Math.abs(vel) > .004) { ang += vel * dt; vel *= Math.pow(.9955, dt); }
       else if (!drag && !touched && !still && im.filter(Boolean).length > 30) { if (!held) held = t; if (t - held > 4200) { at = (at + 1) % TOUR.length; aim = TOUR[at]; } }      // until someone takes hold: stand, turn, stand
     }
+    var artAt = -99, r = null;
     function paint(t) {
-      var slides = o.getSlides(); if (!slides || !slides.length) return;
+      var fresh = Math.abs(t - artAt) > .028, slides = o.getSlides(); if (!slides || !slides.length) return;
       var hold = o.getHold ? o.getHold() : null, opts = { safe: api.safe }; if (hold != null) { opts.slideIndex = hold; opts.freezeAt = t % Math.max(1, +slides[hold].dur || 6); }
-      var r = A.render(api.masters.side, "side", slides, t, opts); A.render(api.masters.rear, "rear", slides, t, opts); A.render(api.masters.front, "front", slides, t, { slideIndex: opts.slideIndex, freezeAt: opts.freezeAt });
+      if (fresh) { artAt = t; r = A.render(api.masters.side, "side", slides, t, opts); A.render(api.masters.rear, "rear", slides, t, opts); A.render(api.masters.front, "front", slides, t, { slideIndex: opts.slideIndex, freezeAt: opts.freezeAt }); }
       var v = part(ang), i = near(v.i); if (i < 0 || !Q) return;
-      if (g) g.draw(im[i], Q[i], i, v.flip, api.masters); else flat(cv, im[i], Q[i], v.flip, api.masters);
+      if (g) g.draw(im[i], Q[i], i, v.flip, api.masters, !fresh); else flat(cv, im[i], Q[i], v.flip, api.masters);
       if (!api.ready) { api.ready = true; stage.classList.add("ready"); }
       cv.setAttribute("aria-valuenow", Math.round(norm(ang))); cv.setAttribute("aria-valuetext", api.scene.name + ", " + api.scene.sub); tell();
       if (r) api.current = r.slide; if (t - avgT > .5) { avgT = t; glow(); } if (o.onFrame) o.onFrame(t, api.current);
@@ -229,7 +232,13 @@
     function glow() {
       try { var x = tiny.getContext("2d", { willReadFrequently: true }); x.drawImage(api.masters.side, 0, 0, 6, 6); var d = x.getImageData(0, 0, 6, 6).data, c = [0, 0, 0]; for (var i = 0; i < d.length; i += 4) for (var j = 0; j < 3; j++) c[j] += d[i + j]; stage.style.setProperty("--glow", "rgb(" + c.map(function (v) { return Math.round(v * 4 / d.length); }).join(",") + ")"); } catch (e) {}
     }
-    function frame(t) { requestAnimationFrame(frame); var dt = Math.min(50, t - (last || t)); last = t; if (!visible || !api.running) return; move(t, dt); paint(api.time()); }
+    /* full speed while it turns; at most 30 pictures a second while it stands, fewer until the page has finished loading, and never more than about a third of a slow phone's time */
+    var due = 0, cost = 0;
+    function frame(t) {
+      requestAnimationFrame(frame); var dt = Math.min(50, t - (last || t)); last = t; if (!visible || !api.running) return; var was = ang; move(t, dt);
+      if (ang === was && t < due) return; var b = performance.now(); paint(api.time()); cost = .7 * cost + .3 * (performance.now() - b);
+      due = t + Math.max(D.readyState === "complete" ? 30 : 120, Math.min(125, cost * 3));
+    }
     if (!visible) { new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) load(); }, { rootMargin: "400px" }).observe(stage); new IntersectionObserver(function (e) { visible = e[e.length - 1].isIntersecting; }).observe(stage); } else load();
     cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); }); cv.addEventListener("webglcontextrestored", function () { g = GL(cv, false); if (g) lights().then(function (i) { g.light(i); }); });
     if (o.onScene) o.onScene(first); requestAnimationFrame(frame); return api;
