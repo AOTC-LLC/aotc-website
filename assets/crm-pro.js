@@ -72,8 +72,13 @@
   function pros() { return (K.state.admin ? adminPros : K.state.home && K.state.home.prospects) || []; }
 
   /* ================= everything known about one contact ================= */
+  /* the "30 days without contact" reminder doesn't know the emails from before this console: leave it out when one of those is newer, or when they can't be written to */
+  function idle(t, c) {
+    if (t.done || !c || !/30 days without contact$/.test(t.title) || !/^Added by the automation/.test(t.notes)) return false; if (+c.unsub || +c.bounced) return true;
+    var l = 0; try { l = +JSON.parse(c.past || "{}").last || 0; } catch (e) {} return l > t.ts - 30 * DAY;
+  }
   function index() {
-    IX = {}; var pid = {};
+    IX = {}; var pid = {}, who = {}; D.contacts.forEach(function (c) { who[c.id] = c; }); D.tasks = D.tasks.filter(function (t) { return !idle(t, who[t.contactId]); });
     D.contacts.forEach(function (c) { IX[c.id] = { calls: [], quotes: [], emails: [], notes: [], tasks: [], deals: [], enrolls: [], events: [], meetings: [], tickets: [] }; String(c.pids || "").split(",").forEach(function (p) { if (p) pid[p] = c.id; }); });
     pros().forEach(function (p) { var x = IX[pid[p.id]]; if (!x) return; x.pro = x.pro && x.pro.lastTs > p.lastTs ? x.pro : p; x.calls = x.calls.concat(p.calls); x.quotes = x.quotes.concat(p.quotes); });
     ["emails", "notes", "tasks", "deals", "enrolls", "events", "meetings", "tickets"].forEach(function (k) { D[k].forEach(function (r) { if (!r.gone && IX[r.contactId]) IX[r.contactId][k].push(r); }); });
