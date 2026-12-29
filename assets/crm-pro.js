@@ -54,13 +54,26 @@
       return j;
     });
   }
+  /* the first answer can fail (Google busy, a dropped connection): it asks again by itself, and if that doesn't help the page says what went wrong until it works */
+  var PAUSE = [1500, 4000, 9000], tries = 0, fault = null, again = null, tell = null;
+  function longest(p, ms) { return Promise.race([p, new Promise(function (ok) { setTimeout(function () { ok({ ok: false, net: true, error: "The shared list took too long to answer." }); }, ms); })]); }
+  function waiting(slow) { return '<p class="crm-sub pwait" role="status">' + (slow ? "Still loading the shared list. The first time after you sign in can take up to a minute." : "Loading the shared list&hellip;") + "</p>"; }
+  function failed() {
+    return '<section class="crm-card pfail" role="alert"><h2>The shared list didn’t load</h2><p class="crm-sub">Nothing is lost: every contact is still saved on AOTC’s server. This page keeps trying every minute.</p><p class="crm-sub">What the server said: <b>' + esc(fault.error || "No answer.") + '</b></p><div class="crm-row">' + (fault.signin ? btn("signagain", "Sign in again", "p") + btn("retry", "Try again") : btn("retry", "Try again", "p") + btn("signagain", "Sign in again")) + "</div></section>";
+  }
+  function missed(j) {
+    var was = fault && fault.error; if (tries < PAUSE.length) again = setTimeout(load, PAUSE[tries++]); else { fault = j; again = setTimeout(load, 60000); }
+    if (!D.contacts.length) local(); else if (fault && fault.error !== was) paintAll();
+  }
   function load(quiet) {
     if (loading) return loading;
-    var fresh = needFresh; needFresh = false;
+    var fresh = needFresh, token = K.state.token; needFresh = false; clearTimeout(again); clearTimeout(tell);
+    if (ON && !loaded) tell = setTimeout(function () { var w = $("#proView .pwait"); if (w && !loaded) w.outerHTML = waiting(true); }, 8000);
     var pr = K.state.admin ? K.api("admin").then(function (j) { if (j.ok) { adminPros = []; adminReps = j.reps.map(function (r) { return { id: r.id, name: r.name }; }); j.reps.forEach(function (r) { (r.prospects || []).forEach(function (p) { p.repId = r.id; p.repName = r.name; adminPros.push(p); }); }); } }, function () {}) : Promise.resolve();
     if (!ON) return loading = pr.then(function () { loading = null; local(); });
-    loading = Promise.all([call("state", { fresh: fresh }), pr]).then(function (a) {
-      loading = null; var j = a[0]; if (!j.ok) { if (!quiet) toast(j.error, 7000); if (!loaded) local(); return; }
+    loading = Promise.all([longest(call("state", { fresh: fresh }), 90000), pr]).then(function (a) {
+      if (K.state.token !== token) return; loading = null; var j = a[0]; if (!j.ok) { needFresh = needFresh || fresh; if (!loaded) missed(j); else if (!quiet) toast(j.error, 7000); return; }
+      clearTimeout(tell); tries = 0; fault = null;
       Object.keys(blank()).forEach(function (k) { if (j[k]) D[k] = j[k]; }); D.from = j.from; loaded = true; since = j.now; index(); paintAll(); watch();
     });
     return loading;
@@ -221,7 +234,7 @@
     var tod = V.name === "today", at = $("#admTools"); if (at) { at.hidden = V.name !== "tool"; if (V.name === "tool") K.tool(V.id); } if (t) t.hidden = !tod || !!K.state.admin; var top = $("#proToday"); if (top) { top.innerHTML = tod && !K.state.admin ? todayTop() : ""; $("#proBrief").innerHTML = tod && (K.state.home || loaded) ? brief() : ""; }
     var F = { today: K.state.admin ? teamToday : null, contacts: contactsView, contact: contactView, deals: dealsView, emails: emailsView, sequences: seqView, templates: tplView, tasks: tasksView, reports: reportsView, settings: settingsView }; F = X.views[V.name] || F[V.name]; var mi = menuItem(V.name); if (!ON && mi && mi[2]) F = MENU.indexOf(mi) >= 0 ? offView : null;
     var keep = doc.activeElement && doc.activeElement.id === "pQ" ? doc.activeElement.selectionStart : null;
-    v.innerHTML = F ? (ON && !loaded ? '<p class="crm-sub pwait">Loading&hellip;</p>' : F === offView ? offView(V.name) : F(V.id)) : ""; X.after.forEach(function (f) { f(V.name); });
+    v.innerHTML = F ? (ON && !loaded ? (fault ? failed() : waiting()) : F === offView ? offView(V.name) : F(V.id)) : ON && !loaded && fault && V.name === "today" ? failed() : ""; X.after.forEach(function (f) { f(V.name); });
     if (keep != null) { var q = $("#pQ"); if (q) { q.focus(); q.setSelectionRange(keep, keep); } }
   }
 
@@ -521,6 +534,8 @@
       case "stagesel": K.openModal('<h2>Change stage</h2><div class="crm-chips">' + Object.keys(STAGE).map(function (k) { return '<button type="button" class="crm-chip" data-p="setstage:' + k + '">' + STAGE[k] + "</button>"; }).join("") + "</div>"); return;
       case "setstage": var l = Object.keys(V.sel); K.closeModal(); (function nx() { var i = l.shift(); if (!i) { V.sel = {}; paintAll(); toast("Stage changed."); return; } call("contactSave", { contact: { id: i, stage: id } }).then(function (j) { put(D.contacts, j.contact); index(); nx(); }); })(); return;
       case "clearsel": V.sel = {}; paintAll(); return;
+      case "retry": tries = 0; fault = null; load(); paintAll(); return;
+      case "signagain": K.signOut("Please sign in again."); return;
       case "chip": V.chip = id; V.more = 0; V.sel = {}; paintAll(); return;
       case "mailf": V.mail = id; V.more = 0; paintAll(); return;
       case "range": V.range = +id; paintAll(); return;
@@ -640,7 +655,7 @@
       if (body.getAttribute("data-view") === "console" || (h && h[0] === "quote")) { V.name = "quote"; V.id = ""; if (body.getAttribute("data-view") !== "console") { K.setView("console"); return; } paintAll(); return; }
       V.name = h && NAMES.indexOf(h[0]) >= 0 && (h[0] !== "tool" || K.tools().some(function (t) { return t[0] === h[1]; })) ? h[0] : "today"; V.id = h && V.name !== "today" ? h[1] : ""; paintAll();
     },
-    stop: function () { D = blank(); IX = {}; loaded = false; loading = null; adminPros = null; adminReps = []; unread = 0; DIAL = null; V = { name: "today", id: "", q: "", chip: "all", sel: {}, range: 30, rep: "", who: "", mail: "all" }; clearInterval(timer); timer = null; try { sessionStorage.removeItem("aotc_crm_tab"); history.replaceState(null, "", location.pathname + location.search); } catch (e) {} var a = $("#app"); if (a) a.remove(); body.classList.remove("app"); doc.title = "Sales console | AOTC"; },
+    stop: function () { D = blank(); IX = {}; loaded = false; loading = null; tries = 0; fault = null; needFresh = false; clearTimeout(again); clearTimeout(tell); adminPros = null; adminReps = []; unread = 0; DIAL = null; V = { name: "today", id: "", q: "", chip: "all", sel: {}, range: 30, rep: "", who: "", mail: "all" }; clearInterval(timer); timer = null; try { sessionStorage.removeItem("aotc_crm_tab"); history.replaceState(null, "", location.pathname + location.search); } catch (e) {} var a = $("#app"); if (a) a.remove(); body.classList.remove("app"); doc.title = "Sales console | AOTC"; },
     /* the email after a call: send now, send later, or start a sequence */
     contactFor: function (pid, mail) { return D.contacts.filter(function (r) { return (pid && String(r.pids).split(",").indexOf(pid) >= 0) || (mail && String(r.email).toLowerCase() === String(mail).toLowerCase()); })[0] || null; },
     send: function (m, form, pid, at) { var c = this.contactFor(pid, m.to); return save("emailSend", { email: { contactId: c ? c.id : "", contact: c ? null : { pid: pid, name: form.name, company: form.company, phone: form.phone, email: form.email, stage: "trying", source: "Call log" }, subject: m.subject, body: m.body, kind: "call", sendAt: at || 0 } }); },

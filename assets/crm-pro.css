@@ -6,6 +6,7 @@
 .pblk { display: block; padding: 6px 0; }
 .pblk small { color: var(--mute); font-weight: 500; }
 .pwait { padding: 30px 4px; }
+.pfail { max-width: 620px; margin-top: 18px; } .pfail h2 { font-size: 20px; margin: 0 0 8px; } .pfail .crm-row { margin-top: 14px; }
 
 /* ---------- search and alerts (the menu itself is in assets/crm-app.css) ---------- */
 .pn-find { position: relative; }
