@@ -28,6 +28,8 @@
   var OUT = { voicemail: "Voicemail", noaccess: "No access", convo: "Real conversation" };
   var host = doc.getElementById("crm");
   if (!host || !window.AOTCConsole) return;
+  /* "Sales console" pressed inside a tool that is open in the console: go back to the console itself, never a console in a console */
+  try { if (window.parent !== window && window.parent.AOTCPro) { var fe = window.frameElement; window.parent.AOTCPro.go("today"); if (fe) { fe.src = "about:blank"; fe.removeAttribute("src"); } return; } } catch (e) {}
 
   /* ================= helpers ================= */
   function $(s, r) { return (r || doc).querySelector(s); }
@@ -66,12 +68,10 @@
 
   /* ================= state ================= */
   var state = { token: ss(SK.token), rep: null, admin: ss(SK.admin) === "1", home: null, week: monday(new Date()), call: null, flow: null, busy: false };
-  var EMBED = window.top !== window && /[?&]embed=console/.test(location.search);   // the admin home's Sales console panel
   try { state.rep = JSON.parse(ss(SK.who) || "null"); } catch (e) {}
   try { state.call = JSON.parse(ss(SK.call) || "null"); } catch (e) {}
   function setView(v) {
-    body.setAttribute("data-view", v); if (!EMBED) ss(SK.view, v);   // a panel never changes what the admin home itself shows
-    $("#crmHomeBtn") && ($("#crmHomeBtn").hidden = !(v === "console" && (state.rep || state.admin)));
+    body.setAttribute("data-view", v); ss(SK.view, v);
     if (v === "console") { setTimeout(function () { dispatchEvent(new Event("resize")); }, 30); }
     window.scrollTo(0, 0); tell("view", v);
   }
@@ -133,45 +133,34 @@
       .then(function (g) { if (g) ss(SK.gt, JSON.stringify(g)); }, function () {})
       .then(function () { if (state.admin && body.getAttribute("data-view") === "admin") paintGt(); });
   }
-  /* the admin home: the tools as tiles at the top, then each one live in its own panel below (the site's own pages in frames,
-     sharing this tab's sign-in), to view and change in place. The receipt tool is a Google Apps Script web app locked to AOTC's
-     Google account: its panel shows it once that script allows framing (doGet: .setXFrameOptionsMode(ALLOWALL)) and this
-     browser is signed in to that Google account; "Open in a new tab" always works. */
+  /* AOTC's other tools open inside the console, each on its own screen of the same menu (the site's own pages in frames, sharing
+     this tab's sign-in). The receipt tool is a Google Apps Script web app locked to AOTC's Google account: it shows here once that
+     script allows framing (doGet: .setXFrameOptionsMode(ALLOWALL)) and this browser is signed in to that Google account;
+     "Open in a new tab" always works. */
   var TOOLS = [
-    ["console", "Sales console", "Build a quote and send it, like a rep does from a call.", "book.html?embed=console"],
-    ["calllog", "Call log data viewer", "Every rep&rsquo;s calls, outcomes, quotes and commission. Edit records in its Google Sheet.", "admin.html"],
+    ["calllog", "Call log", "Every rep&rsquo;s calls, outcomes, quotes and commission. Edit records in its Google Sheet.", "admin.html"],
     ["vendornet", "VendorNet", "Partner requests, the vendor network and their calendars.", "vendornet.html"],
     ["golden", "Golden Ticket", "Every campaign live: routes, drivers, photos and client views.", "route.html"],
-    ["receipts", "Receipt console", "Make and send receipts. Needs this browser signed in to AOTC&rsquo;s Google account.", RECEIPTS]
+    ["receipts", "Receipts", "Make and send receipts. Needs this browser signed in to AOTC&rsquo;s Google account.", RECEIPTS]
   ];
+  function tools() { return state.admin ? TOOLS : TOOLS.filter(function (t) { return t[0] === "vendornet"; }); }
   function toolUrl(t) { return /^https?:/.test(t[3]) ? t[3] : ROOT + t[3]; }
-  var frameSeen = null;
+  function panels() {
+    return '<div id="admTools" hidden>' + tools().map(function (t) {
+      var ext = /^https?:/.test(t[3]);
+      return '<section class="crm-panel" id="tool-' + t[0] + '" aria-label="' + t[1] + '" hidden><div class="crm-panel-h"><h2>' + t[1] + '</h2><p class="crm-sub">' + t[2] + "</p>" +
+        '<button type="button" class="crm-btn ghost sm" data-reload="' + t[0] + '">Reload</button><a class="crm-btn ghost sm" href="' + toolUrl(t) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" + (ext ? "Open in a new tab" : "Open full page") + "</a></div>" +
+        (ext ? '<p class="crm-note crm-ext-note">If this stays blank or shows a Google message, sign in to AOTC&rsquo;s Google account in this browser and press Reload, or open it in a new tab.</p>' : "") +
+        (t[0] === "golden" ? '<p class="crm-note" id="crmGtNote"></p>' : "") +
+        '<div class="crm-frame-wrap"><iframe class="crm-frame" data-tool-frame="' + t[0] + '" title="' + t[1] + '"' + (ext ? ' referrerpolicy="no-referrer"' : "") + "></iframe>" +
+        '<p class="crm-frame-wait">Loading ' + t[1] + "&hellip;</p></div></section>";
+    }).join("") + "</div>";
+  }
+  function tool(id) { $$("#admTools .crm-panel").forEach(function (p) { p.hidden = p.id !== "tool-" + id; }); loadFrame(id); }   // a tool keeps its place while you look at another screen
   function renderAdmin() {
     window.AOTCConsole.rep(ADMIN.name);
-    host.innerHTML = '<div class="crm-wrap crm-wide">' +
-      '<header class="crm-top"><a class="crm-brand" href="' + ROOT + 'index.html" data-site-logo><img src="' + ROOT + 'aotc_final.gif" alt="AOTC"><span><b>' + ADMIN.name + "</b><small>Every AOTC tool, one sign-in</small></span></a>" +
-      '<div class="crm-top-r">' + (DEMO ? '<span class="crm-pill demo">Local demo</span>' : "") + '<button type="button" class="crm-btn ghost" id="crmOut">Sign out</button></div></header>' +
-      '<div id="proNav" class="pn"></div><div id="proView"></div><div id="admTools">' +
-      '<section class="crm-card crm-admin"><h2>Admin</h2><p class="crm-sub">Every tool is on this page: pick one to jump to it, or scroll down. You stay signed in to all of them in this tab until you sign out.</p>' +
-      '<div class="crm-tools">' + TOOLS.map(function (t) { return '<button type="button" class="crm-tool" data-tool="' + t[0] + '"><b>' + t[1] + "</b><span>" + t[2] + '</span><i aria-hidden="true">&darr;</i></button>'; }).join("") + "</div>" +
-      '<p class="crm-note" id="crmGtNote"></p></section>' +
-      TOOLS.map(function (t) {
-        var ext = /^https?:/.test(t[3]);
-        return '<section class="crm-card crm-panel" id="tool-' + t[0] + '" aria-label="' + t[1] + '"><div class="crm-panel-h"><div><h2>' + t[1] + '</h2><p class="crm-sub">' + t[2] + "</p></div>" +
-          '<div class="crm-row"><button type="button" class="crm-btn ghost sm" data-reload="' + t[0] + '">Reload</button>' +
-          (t[0] === "console" ? '<button type="button" class="crm-btn ghost sm" id="crmFull">Full screen</button>'
-            : '<a class="crm-btn ghost sm" href="' + toolUrl(t) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" + (ext ? "Open in a new tab" : "Open full page") + " &#8599;</a>") + "</div></div>" +
-          (ext ? '<p class="crm-note crm-ext-note">If the panel stays blank or shows a Google message, sign in to AOTC&rsquo;s Google account in this browser and press Reload, or use Open in a new tab.</p>' : "") +
-          '<div class="crm-frame-wrap"><iframe class="crm-frame" data-tool-frame="' + t[0] + '" title="' + t[1] + '"' + (ext ? ' referrerpolicy="no-referrer"' : "") + "></iframe>" +
-          '<p class="crm-frame-wait">Loading ' + t[1] + "&hellip;</p></div></section>";
-      }).join("") + '</div></div><nav id="proBar" class="pbot" aria-label="Quick menu"></nav>';
+    host.innerHTML = '<div class="crm-wrap"><div id="proView"></div>' + panels() + "</div>";
     setView("admin"); paintGt(); if (window.AOTCPro) window.AOTCPro.start();
-    // each panel loads when it comes near the screen, so the page opens fast
-    if (frameSeen) frameSeen.disconnect();
-    if ("IntersectionObserver" in window) {
-      frameSeen = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { loadFrame(e.target.getAttribute("data-tool-frame")); frameSeen.unobserve(e.target); } }); }, { rootMargin: "300px 0px" });
-      $$("[data-tool-frame]").forEach(function (f) { frameSeen.observe(f); });
-    } else $$("[data-tool-frame]").forEach(function (f) { loadFrame(f.getAttribute("data-tool-frame")); });
   }
   function loadFrame(id, again) {
     var f = $('[data-tool-frame="' + id + '"]'), t = TOOLS.filter(function (x) { return x[0] === id; })[0]; if (!f || !t) return;
@@ -185,14 +174,6 @@
   function paintGt() {
     var n = $("#crmGtNote"); if (!n) return;
     n.textContent = ss(SK.gt) ? "" : "The Golden Ticket will ask for its AOTC password once (it isn’t the same as this one).";
-  }
-  function openTool(id) {
-    var p = $("#tool-" + id); if (!p) return;
-    loadFrame(id); p.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-  function fullConsole() {   // the console on its own, full screen (its Home button comes back here)
-    state.call = { prospectId: "", callId: "", inbound: true }; ss(SK.call, JSON.stringify(state.call));
-    if (!window.AOTCConsole.dirty()) window.AOTCConsole.start({ inbound: true }); setView("console");
   }
 
   /* ================= home ================= */
@@ -209,10 +190,7 @@
   }
   function renderHomeShell() {
     var r = state.rep;
-    host.innerHTML = '<div class="crm-wrap">' +
-      '<header class="crm-top"><a class="crm-brand" href="' + ROOT + 'index.html" data-site-logo><img src="' + ROOT + 'aotc_final.gif" alt="AOTC"><span><b>' + esc(r.name) + "</b><small>OOH-Vantage Strategist &middot; AOTC</small></span></a>" +
-      '<div class="crm-top-r">' + (DEMO ? '<span class="crm-pill demo">Local demo</span>' : "") + '<a class="crm-btn ghost" href="' + ROOT + 'vendornet.html">VendorNet</a><button type="button" class="crm-btn ghost" id="crmOut">Sign out</button></div></header>' +
-      '<div id="proNav" class="pn"></div><div id="crmToday">' +
+    host.innerHTML = '<div class="crm-wrap"><div id="crmToday"><header class="pbrief" id="proBrief"></header>' +
       '<section class="crm-hero">' +
       '<div class="crm-card crm-goal" id="crmGoal"></div>' +
       '<div class="crm-acts"><button type="button" class="crm-btn p big" data-p="addcall">Start a call</button>' +
@@ -221,8 +199,7 @@
       '<div class="crm-nav"><button type="button" class="crm-btn ghost sm" data-wk="-1" aria-label="Last week">&#8249;</button><b id="crmWkLbl"></b><button type="button" class="crm-btn ghost sm" data-wk="1" aria-label="Next week">&#8250;</button><button type="button" class="crm-btn ghost sm" data-wk="0">Today</button></div></div>' +
       '<div class="crm-days" id="crmDays"><p class="crm-sub">Loading your week&hellip;</p></div>' +
       '<p class="crm-legend"><i class="k-call"></i>Call logged <i class="k-followup"></i>Follow-up due <i class="k-quote"></i>Quote &amp; confirm (Basil)</p><p class="crm-note" id="crmCalNote"></p></section>' +
-      '<section class="crm-card"><h2>Who you&rsquo;re working on</h2><p class="crm-sub">Follow-ups due first. After one follow-up with no answer, the contact goes to the AOTC admins.</p><div class="crm-pros" id="crmPros"></div></section></div><div id="proView"></div>' +
-      '</div><nav id="proBar" class="pbot" aria-label="Quick menu"></nav>';
+      '<section class="crm-card"><h2>Who you&rsquo;re working on</h2><p class="crm-sub">Follow-ups due first. After one follow-up with no answer, the contact goes to the AOTC admins.</p><div class="crm-pros" id="crmPros"></div></section></div><div id="proView"></div>' + panels() + "</div>";
     paintGoal(state.home ? state.home.today : 0, state.home ? state.home.goal : 10);
   }
   function paintGoal(n, goal, preview) {
@@ -453,13 +430,6 @@
     state.call = { prospectId: "", callId: "", inbound: true }; ss(SK.call, JSON.stringify(state.call));
     window.AOTCConsole.start({ inbound: true }); setView("console");
   }
-  function backHome() {
-    var c = state.call, sentNow = window.AOTCConsole.sent();
-    if (sentNow || !window.AOTCConsole.dirty() || !c || !c.prospectId) { goHome(); return; }
-    openModal('<h2>Leaving without a quote?</h2><p class="crm-sub">Nothing was sent for ' + esc(c.company) + ". Put a follow-up call on your calendar for 3 business days from now?</p>" +
-      '<label class="crm-l" for="crmAfter">Where did it land? <span class="crm-opt">goes into the calendar event</span></label><textarea class="crm-in" id="crmAfter" rows="3" placeholder="They want to talk to their partner, call back after the 1st&hellip;"></textarea>' +
-      '<div class="crm-row wrap"><button type="button" class="crm-btn p" id="crmDocket">Put the follow-up on my calendar</button><button type="button" class="crm-btn" id="crmJustHome">Just go home</button><button type="button" class="crm-btn ghost" data-x>Stay in the console</button></div>');
-  }
   function goHome() {
     closeModal(); state.call = null; ss(SK.call, null); tell("calldone");
     if (state.admin) { window.AOTCConsole.reset(); renderAdmin(); return; }
@@ -500,7 +470,7 @@
     var go = function (fresh) { closeModal(); if (fresh !== false) window.AOTCConsole.start({ name: c.name, company: c.company, email: c.email, phone: c.phone, notes: "" }); setView("console"); };
     if (window.AOTCCall) window.AOTCCall.guard(c, go); else go();   // asks first when another quote is in progress
   }
-  window.AOTCCrmKit = { state: state, api: api, esc: esc, money: money, when: when, dy: dy, tm: tm, toast: toast, DEMO: DEMO, EMBED: EMBED, ROOT: ROOT, PHONE: PHONE, loadScript: loadScript,
+  window.AOTCCrmKit = { state: state, api: api, esc: esc, money: money, when: when, dy: dy, tm: tm, toast: toast, DEMO: DEMO, ROOT: ROOT, tools: tools, tool: tool, signOut: signOut, PHONE: PHONE, loadScript: loadScript,
     openModal: openModal, closeModal: closeModal, modalOpen: function () { return !!modal; }, logCall: logCall, callContact: callContact, quoteFor: quoteFor,
     setView: setView, tell: tell, logNow: logNow, mailStep: mailStep, vmText: vmText, NA: NA, OUT: OUT, telOf: telOf, prospectById: prospectById, copyText: copyText, refresh: refresh, meter: meterHtml,
     setCall: function (c) { state.call = c; ss(SK.call, c ? JSON.stringify(c) : null); }, docket: function (pid, notes) { return api("docket", { prospectId: pid, notes: notes }); } };
@@ -509,10 +479,7 @@
   /* ================= clicks ================= */
   host.addEventListener("click", function (e) {
     var t = e.target.closest("button"); if (!t) return;
-    if (t.id === "crmOut") { signOut(); return; }
-    if (t.hasAttribute("data-tool")) { openTool(t.getAttribute("data-tool")); return; }
     if (t.hasAttribute("data-reload")) { var w = t.closest(".crm-panel").querySelector(".crm-frame-wrap"); w.classList.remove("ready"); loadFrame(t.getAttribute("data-reload"), true); return; }
-    if (t.id === "crmFull") { fullConsole(); return; }
     if (t.id === "crmLog") { logCall(); return; }
     if (t.id === "crmInbound") { inbound(); return; }
     if (t.hasAttribute("data-wk")) { var w = +t.getAttribute("data-wk"); state.week = w ? addDays(state.week, 7 * w) : monday(new Date()); $("#crmDays").classList.add("loading"); refresh().then(function () { $("#crmDays").classList.remove("loading"); }); return; }
@@ -557,24 +524,11 @@
     if (t.id === "crmSendAt") { sendTracked(t, new Date($("#crmAt").value).getTime() || 0); return; }
     if (t.id === "crmSeq") { closeModal(); refresh(); window.AOTCPro.enroll(fl.result.prospectId, fl.form.email); return; }
     if (t.id === "crmDone") { closeModal(); refresh(); tell("calldone"); toast(fl.result && fl.result.followUpAt ? "Saved. Follow-up on " + when(fl.result.followUpAt) + "." : "Saved."); return; }
-    if (t.id === "crmDocket") {
-      var c = state.call; t.disabled = true; t.textContent = "Saving…";
-      api("docket", { prospectId: c.prospectId, notes: $("#crmAfter").value.trim() }).then(function (j) { if (!j.ok) { toast(j.error || "That didn’t save.", 6000); t.disabled = false; t.textContent = "Put the follow-up on my calendar"; return; } toast("Follow-up on " + when(j.followUpAt) + " is on your calendar."); goHome(); });
-      return;
-    }
-    if (t.id === "crmJustHome") { goHome(); return; }
   });
   doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && modal && !state.busy) { closeModal(); tell("closed"); } });
-  var hb = $("#crmHomeBtn"); if (hb) hb.addEventListener("click", backHome);
 
   /* ================= start ================= */
-  if (EMBED) {   // inside the admin home: just the console, as AOTC Admin (the admin home has the way back)
-    if (state.token && state.admin) {
-      window.AOTCConsole.rep(ADMIN.name); state.call = { prospectId: "", callId: "", inbound: true };
-      window.AOTCConsole.start({ inbound: true }); setView("console");
-      var hbe = $("#crmHomeBtn"); if (hbe) hbe.hidden = true;
-    } else renderSignin("Sign in as AOTC Admin on the admin home first.");
-  } else if (state.token && state.admin) {   // AOTC Admin, back from another tool in this tab
+  if (state.token && state.admin) {   // AOTC Admin, back from another tool in this tab
     renderAdmin();
     if (ss(SK.view) === "console") setView("console");
   } else if (state.token && state.rep) {
