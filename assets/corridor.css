@@ -1,0 +1,54 @@
+/* San Diego: how many vehicles pass each mile of I-15 and I-10 (corridor.js) */
+.co{margin-top:26px}
+.co-p{border-radius:4px;background:#101216;color:#dcdee3;padding:24px clamp(16px,2.6vw,34px) 30px;overflow:hidden}
+.co button{font-family:var(--fb)}
+.co [hidden]{display:none!important}
+.co-tabs{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;max-width:620px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.16);border-radius:3px;overflow:hidden}
+.co.on .co-tabs{display:grid}
+.co-tabs button{min-height:50px;padding:8px 14px;border:0;background:#101216;color:#c9ccd3;font-weight:700;font-size:17px;line-height:1.2;cursor:pointer;transition:background .18s,color .18s}
+.co-tabs button:hover{background:#1d2129;color:#fff}
+.co-tabs button[aria-pressed=true]{background:#fff;color:#0e1013}
+.co-r+.co-r{margin-top:44px}.co.on .co-r{margin-top:0}
+.co-h{margin:22px 0 0;color:#fff;font:700 21px/1.25 var(--fb);letter-spacing:0;text-transform:none}
+.co.on .co-h{display:none}
+.co-now{display:none;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;margin:22px 0 0;min-height:76px}
+.co.on .co-now{display:grid}
+.co-now b{color:#fff;font:800 clamp(46px,6vw,70px)/.95 var(--fb);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.co-now span{color:#fff;font:700 19px/1.3 var(--fb)}
+.co-now small{display:block;color:#b9bdc6;font:500 16.5px/1.4 var(--fb)}
+.co-c{position:relative;height:260px;margin:24px 0 0;touch-action:pan-y;cursor:ew-resize}
+.co-c svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
+.co-c .e{fill:#e2182c}.co-c .m{fill:#8e96a5}
+.co-g{position:absolute;left:0;right:0;border-top:1px solid rgba(255,255,255,.13);color:#aeb3bd;font:500 14px/1 var(--fb);pointer-events:none}
+.co-g i{position:absolute;left:100%;top:-7px;padding-left:9px;font-style:normal}
+.co-w{margin-right:62px}
+.co-x{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;pointer-events:none}
+.co-road{position:relative;height:62px;border-top:2px solid #dcdee3;background:#1a1d23}
+.co-road::before{content:"";position:absolute;left:0;right:0;top:26px;height:2px;background:repeating-linear-gradient(90deg,#747b88 0 16px,transparent 16px 34px)}
+.co-t{--tw:112px;position:absolute;top:2px;width:var(--tw);height:calc(var(--tw)*.45);pointer-events:none}
+.co-t b{position:absolute;inset:0;background:url(fleet/truck-r-760.webp) 0 0/100% 100%}
+.co-t span{position:absolute;left:6.6%;top:8.2%;display:grid;place-items:center;width:50.2%;height:60.2%;background:#e00518;color:#fff;font:italic 800 calc(var(--tw)*.1)/1 var(--fb);text-align:center}
+.co-t i{position:absolute;width:calc(var(--tw)*.1112);height:calc(var(--tw)*.1112);margin:calc(var(--tw)*-.0556);background:url(fleet/wheel-front.webp) 50%/100% 100%}
+.co-t .f{left:86.111%;top:86.3%}.co-t .r{left:23.333%;top:86.385%;background-image:url(fleet/wheel-rear.webp)}
+.co-road input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.co-road input:focus-visible~.co-t{outline:3px solid #fff;outline-offset:3px;border-radius:2px}
+.co-road,.co-x{display:none}.co.on .co-road,.co.on .co-x{display:block}
+.co-l{position:relative;height:30px;margin:0;color:#dcdee3;font:600 15px/1.2 var(--fb)}
+.co-l span{position:absolute;top:10px;transform:translateX(-50%);white-space:nowrap}
+.co-l .a{transform:none}.co-l .z{transform:translateX(-100%)}
+.co-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin:30px 0 0;padding:0;list-style:none}
+.co-s li{padding:15px 0 0;border-top:4px solid #e2182c;transition:opacity .2s}
+.co-s .m{border-color:#8e96a5}
+.co-s h4{margin:0;color:#fff;font:700 19px/1.25 var(--fb);letter-spacing:0;text-transform:none}
+.co-s p{margin:8px 0 0;color:#b9bdc6;font:500 16.5px/1.5 var(--fb)}
+.co-s p b{color:#fff;font-weight:700}
+.co-go{margin-top:26px}
+.co-list{margin-top:16px;border-top:1px solid #cfd3da;border-bottom:1px solid #cfd3da}
+.co-list summary{padding:15px 0;color:#14171d;font:700 18px/1.3 var(--fb);cursor:pointer}
+.co-list>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px;padding:4px 0 22px}
+.co-list h4{margin:0 0 6px;color:#14171d;font:700 18px/1.3 var(--fb);letter-spacing:0;text-transform:none}
+.co-list ol{margin:0;padding:0;list-style:none}
+.co-list li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-top:1px solid #dde0e6;color:#14171d;font:600 16px/1.35 var(--fb)}
+.co-list li b{font-variant-numeric:tabular-nums}
+@media(max-width:1020px){.co-l .d{display:none}}
+@media(max-width:760px){.co-c{height:200px}.co-l .p{display:none}.co-s{grid-template-columns:minmax(0,1fr);gap:20px}.co-t{--tw:96px}.co-road{height:54px}.co-road::before{top:22px}.co-list>div{grid-template-columns:minmax(0,1fr);gap:22px}.co-tabs button{font-size:16px;padding:8px 6px}.co-now{gap:12px}.co-now span{font-size:18px}.co-go{width:100%}}
