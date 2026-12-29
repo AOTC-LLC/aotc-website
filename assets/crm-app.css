@@ -59,7 +59,9 @@ body.app[data-view="console"] header.top { position: static; height: auto; paddi
 .ph2 select { width: auto !important; }
 .pav { border-radius: 10px; background: #2b2f37; }
 .pq li:not(:first-child) .crm-btn.p { background: #fff; border-color: var(--line2); color: var(--ink); } .pq li:not(:first-child) .crm-btn.p:hover { border-color: var(--ink2); }
-.ap-setup { max-width: 720px; border-left: 3px solid var(--red); }
+.ap-setup { max-width: 720px; border-left: 3px solid var(--red); } .ap-setup h3 { margin: 0 0 4px; }
+@media (min-width: 1200px) { .ptab.pc td.ln { min-width: 190px; } }
+.ptab td.ind { max-width: 170px; font-size: 13px; line-height: 1.35; color: var(--ink2); }
 
 /* ---------- sign in ---------- */
 body[data-view="signin"] { background: #0b0c0f; }
