@@ -104,3 +104,14 @@ body[data-view="signin"] { background: #0b0c0f; }
   .ptab.pc td.ln { grid-column: 2 / -1; } .ptab.pc td.ph0 { display: none; }
 }
 @media print { #app { display: none !important; } body.app { padding: 0; } }
+
+/* whose lead it is */
+.own { display: inline-block; font-size: 13px; font-weight: 700; color: var(--ink2); white-space: nowrap; } .own.me { color: var(--ink); } .own.free { color: var(--mut, #6b7280); font-weight: 600; } .own::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: #9aa1ac; vertical-align: 1px; } .own.me::before { background: #1a8f55; } .own.free::before { background: none; box-shadow: inset 0 0 0 1.5px #9aa1ac; }
+.pown { display: flex; align-items: center; justify-content: space-between; gap: 12px 18px; flex-wrap: wrap; margin: 14px 0 0; padding: 12px 14px; border: 1px solid #e3c9a2; border-left-width: 3px; border-radius: 8px; background: #fdf8ef; } .pown p { flex: 1 1 260px; margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink2); } .pown p b { color: var(--ink); } .pown.free { border-color: #c9d3e0; background: #f5f8fc; } .pown .crm-btn { flex: none; }
+.pbar + .pown, .pown + .crm-card { margin-bottom: 12px; }
+.pseg { display: inline-flex; margin: 0 0 14px; padding: 3px; border-radius: 9px; background: #e9ebef; } .pseg .crm-btn { min-height: 34px; border: 0; background: none; box-shadow: none; color: var(--ink2); } .pseg .crm-btn.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(15, 18, 25, .16); } .pseg i { font-style: normal; font-weight: 600; opacity: .7; margin-left: 5px; }
+.mby { font-style: normal; font-weight: 700; color: var(--ink2); } .mut { color: #6b7280; font-size: 13px; }
+.pread { margin-top: 12px; padding: 14px 16px; max-height: 46vh; overflow: auto; border: 1px solid #e3e6eb; border-radius: 8px; background: #fafbfc; font-size: 15px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pfu { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin: 12px 0 4px; } .pfu input[type="number"] { width: 58px; min-height: 34px; padding: 4px 8px; border: 1px solid #cfd4dc; border-radius: 7px; font: inherit; }
+.psh { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 6px 14px; margin: 12px 0; }
+@media (max-width: 760px) { .ptab.pc td.rp { grid-column: 2 / -1; } .pseg { display: flex; } .pseg .crm-btn { flex: 1; } .pown .crm-btn { width: 100%; } .pbar { flex-wrap: wrap; } .pbar .crm-in { flex: 1 1 100%; } .pbar select { flex: 1; } }

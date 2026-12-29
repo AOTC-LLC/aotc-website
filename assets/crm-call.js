@@ -21,7 +21,7 @@
   function secs() { return L ? Math.max(0, Math.round(((L.end || Date.now()) - L.t0) / 1000)) : 0; }
   function clock(s) { return (s >= 3600 ? Math.floor(s / 3600) + ":" : "") + ("0" + Math.floor(s / 60 % 60)).slice(-2) + ":" + ("0" + s % 60).slice(-2); }
   function title(o) { return o.name || o.company || pretty(o.phone) || (o.dir === "in" ? "New caller" : "New call"); }
-  function known(phone, mail) { var d = digits(phone).replace(/\D/g, "").slice(-10), m = String(mail || "").trim().toLowerCase(); return T.live().filter(function (c) { return (d.length === 10 && digits(c.phone).replace(/\D/g, "").slice(-10) === d) || (mailOk(m) && String(c.email).toLowerCase() === m); })[0] || null; }
+  function known(phone, mail) { var d = digits(phone).replace(/\D/g, "").slice(-10), m = String(mail || "").trim().toLowerCase(); return T.all().filter(function (c) { return !c.gone && (d.length === 10 && digits(c.phone).replace(/\D/g, "").slice(-10) === d) || (mailOk(m) && String(c.email).toLowerCase() === m); })[0] || null; }
   function proOf(c) { var x = c && T.ix()[c.id]; return x && x.pro || null; }
   function prospect(p) { return p && p.calls && p.calls.length ? K.prospectById(p.id) : null; }
 
