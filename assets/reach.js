@@ -7,6 +7,7 @@
      x the crowd of any event on the AOTC event calendar it is near at that moment (see "events" below)
    plus the weekly audience of each billboard it passes, for the minutes beside it (weekly / 10,080 minutes x minutes),
    all times the client's share of voice. Planning estimates, not counts.
+   The Golden Ticket also weighs the local hour and the truck's speed, and keeps each place's own total: see run() below.
 
    The area rate: every AOTC market has its busiest core (or cores). Inside a core the truck is credited with the core's
    rate; it eases down to the city rate over one more core-width, holds the city rate to the city's edge, 3 a second in
@@ -104,5 +105,85 @@
     }
     return best;
   }
-  window.AOTCReach = { rate: rate, market: market, area: area, kindOf: kindOf, eventsFor: eventsFor, boost: boost, EVENT: EVENT, TOWN: TOWN };
+  /* ───── one route, place by place (the Golden Ticket) ─────
+     The area rate above is an average for a truck moving at city speed in the daytime. A real route is not average, so
+     run() weighs every second by what was going on at that moment, and adds it to the place it happened in:
+       time     how busy the streets are at that local hour, on a weekday or a weekend (average 1 from 10 am to 8 pm)
+       speed    full credit up to 30 mph; less above it, half at 60: on an expressway only the cars beside the truck see it
+       parked   full credit for the first 10 minutes on one spot, then 85%: some of the same people are still there
+       event    the crowd of a calendar event nearby (see "events"); a crowd is there whatever the hour
+     The screens' share of voice is applied by the page. Planning estimates, not counts: every total comes with a range. */
+  var CORE_WD = [.3, .22, .15, .1, .12, .22, .45, .8, 1.02, .92, .88, .98, 1.12, 1.05, .93, .97, 1.06, 1.14, 1.05, .92, .8, .68, .54, .41];
+  var CORE_WE = [.55, .48, .3, .14, .1, .12, .2, .32, .46, .62, .78, .92, 1.03, 1.08, 1.08, 1.06, 1.03, 1.01, 1.01, 1, .94, .87, .78, .67];
+  var CITY_WD = [.12, .08, .06, .06, .1, .28, .62, .98, .95, .78, .8, .9, 1, .98, 1.02, 1.12, 1.2, 1.2, 1, .78, .62, .48, .34, .22];
+  var CITY_WE = [.22, .15, .1, .07, .07, .12, .25, .42, .62, .82, .97, 1.08, 1.12, 1.11, 1.07, 1.04, 1, .96, .88, .77, .64, .51, .4, .3];
+  // cities whose core stays busy after dark: the least the hour can count for between 7 pm and 2 am
+  var NIGHT = { "las-vegas": .85, "new-orleans": .75, "nashville": .72, "miami": .7, "new-york": .7, "austin": .62, "chicago": .55 };
+  var ZONES = { phoenix: "America/Phoenix", indianapolis: "America/Indiana/Indianapolis", louisville: "America/New_York", "grand-rapids": "America/New_York", "south-bend": "America/New_York", michigan: "America/New_York", "fort-wayne": "America/New_York" };
+  function zone(la, lo) { var m = market(la, lo); return ZONES[m] || (lo < -114.1 ? "America/Los_Angeles" : lo < -101.5 ? "America/Denver" : lo < -85.4 ? "America/Chicago" : "America/New_York"); }
+  // the local clock where the truck is: hour with its fraction, weekday (0 = Sunday), and the start of the hour
+  function clockFor(tz) {
+    var memo = {}, f; try { f = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", hour: "numeric", weekday: "short" }); } catch (e) { f = null; }
+    return function (t) {
+      var k = Math.floor(t / 9e5), m = memo[k];   // every zone here starts its hours on a quarter hour
+      if (!m) { var h, d; if (f) { f.formatToParts(k * 9e5).forEach(function (p) { if (p.type === "hour") h = +p.value % 24; if (p.type === "weekday") d = "SunMonTueWedThuFriSat".indexOf(p.value) / 3; }); } else { var x = new Date(k * 9e5); h = x.getHours(); d = x.getDay(); } m = memo[k] = [h, d]; }
+      return { h: m[0], d: m[1], f: (t % 36e5) / 36e5, h0: t - t % 36e5 };
+    };
+  }
+  function hourly(core, weekend, h, f) { var c = core ? (weekend ? CORE_WE : CORE_WD) : (weekend ? CITY_WE : CITY_WD); return c[h] + (c[(h + 1) % 24] - c[h]) * f; }
+  function hourF(r, c, mk) {
+    var we = c.d === 0 || c.d === 6, core = r >= 7, mix = Math.max(0, Math.min(1, (r - 4) / 3));   // between the city rate and a core's
+    var a = hourly(true, we, c.h, c.f), b = hourly(false, we, c.h, c.f), v = b + (a - b) * mix;
+    if (c.d === 5 && c.h >= 18) v = Math.max(v, hourly(core, true, c.h, c.f));   // Friday night runs like Saturday's
+    if (core && NIGHT[mk] && (c.h >= 19 || c.h < 2)) v = Math.max(v, NIGHT[mk]);
+    return v;
+  }
+  function speedF(mph) { return mph <= 30 ? 1 : mph <= 45 ? 1 - (mph - 30) * .2 / 15 : mph <= 60 ? .8 - (mph - 45) * .3 / 15 : .5; }
+  /* pts: cleaned fixes [ms, lat, lng]; o: { boards, pass (m), evs, tz }. Gaps over 5 minutes are breaks, not driving. */
+  function run(pts, o) {
+    o = o || {}; var out = { secs: 0, base: 0, looks: 0, corr: 0, still: 0, fast: 0, night: 0, evLooks: 0, hf: 0, sf: 0, hit: {}, near: {}, places: [], hours: [], low: 0, high: 0 }, n = pts.length;
+    if (n < 2) return out;
+    var mk = market(pts[0][1], pts[0][2]), clk = clockFor(o.tz || zone(pts[0][1], pts[0][2])), pass = o.pass || 160, evs = o.evs || [], B = o.boards || [], i, c;
+    var la0 = Infinity, la1 = -Infinity, lo0 = Infinity, lo1 = -Infinity, total = 0;
+    for (i = 0; i < n; i++) { la0 = Math.min(la0, pts[i][1]); la1 = Math.max(la1, pts[i][1]); lo0 = Math.min(lo0, pts[i][2]); lo1 = Math.max(lo1, pts[i][2]); if (i) total += km(pts[i - 1][1], pts[i - 1][2], pts[i][1], pts[i][2]); }
+    // boards near the route, in cells the size of the passing distance, so each fix only looks at its neighbours
+    var cl = pass / 111320, cg = cl / Math.cos(la0 * Math.PI / 180), grid = {};
+    B.forEach(function (b, k) { if (b[0] > la0 - .003 && b[0] < la1 + .003 && b[1] > lo0 - .004 && b[1] < lo1 + .004) { var g = Math.floor(b[0] / cl) + "," + Math.floor(b[1] / cg); (grid[g] = grid[g] || []).push(k); } });
+    var RAD = Math.max(.4, Math.min(1.6, total / 14)), cur = null, spot = pts[0], spotS = 0, hrs = {};
+    function placeAt(p) {   // the place this fix is in: the one the truck is in now, one it has been in before, or a new one
+      if (cur && km(cur.la, cur.lo, p[1], p[2]) <= RAD) return cur;
+      var best = null, bd = RAD * .8; out.places.forEach(function (x) { var d = km(x.la, x.lo, p[1], p[2]); if (d < bd) { bd = d; best = x; } });
+      if (best) { if (best !== cur) best.visits++; return best; }
+      var x = { la: p[1], lo: p[2], sa: 0, so: 0, w: 0, secs: 0, looks: 0, corr: 0, still: 0, base: 0, visits: 1, from: p[0], to: p[0], boards: {}, ev: null, evs: 0, stop: 0 };
+      out.places.push(x); return x;
+    }
+    for (i = 1; i < n; i++) {
+      var p = pts[i], q = pts[i - 1], dt = (p[0] - q[0]) / 1000; if (dt <= 0 || dt > 300) { spot = p; spotS = 0; continue; }
+      var m = km(q[1], q[2], p[1], p[2]) * 1000, mph = m / dt * 2.23694, ck = clk(p[0]), r = rate(p[1], p[2]);
+      if (km(spot[1], spot[2], p[1], p[2]) < .03) spotS += dt; else { spot = p; spotS = 0; }
+      var parked = spotS >= 60, bo = evs.length ? boost(evs, p[1], p[2], p[0]) : null, hf = hourF(r, ck, mk);
+      if (bo) hf += (Math.max(hf, 1) - hf) * Math.min(1, bo.f - 1);
+      var sf = parked ? (spotS > 600 ? .85 : 1) : speedF(mph), look = r * hf * sf * (bo ? bo.f : 1) * dt;
+      var pl = cur = placeAt(p), gx = Math.floor(p[1] / cl), gy = Math.floor(p[2] / cg);
+      out.secs += dt; out.base += r * dt; out.looks += look; out.hf += hf * dt; out.sf += sf * dt;
+      if (parked) { out.still += dt; pl.still += dt; pl.stop = Math.max(pl.stop, spotS); }
+      if (mph > 45) out.fast += dt; if (ck.h >= 21 || ck.h < 6) out.night += dt;
+      pl.secs += dt; pl.base += r * dt; pl.looks += look; pl.to = p[0]; pl.sa += p[1] * dt; pl.so += p[2] * dt; pl.w += dt;
+      var H = hrs[ck.h0] || (hrs[ck.h0] = { t: ck.h0, h: ck.h, secs: 0, looks: 0 }); H.secs += dt; H.looks += look;
+      if (bo) { var nr = out.near[bo.ev.id] || (out.near[bo.ev.id] = { ev: bo.ev, secs: 0, from: p[0], looks: 0 }); nr.secs += dt; nr.looks += look; out.evLooks += look; if (nr.secs > pl.evs) { pl.evs = nr.secs; pl.ev = bo.ev; } }
+      for (var a = -1; a <= 1; a++) for (var d = -1; d <= 1; d++) { var g = grid[(gx + a) + "," + (gy + d)]; if (g) for (c = 0; c < g.length; c++) {
+        var b = B[g[c]], dy = (b[0] - p[1]) * 111320, dx = (b[1] - p[2]) * 111320 * Math.cos(p[1] * Math.PI / 180);
+        if (dx * dx + dy * dy <= pass * pass) { var cr = b[2] / 10080 * dt / 60 * Math.min(1, hf); out.corr += cr; pl.corr += cr; H.looks += cr; out.hit[g[c]] = 1; pl.boards[g[c]] = 1; }
+      } }
+    }
+    out.places.forEach(function (x) { if (x.w) { x.cla = x.sa / x.w; x.clo = x.so / x.w; } else { x.cla = x.la; x.clo = x.lo; } x.total = x.looks + x.corr; x.rate = x.secs ? x.total / x.secs : 0; x.faces = Object.keys(x.boards).length; x.area = area(x.secs ? x.base / x.secs : 0); });
+    out.places = out.places.filter(function (x) { return x.secs >= 30; }).sort(function (a, b) { return b.total - a.total; });
+    out.hours = Object.keys(hrs).map(function (k) { return hrs[k]; }).sort(function (a, b) { return a.t - b.t; });
+    out.total = out.looks + out.corr;
+    // the range: 20% either way in daytime streets, wider the more of it rests on an event's crowd or on late hours
+    var u = out.total ? .2 + .1 * out.evLooks / out.total + .08 * out.night / out.secs : 0; out.low = out.total * (1 - u); out.high = out.total * (1 + u); out.spread = u;
+    if (out.secs) { out.hf /= out.secs; out.sf /= out.secs; } out.tz = o.tz || zone(pts[0][1], pts[0][2]); out.market = mk;
+    return out;
+  }
+  window.AOTCReach = { rate: rate, market: market, area: area, kindOf: kindOf, eventsFor: eventsFor, boost: boost, EVENT: EVENT, TOWN: TOWN, run: run, hourF: hourF, speedF: speedF, zone: zone };
 })();
