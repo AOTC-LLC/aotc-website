@@ -140,7 +140,7 @@ AOTC books rotational slots on its LED billboard truck on the streets around eac
 - [Tech brand launch billboard campaigns](https://adsofthecentury.net/tech-brand-launch-billboard-campaigns.html): Eight billboard campaign ideas for tech brand launches: countdowns, conference takeovers, street demos, hometown launches, multi-city drops and QR races.
 - [The complete guide to mobile LED tech launches](https://adsofthecentury.net/mobile-led-tech-launch-guide.html): Plan a mobile LED billboard tech launch end to end: the four phases, creative specs for the screens, routes by audience, logistics, budget and measurement.
 - [The complete guide to OOH sales attribution](https://adsofthecentury.net/ooh-sales-attribution-guide.html): Every way to tie out-of-home ads to sales: response codes, search lift, matched-market tests, brand lift, mobile data and mix models, with the caveats.
-- [The complete guide to real estate development ads](https://adsofthecentury.net/real-estate-development-advertising.html): How to advertise a real estate development phase by phase, from announcement to sellout, with fair-housing rules, street-level ideas and what to measure.
+- [The complete guide to real estate development ads](https://adsofthecentury.net/real-estate-development-advertising.html): Real estate development advertising, phase by phase, plus how to advertise to real estate developers: 2027 conference dates and where to reach them.
 - [Understanding geographic targeting for local campaigns](https://adsofthecentury.net/geographic-targeting-local-campaigns.html): Geographic targeting explained for local advertisers: radius, ZIP, DMA, geofence, venue and route targeting, how to pick a trade area, and how to combine them.
 - [Understanding OOH in a digital media plan](https://adsofthecentury.net/ooh-in-digital-media-plan.html): What out-of-home does inside a digital media plan: its role in the funnel, how reach and frequency are counted, the halo on search and social, its limits.
 - [What is bot-free advertising in 2026?](https://adsofthecentury.net/bot-free-advertising.html): Bot-free advertising explained: what invalid traffic is, which formats are bot-free by nature, how to buy cleaner digital media, and where mobile LED fits.
@@ -3317,10 +3317,35 @@ Contracts or signed leases by source
 Cost per appointment and cost per contract by channel
 How AOTC supports developments
 AOTC brings renderings and launch messages to the street: on site at groundbreaking and launch events, and on the commuter routes and feeder neighborhoods where your buyers or renters are now. Creative is designed in-house for your review, and every run comes with a GPS-tracked route and photos. For single listings, see mobile LED advertising for real estate listings ; for event screens, LED screen truck rental .
-Selling to developers, not buyers?
-Some readers arrive here from the other side: they're lenders, architects, contractors or suppliers who want to reach real estate developers. That's a small audience with predictable habits. They attend zoning and planning meetings, real estate conferences and broker events, and they drive past their own sites.
-So go narrow. Run near a conference hotel on the opening morning, past a cluster of active construction sites, or around City Hall on a hearing day. Use a message only a developer would care about, such as a cost per square foot, a schedule or a permit you know how to get.
-Q: How do you advertise to real estate developers? A: Go where they gather: planning meetings, industry conferences, broker events and active construction districts. Combine a short, specific mobile billboard route on those days with LinkedIn, trade press and direct outreach, and lead with time or cost saved.
+How to advertise to real estate developers
+This part is for the other side of the table: lenders, architects, contractors and suppliers who want developers as clients. To advertise to real estate developers, offer what they need at their project's stage, and show up where they already gather. That means planning meetings, a handful of yearly conferences and their own building sites. It's a small group, so a few right places beat a big audience.
+What a developer is buying, stage by stage
+A lender's ad is wasted on a building that already has its loan. Match your message to the stage.
+Stage of the project What they are buying How you can spot it
+Finding land Surveys, soil tests, legal work, a broker who knows the area Planning and zoning meeting agendas
+Design and money Architects, engineers, loans, investors, title and insurance Project hearings, lender and broker events
+Construction Contractors, materials, equipment, site security, fencing New building permit records, cranes and fenced lots
+Leasing or selling Marketing, furniture, internet, property management “Now leasing” banners and new listings
+2027 conferences where developers gather
+Event 2027 dates Where Who you can reach
+NMHC Apartment Strategies Conference January 26 Las Vegas Apartment owners, developers and lenders
+International Builders' Show February 2–4 Las Vegas Convention Center Home builders and the companies that supply them
+ICSC Las Vegas May 24–26 Las Vegas Convention Center Shopping center developers, owners, brokers and retailers
+NAA Apartmentalize June 15–17 Denver Apartment owners and managers
+CREDA Conference (CREDA was called NAIOP) September 27–29 Austin Office, industrial and mixed-use developers
+We read these dates on the organizers' websites in December 2026. They can change, so check before you book. The Urban Land Institute also holds a spring and a fall meeting each year; its dates are on uli.org. AOTC isn't affiliated with any of these events.
+How to use an LED truck during a conference
+The day before: the streets between the airport and the main hotels, while people check in.
+First morning: a tight loop between the hotels and the hall, before the doors open.
+Evenings: the restaurant blocks where the client dinners are.
+Use one line people can read in about three seconds: what you do, the time or money it saves, and your booth or phone number. For example, “Construction loans in 45 days. Booth 2140.” Send AOTC the show and your dates, and we'll confirm the route and availability. See trade show billboard trucks and starting prices per day.
+How to reach developers near home
+Read your city's planning agendas and new building permits. Both usually name the company behind each project.
+Make a list of 25 companies and the projects each one has open.
+Email or call the development manager and the head of acquisitions, and connect with them on LinkedIn.
+In the same week, run a truck past their offices and active sites, so your name is familiar when you call.
+Q: How do you advertise to real estate developers? A: Match your message to the stage of their project, and go where they gather: planning meetings, real estate conferences and their own building sites. Build a short list of companies from planning agendas and building permits, contact them by email, phone and LinkedIn, and run a mobile billboard near the conference or their offices the same week.
+Q: Which conferences do real estate developers go to? A: In 2027, the big ones include the NMHC Apartment Strategies Conference in Las Vegas on January 26, the International Builders' Show in Las Vegas on February 2 to 4, ICSC Las Vegas on May 24 to 26, NAA Apartmentalize in Denver on June 15 to 17, and the CREDA Conference in Austin on September 27 to 29. The Urban Land Institute also meets every spring and fall. Check each organizer's site before you book.
 
 ### Understanding geographic targeting for local campaigns (https://adsofthecentury.net/geographic-targeting-local-campaigns.html)
 Key takeaways:
