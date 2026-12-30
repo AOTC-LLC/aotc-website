@@ -14,8 +14,11 @@
     dd.addEventListener("mouseenter", function () { if (small.matches || !hover.matches) return; clearTimeout(t); closeAll(dd); set(dd, true); });
     dd.addEventListener("mouseleave", function () { if (small.matches || !hover.matches) return; t = setTimeout(function () { set(dd, false); }, 180); });
   });
+  var wake = [], scrolled = -1e4;   // the two drawings in the bar: they stop while nobody can see them, and these start them again
+  function rouse() { wake.forEach(function (f) { f(); }); }
+  function ready(f) { if (document.readyState === "complete") f(); else addEventListener("load", f); }
   function menu(on) {
-    bar.classList.toggle("open", on); burger.setAttribute("aria-expanded", on ? "true" : "false");
+    bar.classList.toggle("open", on); if (on) rouse(); burger.setAttribute("aria-expanded", on ? "true" : "false");
     burger.setAttribute("aria-label", on ? "Close the menu" : "Open the menu"); document.documentElement.classList.toggle("sn-lock", on);
     if (!on) closeAll();
   }
@@ -28,7 +31,8 @@
   });
   // following a link, or opening the booking form or the Golden Ticket, closes the menu
   bar.addEventListener("click", function (e) { if (e.target.closest("a[href], [data-book], [data-gt-open]")) { closeAll(); if (bar.classList.contains("open")) menu(false); } });
-  (small.addEventListener ? small.addEventListener.bind(small, "change") : small.addListener.bind(small))(function () { menu(false); });
+  (small.addEventListener ? small.addEventListener.bind(small, "change") : small.addListener.bind(small))(function () { menu(false); rouse(); });
+  document.addEventListener("visibilitychange", rouse);
   // the panel photos load when the visitor reaches for the menu, or once the page has settled
   var got = false;
   function photos() {
@@ -52,6 +56,7 @@
   addEventListener("resize", function () { light(bar.querySelector(".sn-dd.open > .sn-a")); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { light(); }); else light();
   var self = document.querySelector('script[src*="assets/nav.js"]'), dir = (self ? self.src.replace(/nav\.js.*$/, "") : "assets/") + "nav/", still = matchMedia("(prefers-reduced-motion: reduce)");
+  if (still.addEventListener) still.addEventListener("change", rouse);
   // money falls through the Price Calculator's part of the bar: banknotes filmed as they tumble (assets/nav/notes.webp, two notes of 30 steps each).
   // each note: place across, start, seconds to fall, seconds to turn over, nearness (0 far, 1 close), which film; the last few join in on hover
   var calc = bar.querySelector(".sn-calc");
@@ -72,19 +77,24 @@
         g.globalAlpha = on * (.34 + near * .66); g.drawImage(film, (k % 10) * 112, Math.floor(k / 10) * 112, 112, 112, x - c / 2, y - c / 2, c, c);
       });
     }
+    // on a phone the money only falls while the menu is open
+    var going = false;
+    function shown() { return !document.hidden && !still.matches && (!small.matches || bar.classList.contains("open")); }
+    function start() { if (going || !shown() || !film.naturalWidth) return; going = true; requestAnimationFrame(run); }
     function run(ms) {
-      requestAnimationFrame(run); if (document.hidden || still.matches || ms - prev < 24 || !calc.offsetParent) return; prev = ms;
+      if (!shown()) { going = false; return; } requestAnimationFrame(run); if (ms - prev < 24 || !calc.offsetParent) return; prev = ms;
       more += ((calc.matches(":hover") || calc.contains(document.activeElement) ? 1 : 0) - more) * .08; draw(ms / 1000 + 40);
     }
-    film.onload = function () { fit(); draw(40); requestAnimationFrame(run); addEventListener("resize", function () { fit(); draw(40); }); if (window.ResizeObserver) new ResizeObserver(function () { fit(); draw((prev || 0) / 1000 + 40); }).observe(calc); };
-    film.src = dir + "notes.webp";
+    film.onload = function () { fit(); draw(40); wake.push(start); start(); addEventListener("resize", function () { fit(); draw(40); }); if (window.ResizeObserver) new ResizeObserver(function () { fit(); draw((prev || 0) / 1000 + 40); }).observe(calc); };
+    function getFilm() { if (!film.src) film.src = dir + "notes.webp"; }
+    if (small.matches) { bar.addEventListener("touchstart", getFilm, { passive: true, once: true }); wake.push(getFilm); ready(function () { setTimeout(getFilm, 2500); }); } else getFilm();
   })();
   // the Golden Ticket: a sheet of stamped gold foil held at its stub end. assets/nav/ticket-maps.webp holds four grey pictures of it, top to bottom:
   // how high the metal is raised, where the ink is, the fine engraving, and the cut-out shape. The graphics chip lights them, so the shine travels
   // over the raised letters as the foil bends. Where that isn't available, the flat printed ticket is used instead.
   (function () {
     var gt = bar.querySelector(".sn-gt"), line = gt && gt.querySelector("small"); if (!gt || !line || !window.HTMLCanvasElement) return;
-    var cv = document.createElement("canvas"), g = null, flat = document.createElement("canvas"), f = flat.getContext("2d"), art = new Image(), gust = 0, last = 0, D = 2, W, H, n = 44, loc = {}, mx = 0, my = 0, px = 0, py = 0;
+    var cv = document.createElement("canvas"), g = null, flat = document.createElement("canvas"), f = flat.getContext("2d"), art = new Image(), gust = 0, last = 1900, D = 2, W, H, n = 44, loc = {}, mx = 0, my = 0, px = 0, py = 0;
     try { g = cv.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: "low-power" }); } catch (e) { g = null; }
     if (!f) return; cv.className = "sn-gt-cv"; cv.setAttribute("aria-hidden", "true");
     // the small line on the ticket changes with the visitor's route, so it is stamped in here: ink picture and height picture
@@ -130,16 +140,20 @@
       var c = cv.getContext("2d"), x, w = W * D; c.clearRect(0, 0, cv.width, cv.height);
       for (x = 0; x < w; x += 2) c.drawImage(flat, x, 0, 2, H * D, 8 * D + x, 12 * D + (1 + gust * .7) * D * (.35 + 2 * x / w) * Math.sin(x / w * 8.4 - s * 2.3), 2.6, H * D);
     }
+    // its own clock, so it carries on from the same bend after a stop; on a phone it holds still while the page is being scrolled
+    var going = false, clock = 1900, seen = 0;
+    function start() { if (going || document.hidden || still.matches || !cv.parentNode) return; going = true; seen = 0; requestAnimationFrame(run); }
     function run(ms) {
-      requestAnimationFrame(run); if (still.matches || document.hidden || ms - last < 32) return;
-      last = ms; gust += ((gt.matches(":hover") ? 1 : 0) - gust) * .06; px += (mx - px) * .1; py += (my - py) * .1; wave(ms);
+      if (still.matches || document.hidden) { going = false; return; } requestAnimationFrame(run); if (ms - seen < (small.matches ? 40 : 32)) return;   // it moves under half a pixel a step, so 20 a second is enough on a phone
+      var step = Math.min(50, ms - seen); seen = ms; if (small.matches && ms - scrolled < 160) return;
+      clock += step; last = clock; gust += ((gt.matches(":hover") ? 1 : 0) - gust) * .06; px += (mx - px) * .1; py += (my - py) * .1; wave(clock);
     }
     gt.addEventListener("pointermove", function (e) { var r = gt.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width * 2 - 1; my = (e.clientY - r.top) / r.height * 2 - 1; });
     gt.addEventListener("pointerleave", function () { mx = my = 0; });
     function plain() { g = null; var c = document.createElement("canvas"); c.className = cv.className; c.setAttribute("aria-hidden", "true"); if (cv.parentNode) cv.parentNode.replaceChild(c, cv); cv = c; art.src = dir + "golden-ticket.webp"; }
     cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); plain(); });
     art.onload = function () {
-      function go() { print(); wave(last); if (cv.parentNode) return; gt.appendChild(cv); gt.classList.add("art"); requestAnimationFrame(run); }
+      function go() { print(); wave(last); if (cv.parentNode) return; gt.appendChild(cv); gt.classList.add("art"); wake.push(start); if (small.matches) ready(start); else start(); }
       if (document.fonts && document.fonts.load) document.fonts.load("700 12px Barlow").then(go, go); else go();
     };
     new MutationObserver(function () { print(); wave(last); }).observe(line, { childList: true, characterData: true, subtree: true });
@@ -147,6 +161,6 @@
     if (g && build()) art.src = dir + "ticket-maps.webp"; else plain();
   })();
   var was = null;
-  function onScroll() { var s = window.scrollY > 8; if (s !== was) { was = s; bar.classList.toggle("scrolled", s); } }
-  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  function onScroll() { scrolled = performance.now(); var s = window.scrollY > 8; if (s !== was) { was = s; bar.classList.toggle("scrolled", s); } }
+  addEventListener("scroll", onScroll, { passive: true }); onScroll(); scrolled = -1e4;
 })();
