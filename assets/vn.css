@@ -199,6 +199,7 @@ textarea.vn-in { resize: vertical; min-height: 84px; line-height: 1.45; }
 .vt-body p { color: var(--ink2); font-size: 15.5px; line-height: 1.65; margin-bottom: 10px; max-width: 72ch; }
 .vt-body p b { color: var(--ink); }
 .vt-lead { font-size: 16.5px !important; color: var(--ink) !important; }
+.vt-short { margin: 0 0 12px; padding: 0 0 0 20px; } .vt-short li { margin: 6px 0; color: var(--ink2); font-size: 16px; line-height: 1.55; max-width: 72ch; } .vt-short b { color: var(--ink); }
 .vt-toc { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px 18px; margin: 18px 0 6px; padding: 14px 16px; background: var(--soft); border: 1px solid var(--line); border-radius: 14px; }
 .vt-toc a { color: var(--ink); font-weight: 700; font-size: 14px; text-decoration: none; }
 .vt-toc a:hover { text-decoration: underline; }
