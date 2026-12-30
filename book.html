@@ -327,6 +327,7 @@
 <link rel="stylesheet" href="assets/crm-pro.css" />
 <link rel="stylesheet" href="assets/crm-more.css" />
 <link rel="stylesheet" href="assets/crm-app.css" />
+<link rel="stylesheet" href="assets/crm-look.css" />
 </head>
 <body data-mode="exclusive" data-view="signin">
 <div id="crm"></div>
@@ -990,7 +991,7 @@
       "</table>" +
       '<p style="margin:0 0 6px"><b>What&rsquo;s included</b></p><ul style="margin:0 0 16px;padding-left:20px">' + inc.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>" +
       "<p>Please feel free to forward this to anyone on your team who needs to see it, or print it for your records. When you&rsquo;re ready, reply with your artwork (or a few lines on what you want the screens to say) and our Design Studio will take it from there.</p>" +
-      "<p>" + SIG.map(function (l) { return l && l === v("fRep") ? "<b>" + esc(l) + "</b>" : esc(l); }).join("<br>").replace(/(<br>){2,}/g, "</p><p>") + "</p></div>";
+      "<p>" + SIG.map(function (l) { return l && l === v("fRep") ? "<b>" + esc(l) + "</b>" : esc(l); }).join("<br>").replace(/(<br>){2,}/g, "</p><p>") + "</p>" + (window.AOTCLib ? window.AOTCLib.logo() : "") + "</div>";
     var text = "Hi " + first + ",\n\nIt's our pleasure to be of assistance in making " + brand + " stand out. Thank you for your time today. Here's the overview we put together; we're confirming availability now and will follow up shortly.\n\n" +
       "AOTC - " + MODE[q.mode].toUpperCase() + " OVERVIEW\n" + rows.map(function (r) { return r[0] + ": " + r[1].replace(/\n/g, " / "); }).join("\n") +
       "\n\nWhat's included:\n" + inc.map(function (i) { return "- " + i; }).join("\n") +
@@ -1163,10 +1164,12 @@
 window.AOTCStaffGate = function () { location.href = "book.html"; };
 </script>
 <script src="assets/crm-config.js"></script>
+<script src="assets/crm-lib.js" defer></script>
 <script src="assets/crm.js" defer></script>
 <script src="assets/crm-pro.js" defer></script>
 <script src="assets/crm-call.js" defer></script>
 <script src="assets/crm-more.js" defer></script>
+<script src="assets/crm-run.js" defer></script>
 <script src="assets/logo.js" defer></script>
 </body>
 </html>

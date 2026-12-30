@@ -52,6 +52,7 @@
   function load(src) { return new Promise(function (ok, no) { var s = doc.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; doc.head.appendChild(s); }); }
   function api(action, data) {
     var req = Object.assign({ action: action, token: S.token || "" }, data || {}), p;
+    if (/^vn(Send|Decide|Invite)$/.test(action)) try { var g = JSON.parse(localStorage.getItem("aotc_sign_v1")); if (g && g.text) { req.signId = g.id; req.sign = g.text; } } catch (e) {}   // the rep's own signature, from their Settings in the console
     if (DEMO) { mock = mock || load(ROOT + "dev/sales-crm/mock.js").then(function () { return load(ROOT + "dev/sales-crm/Code.js"); }); p = mock.then(function () { return new Promise(function (ok) { setTimeout(function () { ok(JSON.parse(JSON.stringify(window.handle_(req)))); }, 160); }); }); }
     else p = fetch(API, { method: "POST", body: JSON.stringify(req) }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
     return p.then(function (j) { j = j || {}; if (j.signin && action !== "login") { S.token = null; sput(KEY, null); signin(j.error); } return j; },

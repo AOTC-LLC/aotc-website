@@ -190,7 +190,7 @@
   }
   function renderHomeShell() {
     var r = state.rep;
-    host.innerHTML = '<div class="crm-wrap"><div id="crmToday"><header class="pbrief" id="proBrief"></header>' +
+    host.innerHTML = '<div class="crm-wrap"><div id="crmToday"><div id="proRun"></div><header class="pbrief" id="proBrief"></header>' +
       '<section class="crm-hero">' +
       '<div class="crm-card crm-goal" id="crmGoal"></div>' +
       '<div class="crm-acts"><button type="button" class="crm-btn p big" data-p="addcall">Start a call</button>' +
@@ -199,7 +199,7 @@
       '<div class="crm-nav"><button type="button" class="crm-btn ghost sm" data-wk="-1" aria-label="Last week">&#8249;</button><b id="crmWkLbl"></b><button type="button" class="crm-btn ghost sm" data-wk="1" aria-label="Next week">&#8250;</button><button type="button" class="crm-btn ghost sm" data-wk="0">Today</button></div></div>' +
       '<div class="crm-days" id="crmDays"><p class="crm-sub">Loading your week&hellip;</p></div>' +
       '<p class="crm-legend"><i class="k-call"></i>Call logged <i class="k-followup"></i>Follow-up due <i class="k-quote"></i>Quote &amp; confirm (Basil)</p><p class="crm-note" id="crmCalNote"></p></section>' +
-      '<section class="crm-card"><h2>Who you&rsquo;re working on</h2><p class="crm-sub">Follow-ups due first. After one follow-up with no answer, the contact goes to the AOTC admins.</p><div class="crm-pros" id="crmPros"></div></section></div><div id="proView"></div>' + panels() + "</div>";
+      '<details class="crm-card crm-who"><summary><h2>Your call log, person by person</h2></summary><p class="crm-sub">Follow-ups due first. After one follow-up with no answer, the contact goes to the AOTC admins.</p><div class="crm-pros" id="crmPros"></div></details></div><div id="proView"></div>' + panels() + "</div>";
     paintGoal(state.home ? state.home.today : 0, state.home ? state.home.goal : 10);
   }
   function paintGoal(n, goal, preview) {
@@ -356,13 +356,10 @@
 
   /* ---------- the email ---------- */
   function signature() { return window.AOTCPro && window.AOTCPro.sign ? window.AOTCPro.sign() : "Best regards,\n\n" + state.rep.name + "\nAOTC, LLC\nDirect / Text: " + mine() + " | adsofthecentury.net"; }   // the rep's own, from Settings
-  function buildMail(outcome) {
-    var f = state.flow.form, n = first(f.name), co = f.company, r = first(state.rep.name), fu = state.flow.type === "followup", subj, txt;
-    if (!fu && outcome === "voicemail") { subj = "Quick question for " + co; txt = "I just left you a voicemail. I’m " + r + " with AOTC, and I’d like a few minutes to see whether there’s room to add something effective to " + co + "’s upcoming marketing plans: your brand, out in the real world where your audience lives, works and gathers.\n\nWhen is a good time this week for a quick call?"; }
-    else if (!fu) { subj = "Connecting with " + co; txt = "I tried to reach you by phone today. I’m " + r + " with AOTC, and I’d like a few minutes to see whether there’s room to add something effective to " + co + "’s upcoming marketing plans.\n\nIs there a moment in your schedule this week for a quick call?"; }
-    else if (outcome === "voicemail") { subj = "Following up: " + co; txt = "Following up on my note from " + lastCallDay() + "; I just left you another voicemail. I’d still value a few minutes to see whether AOTC could strengthen what " + co + " already has planned.\n\nWhat does your availability look like over the next week?"; }
-    else { subj = "Following up: " + co; txt = "I tried you again today and I know your schedule is full, so I’ll keep this short: I’d value 10 minutes to see whether AOTC fits " + co + "’s marketing plans this year.\n\nIs there a time that works? If someone else handles your marketing, I’m glad to connect with them instead."; }
-    return { to: f.email, cc: INFO, subject: subj, body: "Hi " + n + ",\n\n" + txt + "\n\n" + signature() };
+  function buildMail(outcome) {   // the wording comes from the library (assets/crm-lib.js), or the rep's own version of it
+    var f = state.flow.form, fu = state.flow.type === "followup", L = window.AOTCLib, P = window.AOTCPro, k = outcome === "voicemail" ? (fu ? "vm2" : "vm") : fu ? "miss2" : "miss", t = L.get("lib-" + k), who = { name: f.name, company: f.company };
+    if (P && P.kit) t = P.kit.tplNamed(t.name) || t; if (P && P.contactFor) who = Object.assign({}, P.contactFor(state.flow.prospect ? state.flow.prospect.id : "", f.email) || {}, { name: f.name, company: f.company });
+    return { to: f.email, cc: INFO, subject: P.merge(t.subject, who), body: P.merge(t.body, who) + "\n\n" + signature() };
   }
   function mailLinks(m) {
     var e = encodeURIComponent;
@@ -399,7 +396,7 @@
     paint('<span class="crm-ok">&#10003; Logged' + (fl.type === "initial" ? " &middot; " + state.home.today + " of " + state.home.goal + " today" : "") + "</span>" +
       "<h2>" + (pro ? "Send this email" : "Send this email now") + '</h2><p class="crm-sub">' + next + (j.calendar !== "added" ? ' <span class="crm-warn">The calendar didn&rsquo;t take it (' + esc(j.calendar) + "); the call is still saved.</span>" : "") + "</p>" +
       '<div class="crm-mail"><div class="crm-mail-h"><span><small>To</small>' + esc(m.to) + "</span>" + (pro ? "" : "<span><small>CC</small>" + esc(m.cc) + "</span>") + "<span><small>Subject</small>" + esc(m.subject) + "</span></div>" +
-      '<textarea id="crmBody" rows="12" aria-label="Email text">' + esc(m.body) + "</textarea></div>" +
+      '<textarea id="crmBody" rows="12" aria-label="Email text">' + esc(m.body) + "</textarea>" + (pro ? '<div class="psig"><small>The AOTC logo goes under your signature.</small>' + window.AOTCLib.logo(ROOT + "assets/email/aotc-own-the-street.png") + "</div>" : "") + "</div>" +
       (pro ? '<div class="crm-row wrap psend"><button type="button" class="crm-btn p" id="crmSendNow">Send it now</button><span class="plater"><label class="crm-l" for="crmAt">or send it later</label><input type="datetime-local" id="crmAt"><button type="button" class="crm-btn sm" id="crmSendAt">Schedule</button></span></div>' +
         '<p class="crm-fine">It goes out from ' + INFO + '. You get an alert each time it&rsquo;s opened, and when they reply. <button type="button" class="plink" id="crmSeq">Start a sequence instead</button></p><details class="pwhy"><summary>Send it from my own email (no open alerts)</summary>' + gmailRow + "</details>"
         : gmailRow + '<p class="crm-fine">Everything is filled in: To, CC and the message. Read it, then press Send.</p>') +
