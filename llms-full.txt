@@ -3779,6 +3779,15 @@ A: It depends on whose truck it is. A full wrap on your own van or box truck cos
 
 There are four main types. A static billboard truck carries a printed panel. An LED or digital billboard truck plays images and video on bright screens. A 3D billboard truck is usually an LED truck running artwork drawn to look deep from one angle. A hologram truck uses spinning LED fans or clear displays so an object seems to float. For most campaigns, an LED truck is the flexible choice.
 
+#### How much of a billboard truck can people read?
+At 25 mph, someone standing 60 feet away can read the side of a billboard truck for about three seconds. That's time for about six words. At a red light, they can read all of it.
+|Traffic|From 30 feet, the near sidewalk|From 60 feet, across the street|
+|Stopped at a red light|The whole red light|The whole red light|
+|Slow traffic, 10 mph|4.1 seconds, 8 words|8.2 seconds, 16 words|
+|City street, 25 mph|1.6 seconds, 3 words|3.3 seconds, 6 words|
+|Main road, 35 mph|1.2 seconds, 2 words|2.3 seconds, 4 words|
+Planning estimates for people who look up: the stretch where the side faces them at 45 degrees or better, and half a second a word.
+
 #### Billboard truck types side by side
 |Type|How it works|Good for|Watch out for|
 |LED or digital|Video-capable screens on two sides and the back|Launches, events, several messages, shared bookings|Very small text; designs that are too busy|
@@ -3787,6 +3796,14 @@ There are four main types. A static billboard truck carries a printed panel. An 
 |Hologram|Spinning LED fans or transparent panels|Night crowds, product reveals, slow streets|Bright sun, distance and fast traffic|
 |Glass-sided|Clear box with a scene, product or people inside|Stunts and sampling|Costly to build; one idea per build|
 |Trailer|A sign or screen towed behind a car or van|Parked events|Harder to turn and park than a truck|
+
+#### Billboard truck, digital truck, mobile advertising truck: what each name means
+Companies use these names loosely, so two quotes for the same words can be for different trucks. Here’s what each one usually means.
+- Mobile advertising truck: the widest name. Any truck whose job is to carry an ad, printed or on a screen.
+- Billboard truck or mobile billboard truck: a truck with a large sign on its sides. It can be static or LED, so ask which.
+- LED billboard truck or digital billboard truck: the sign is a screen. It can play video and change its message on the route.
+- LED screen truck: often a truck that parks and shows live video or a game to a crowd. Say whether you want it to drive.
+- Wrapped truck: a working van or delivery truck with a printed wrap. It goes where its deliveries go, not where your customers are.
 
 #### What is an LED billboard truck?
 An LED billboard truck is a vehicle with outdoor-grade LED screens built into its body. The ad is a file, not a print, so it can run as a still or a video, change by street or hour, and share the loop with other brands. The screens on an AOTC truck measure 11.76 by 6.30 feet on each side and 6.71 by 6.30 feet at the back. File sizes are in the [creative specs guide](https://adsofthecentury.net/billboard-truck-creative-specs.html).
@@ -3799,6 +3816,14 @@ Your eyes judge depth from size, shadow and overlap. A designer draws a scene th
 
 #### What is a hologram truck?
 Most so-called holograms on vehicles are fast-spinning LED blades that draw an image in the air, or see-through LED panels with a dark space behind them. One example made news in Las Vegas in 2025, when [FLO Advertising, HYPERVSN and Firefly showed a holographic truck](https://billboardinsider.com/flo-advertising-hypervsn-and-firefly-unveil-the-worlds-first-3d-holographic-experience-truck/). They're memorable up close. They're also specialist builds, so ask about daylight brightness, viewing distance and how early you need to book.
+
+#### What are the best mobile billboard options for street-level campaigns?
+For most street-level campaigns, an LED billboard truck is the best all-round option. It drives the blocks you choose, stays bright after dark and can change its message between stops. The others are better for a few jobs:
+- Static billboard truck: one message that runs for weeks on the same streets.
+- Billboard van: narrow or crowded blocks where a full-size truck is awkward.
+- Ad bike: campuses, parks and festival edges, where people are close and moving at walking pace.
+- Parked LED screen truck: one plaza, lot or entrance where the crowd comes to you.
+Whichever you choose, plan the route around places where people wait: lights, crosswalks, bus stops and lines at the door. Waiting is what gives them time to read.
 
 #### Which billboard truck should you choose?
 - You have an event date or a launch: LED.
